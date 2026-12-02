@@ -44,6 +44,17 @@ import {
 } from '../services/rappi/webhooks.js';
 import { ReglaNegocioError } from '../services/errores.js';
 import { basePublica } from '../lib/url-publica.js';
+import {
+  completarLoginPartners,
+  desconectarPartners,
+  estadoPartners,
+  guardarClientIdPartners,
+  iniciarLoginPartners,
+} from '../services/rappi/partners.js';
+
+/** Para la página del callback: el texto va en HTML. */
+const escaparHtml = (t: string) =>
+  t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 /**
  * El panel de RAPPI: Admin → Configuración → Integraciones.
@@ -309,7 +320,78 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
       const { storeId } = req.params as { storeId: string };
       const { nombre } = req.body as { nombre: string };
       const cfg = await getRappiConfig();
-      return aprovisionarTienda({ storeId, nombre, storeIntegrationId: cfg.storeIntegrationId });
+      // El store_integration_id guardado es el de la tienda elegida: para
+      // otra (p. ej. una tienda de prueba del self-onboarding) va sin él.
+      return aprovisionarTienda({
+        storeId,
+        nombre,
+        storeIntegrationId: storeId === cfg.storeId ? cfg.storeIntegrationId : null,
+      });
+    },
+  );
+
+  // ── Self-onboarding: login del comercio en Rappi Partners (02/12) ──────
+  // Ver services/rappi/partners.ts. El callback es PÚBLICO (lo abre el
+  // navegador del dueño al volver de Rappi); lo protege el `state` de un solo
+  // uso que generó el panel.
+  const callbackPartners = (req: { headers: Record<string, unknown> }) =>
+    `${basePublica(req).base}/rappi/partners/callback`;
+
+  fastify.get('/admin/rappi/partners', admin, async (req) => ({
+    ...(await estadoPartners()),
+    callbackUri: callbackPartners(req),
+  }));
+
+  fastify.put(
+    '/admin/rappi/partners',
+    { ...admin, schema: { body: z.object({ clientId: z.string().max(200).nullable() }) } },
+    async (req) => ({
+      ...(await guardarClientIdPartners((req.body as { clientId: string | null }).clientId, req.usuario?.nombre)),
+      callbackUri: callbackPartners(req),
+    }),
+  );
+
+  fastify.post('/admin/rappi/partners/iniciar', admin, async (req) =>
+    iniciarLoginPartners(callbackPartners(req), req.usuario?.nombre),
+  );
+
+  fastify.delete('/admin/rappi/partners', admin, async (req) => ({
+    ...(await desconectarPartners(req.usuario?.nombre)),
+    callbackUri: callbackPartners(req),
+  }));
+
+  fastify.get(
+    '/rappi/partners/callback',
+    {
+      schema: {
+        querystring: z.object({
+          code: z.string().max(4000).optional(),
+          state: z.string().max(200).optional(),
+          error: z.string().max(200).optional(),
+          error_description: z.string().max(1000).optional(),
+        }),
+      },
+    },
+    async (req, reply) => {
+      const q = req.query as { code?: string; state?: string; error?: string; error_description?: string };
+      const pagina = (titulo: string, texto: string, ok: boolean) =>
+        reply
+          .type('text/html; charset=utf-8')
+          .send(
+            `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title></head>` +
+              `<body style="font-family:system-ui,sans-serif;max-width:480px;margin:48px auto;padding:0 16px;color:#1f2a24">` +
+              `<h1 style="font-size:22px;color:${ok ? '#1b4332' : '#b42318'}">${titulo}</h1><p style="font-size:16px;line-height:1.5">${texto}</p></body></html>`,
+          );
+      try {
+        const r = await completarLoginPartners({ code: q.code, state: q.state, error: q.error, errorDescription: q.error_description });
+        return pagina(
+          '✓ Cuenta del comercio conectada',
+          `Rappi confirmó el login${r.email ? ` de ${escaparHtml(r.email)}` : ''}. Ya podés cerrar esta pestaña y volver al panel de RAPPI para tocar "Aprovisionar".`,
+          true,
+        );
+      } catch (e) {
+        return pagina('No se pudo conectar la cuenta', escaparHtml(e instanceof Error ? e.message : String(e)), false);
+      }
     },
   );
 

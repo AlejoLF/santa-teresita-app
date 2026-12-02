@@ -1,5 +1,7 @@
 import { getRappiConfig, setRappiConfig } from './config.js';
 import { llamarRappi } from './cliente.js';
+import { tokenComercio } from './partners.js';
+import { ReglaNegocioError } from '../errores.js';
 
 /**
  * Suscripción de webhooks a nivel INTEGRACIÓN y aprovisionamiento de tiendas —
@@ -99,6 +101,14 @@ export async function aprovisionarTienda(args: {
   nombre: string;
   storeIntegrationId?: string | null;
 }) {
+  // Self-onboarding: además de nuestro token va el del DUEÑO del comercio
+  // (login en Rappi Partners, ver partners.ts). Sin él RAPPI contesta 401/403.
+  const comercio = await tokenComercio();
+  if (!comercio) {
+    throw new ReglaNegocioError(
+      'Para aprovisionar, primero conectá la cuenta del comercio (botón "Conectar cuenta del comercio"): RAPPI pide el login del dueño en Rappi Partners.',
+    );
+  }
   const r = await llamarRappi<{
     batch_id?: string;
     accepted?: Array<{ store_id: string; integration_id: string }>;
@@ -122,15 +132,27 @@ export async function aprovisionarTienda(args: {
       ],
     },
     contexto: `aprovisionar tienda ${args.storeId}`,
+    headersExtra: { 'Authorization-Partners': `Bearer ${comercio}` },
   });
-  // El self-onboarding exige DOS tokens: el nuestro y uno del comercio
-  // (login OAuth2 + PKCE del dueño en Portal Partners), que no tenemos. Un
-  // 401/403 acá es eso, no las credenciales. Ver docs/RAPPI-INTEGRACION.md.
+  // Errores documentados (portal → Self-Onboarding): 401 token nuestro o del
+  // comercio inválido ("Invalid merchant token signature" = se mandó el
+  // access_token en vez del id_token); 403 el comercio no corresponde a la
+  // integración o "Merchant not authorized in Partners"; 422 todas rechazadas
+  // (not_owned: la tienda no es de ese comercio); 424 Partners caído.
+  const msg = (r.body as { message?: string } | null)?.message;
   const detalle =
-    r.status === 401 || r.status === 403
-      ? 'Aprovisionar por API exige además un token del comercio (login del dueño en Portal Partners), que el sistema todavía no hace. Si la tienda ya aparece en "Listar tiendas", ya está asociada y este paso no hace falta.'
-      : r.ok
-        ? `RAPPI aceptó el pedido de aprovisionamiento (${r.body?.accepted?.length ?? 0} aceptada/s, ${r.body?.rejected?.length ?? 0} rechazada/s); el resultado llega por webhook.`
+    r.status === 401
+      ? `RAPPI rechazó un token${msg ? ` (${msg})` : ''}. Si el de la cuenta del comercio venció, volvé a "Conectar cuenta del comercio".`
+      : r.status === 403
+        ? `RAPPI dice que ese comercio no está autorizado para esta integración${msg ? ` (${msg})` : ''}. El usuario que inició sesión tiene que ser el dueño de la tienda (en DEV, el usuario de prueba del módulo Self Onboarding).`
+        : r.status === 422
+          ? `RAPPI rechazó la tienda${msg ? ` (${msg})` : ''}. "not_owned" = esa tienda no es del comercio que inició sesión: en DEV usá una de las tiendas de prueba del módulo Self Onboarding.`
+          : r.status === 424
+            ? 'Rappi Partners no responde (424). Probá de nuevo en un rato.'
+            : r.ok
+        ? `RAPPI aceptó el pedido de aprovisionamiento (${r.body?.accepted?.length ?? 0} aceptada/s, ${r.body?.rejected?.length ?? 0} rechazada/s${
+            r.body?.rejected?.length ? `: ${r.body.rejected.map((x) => `${x.store_id} ${x.reason}`).join(', ')}` : ''
+          }); el resultado final llega por el webhook STORE_PROVISIONING_STATUS.`
         : null;
   return {
     ok: r.ok,

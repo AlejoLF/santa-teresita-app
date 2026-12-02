@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
+import { SelfOnboardingRappi } from './SelfOnboardingRappi';
 import { cn } from '@/lib/cn';
 
 /**
@@ -303,11 +304,10 @@ export function PanelRappi({ tick = 0, onActualizar }: { tick?: number; onActual
               <Button variant="secondary" size="sm" disabled={ocupado !== null} onClick={() => void accion('abierta', () => api.put(`/admin/rappi/tiendas/${storeId}/habilitada`, { habilitada: true }))}>Abrir tienda</Button>
               <Button variant="secondary" size="sm" disabled={ocupado !== null} onClick={() => void accion('abierta', () => api.put(`/admin/rappi/tiendas/${storeId}/habilitada`, { habilitada: false }))}>Cerrar tienda</Button>
               <Button variant="secondary" size="sm" disabled={ocupado !== null} onClick={() => void accion('horarios', () => api.post(`/admin/rappi/tiendas/${storeId}/horarios`, {}))}>Enviar horarios (los de los turnos)</Button>
-              <Button variant="secondary" size="sm" disabled={ocupado !== null} onClick={() => void accion('aprov', () => api.post(`/admin/rappi/tiendas/${storeId}/aprovisionar`, { nombre: cfg?.storeNombre ?? 'Santa Teresita' }))}>Aprovisionar (auto-onboarding)</Button>
             </>
           )}
         </div>
-        <Resultado r={r('tiendas')} /><Resultado r={r('integrada')} /><Resultado r={r('abierta')} /><Resultado r={r('horarios')} /><Resultado r={r('aprov')} />
+        <Resultado r={r('tiendas')} /><Resultado r={r('integrada')} /><Resultado r={r('abierta')} /><Resultado r={r('horarios')} />
         {tiendas && tiendas.length > 1 && (
           <select className="input w-auto" value={storeId ?? ''} onChange={(e) => {
             const t = tiendas.find((x) => x.rappiId === e.target.value);
@@ -318,6 +318,13 @@ export function PanelRappi({ tick = 0, onActualizar }: { tick?: number; onActual
           </select>
         )}
       </div>
+
+      <SelfOnboardingRappi
+        storeId={storeId}
+        storeNombre={cfg?.storeNombre}
+        habilitado={estado.credencialesConfiguradas}
+        onCambio={() => void cargar()}
+      />
 
       {/* ── 3. Webhooks ── */}
       <div className="border-t border-cream-200 pt-4 space-y-2">
