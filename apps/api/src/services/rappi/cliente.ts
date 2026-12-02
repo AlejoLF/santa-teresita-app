@@ -204,6 +204,11 @@ export interface LlamadaArgs {
   ocultarRespuesta?: boolean;
   /** `x-authorization: Bearer <token>` sin los dos puntos (la API nueva lo documenta así). */
   authPlano?: boolean;
+  /**
+   * Headers extra (p. ej. `Authorization-Partners` con el token del comercio
+   * para aprovisionar). No se registran: suelen llevar credenciales.
+   */
+  headersExtra?: Record<string, string>;
 }
 
 /**
@@ -232,6 +237,7 @@ export async function llamarRappi<T = unknown>(args: LlamadaArgs): Promise<Respu
         ...(args.body !== undefined && { 'Content-Type': 'application/json' }),
         // Sí: `x-authorization`, y con dos puntos. Ver el comentario de arriba.
         'x-authorization': args.authPlano ? `Bearer ${token}` : `Bearer: ${token}`,
+        ...(args.headersExtra ?? {}),
       },
       ...(args.body !== undefined && { body: JSON.stringify(args.body) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
