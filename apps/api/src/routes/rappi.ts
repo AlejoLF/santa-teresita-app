@@ -46,6 +46,7 @@ import {
   type EventoWebhook,
 } from '../services/rappi/webhooks.js';
 import { ReglaNegocioError } from '../services/errores.js';
+import { encolarComandaPruebaCanal } from '../services/impresion.js';
 import { basePublica } from '../lib/url-publica.js';
 import {
   completarLoginPartners,
@@ -531,6 +532,20 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
   // ── Secrets de los webhooks de tienda ───────────────────────────────────
   // El resultado trae los secrets nuevos: va al navegador del admin y a ningún
   // otro lado (no se guarda, no se registra).
+  // Comanda de prueba (03/12): el último pedido real, marcado PRUEBA, a las
+  // mismas comanderas. No crea venta.
+  fastify.post('/admin/rappi/probar-comanda', admin, async () => {
+    try {
+      const r = await encolarComandaPruebaCanal('RAPPI');
+      return {
+        ok: true,
+        detalle: `Comanda de prueba (modelo: venta #${r.ventaBase}) enviada a: ${r.destinos.join(', ')}. Tiene que salir en unos segundos, marcada PRUEBA.`,
+      };
+    } catch (e) {
+      throw new ReglaNegocioError(e instanceof Error ? e.message : String(e));
+    }
+  });
+
   fastify.post('/admin/rappi/webhooks/reset-secrets', admin, async () => resetearSecretsWebhooks());
 
   // Webhooks de TIENDA por API (03/12): los que lleva la integración de nuestras

@@ -1364,3 +1364,35 @@ export async function encolarTicketRemito(
   });
   return { destino, numero: remito.numero };
 }
+
+/**
+ * Comanda de PRUEBA de un pedido de una app (03/12): arma la comanda del último
+ * pedido real de ese canal, marcada "PRUEBA — NO PREPARAR", y la manda a las
+ * mismas comanderas que mandaría un pedido de verdad. No crea venta: no toca el
+ * cierre ni las estadísticas. Sirve para probar ruteo + formato + agente sin
+ * pedirle nada a la plataforma.
+ */
+export async function encolarComandaPruebaCanal(canal: 'RAPPI'): Promise<{ destinos: DestinoImpresion[]; ventaBase: number }> {
+  const ultima = await prisma.venta.findFirst({
+    where: { canal, idExternoCanal: { not: null } },
+    orderBy: { fechaApertura: 'desc' },
+    select: { id: true, numero: true },
+  });
+  if (!ultima) throw new Error(`Todavía no entró ningún pedido de ${canal} para usar de modelo.`);
+  const destinos = await determinarDestinos(canal, true);
+  if (destinos.length === 0) {
+    throw new Error(`Ninguna comandera tiene ${canal} tildado (Configuración → Impresoras): un pedido real tampoco imprimiría.`);
+  }
+  const payload = await buildComandaPayload(ultima.id);
+  const rappi = payload.rappi as ComandaRappi | undefined;
+  const marcado = {
+    ...payload,
+    numero: 'PRUEBA',
+    observaciones: 'PRUEBA — NO PREPARAR',
+    ...(rappi && { rappi: { ...rappi, cliente: 'PRUEBA - NO PREPARAR', idOrden: `PRUEBA ${rappi.idOrden}` } }),
+  };
+  for (const destino of destinos) {
+    await encolarTrabajo({ tipo: TipoTrabajoImpresion.COMANDA_COCINA, destino, payload: marcado, ventaId: null });
+  }
+  return { destinos, ventaBase: ultima.numero };
+}
