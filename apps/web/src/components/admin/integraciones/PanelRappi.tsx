@@ -477,6 +477,14 @@ export function PanelRappi({ tick = 0, onActualizar }: { tick?: number; onActual
       {/* ── 5. Órdenes ── */}
       <div className="border-t border-cream-200 pt-4 space-y-2">
         <h3 className="font-medium text-ink-900">4 · Pedidos</h3>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button variant="secondary" size="sm" disabled={ocupado !== null}
+            onClick={() => void accion('probarcomanda', () => api.post('/admin/rappi/probar-comanda', {}))}>
+            {ocupado === 'probarcomanda' ? 'Enviando…' : 'Imprimir comanda de prueba'}
+          </Button>
+          <span className="text-2xs text-ink-500">Como un pedido real (formato RAPPI, mismas comanderas), marcada PRUEBA. No crea venta.</span>
+        </div>
+        <Resultado r={r('probarcomanda')} />
         <div className="flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm text-ink-700 cursor-pointer">
             <input type="checkbox" className="w-4 h-4" checked={cfg?.tomarAutomatico ?? false} disabled={ocupado !== null}
