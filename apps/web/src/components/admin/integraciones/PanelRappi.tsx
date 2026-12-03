@@ -341,7 +341,7 @@ export function PanelRappi({ tick = 0, onActualizar }: { tick?: number; onActual
             <div key={evento} className="space-y-1">
               <Copiable etiqueta={`${evento} — ${para}`} valor={estado.webhooks.porEvento![evento]!} />
               <div className="flex items-center gap-2">
-                <Button variant="secondary" size="sm" disabled={ocupado !== null || !cfg?.clientIntegrationId || estado.webhooks.esLocal}
+                <Button variant="secondary" size="sm" disabled={ocupado !== null || estado.webhooks.esLocal}
                   onClick={() => void accion(`sus-${evento}`, () => api.post('/admin/rappi/webhooks/suscribir', { evento }))}>
                   Suscribir por API
                 </Button>
@@ -349,6 +349,38 @@ export function PanelRappi({ tick = 0, onActualizar }: { tick?: number; onActual
               </div>
             </div>
           ))}
+        </div>
+        <div className="rounded-lg border border-teresita-300 bg-teresita-50/40 p-3 space-y-2">
+          <p className="text-sm font-medium text-ink-900">Configurar todo por API (recomendado en producción)</p>
+          <p className="text-2xs text-ink-600">
+            Deja todos los eventos de la tienda elegida apuntando a estas direcciones, en la integración de NUESTRAS credenciales (en producción el módulo
+            Webhooks del Integrations Manager puede mostrar otra). Al final genera los secrets y te los muestra una sola vez para{' '}
+            <span className="font-mono">RAPPI_WEBHOOK_SECRET</span> (Railway). Hacelo con la tienda cerrada: hasta que Railway tenga el secret nuevo, RAPPI no puede entregar pedidos.
+          </p>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Button variant="secondary" size="sm" disabled={ocupado !== null || !estado.credencialesConfiguradas}
+              onClick={() => void accion('enrappi', async () => {
+                const x = await api.get<{ ok: boolean; detalle: string; eventos: Array<{ evento: string; tiendas: Array<{ storeId: string; url: string; estado: string }> }> }>('/admin/rappi/webhooks/en-rappi');
+                const lineas = x.eventos.map((e) => `${e.evento}: ${e.tiendas.map((t) => `${t.storeId} ${t.estado}${t.url.includes('/channel/webhook/rappi/') ? '' : ' (URL ajena)'}`).join(', ') || 'sin tiendas'}`);
+                return { ok: x.ok, detalle: [x.detalle, ...lineas].join(' · ') };
+              })}>
+              Ver webhooks en RAPPI
+            </Button>
+            <Button size="sm" disabled={ocupado !== null || !storeId || !estado.credencialesConfiguradas || estado.webhooks.esLocal}
+              onClick={() => {
+                if (!confirm(`¿Configurar los webhooks de la tienda ${storeId} en RAPPI y generar secrets nuevos? Después hay que pegar el secret en Railway.`)) return;
+                setSecretsNuevos(null);
+                void accion('configwh', async () => {
+                  const x = await api.post<{ ok: boolean; detalle: string; secret: string | null; claves: number; eventos: Array<{ evento: string; ok: boolean; detalle: string }> }>('/admin/rappi/webhooks/configurar-tienda', {});
+                  setSecretsNuevos(x);
+                  return x;
+                });
+              }}>
+              {ocupado === 'configwh' ? 'Configurando…' : 'Configurar webhooks de la tienda'}
+            </Button>
+          </div>
+          <Resultado r={r('enrappi')} />
+          <Resultado r={r('configwh')} />
         </div>
         <div className="rounded-lg border border-cream-300 p-3 space-y-2">
           <p className="text-sm font-medium text-ink-900">El secret con el que RAPPI firma</p>
