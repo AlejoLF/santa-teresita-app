@@ -218,7 +218,11 @@ export function SelfOnboardingRappi({
       {/* 3 · Aprovisionar */}
       <div className="space-y-2">
         <p className="text-xs text-ink-700">
-          <strong>d.</strong> Aprovisioná la tienda{est.host.includes('.dev.') && ' (en pruebas, una de las tiendas de prueba del módulo)'}:
+          <strong>d.</strong> Aprovisioná la tienda
+          {est.host.includes('.dev.')
+            ? ' (en pruebas, una de las tiendas de prueba del módulo)'
+            : ': el ID de la tienda que ya existe en Rappi (Rappi Aliados → Mis tiendas → "ID"). No se crea una tienda nueva'}
+          :
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <input className="input w-36 font-mono text-xs" placeholder="Store ID" value={tienda} onChange={(e) => setTienda(e.target.value.trim())} />

@@ -1,4 +1,4 @@
-import { getRappiConfig, setRappiConfig } from './config.js';
+import { ambienteRappi, getRappiConfig, setRappiConfig } from './config.js';
 import { llamarRappi } from './cliente.js';
 import { tokenComercio } from './partners.js';
 import { ReglaNegocioError } from '../errores.js';
@@ -140,13 +140,20 @@ export async function aprovisionarTienda(args: {
   // integración o "Merchant not authorized in Partners"; 422 todas rechazadas
   // (not_owned: la tienda no es de ese comercio); 424 Partners caído.
   const msg = (r.body as { message?: string } | null)?.message;
+  const enDev = ambienteRappi() === 'dev';
+  const quienDev = enDev
+    ? ' (en DEV, el usuario de prueba del módulo Self Onboarding)'
+    : ' (la cuenta con la que se entra a Rappi Aliados / Partners)';
+  const queTienda = enDev
+    ? 'en DEV usá una de las tiendas de prueba del módulo Self Onboarding.'
+    : 'usá el ID de la tienda que ya existe en Rappi (Rappi Aliados → Mis tiendas → "ID") e iniciá sesión con la cuenta dueña de esa tienda. Aprovisionar no crea tiendas: conecta una existente a la integración.';
   const detalle =
     r.status === 401
       ? `RAPPI rechazó un token${msg ? ` (${msg})` : ''}. Si el de la cuenta del comercio venció, volvé a "Conectar cuenta del comercio".`
       : r.status === 403
-        ? `RAPPI dice que ese comercio no está autorizado para esta integración${msg ? ` (${msg})` : ''}. El usuario que inició sesión tiene que ser el dueño de la tienda (en DEV, el usuario de prueba del módulo Self Onboarding).`
+        ? `RAPPI dice que ese comercio no está autorizado para esta integración${msg ? ` (${msg})` : ''}. El usuario que inició sesión tiene que ser el dueño de la tienda${quienDev}.`
         : r.status === 422
-          ? `RAPPI rechazó la tienda${msg ? ` (${msg})` : ''}. "not_owned" = esa tienda no es del comercio que inició sesión: en DEV usá una de las tiendas de prueba del módulo Self Onboarding.`
+          ? `RAPPI rechazó la tienda${msg ? ` (${msg})` : ''}. "not_owned" = esa tienda no es del comercio que inició sesión: ${queTienda}`
           : r.status === 424
             ? 'Rappi Partners no responde (424). Probá de nuevo en un rato.'
             : r.ok
