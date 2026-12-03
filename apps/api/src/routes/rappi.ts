@@ -270,8 +270,11 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
   fastify.post('/admin/rappi/tiendas/listar', admin, async () => {
     const tiendas = await listarTiendas();
     const cfg = await getRappiConfig();
-    // Si hay una sola y no hay elegida, se elige sola: es el caso del local.
-    if (!cfg.storeId && tiendas.length === 1) {
+    // Si hay una sola y la elegida no está en la lista (no hay, o es de otro
+    // ambiente: al pasar de DEV a PROD quedaba la tienda de prueba), se elige
+    // sola: es el caso del local.
+    const elegidaVigente = !!cfg.storeId && tiendas.some((t) => t.rappiId === cfg.storeId);
+    if (!elegidaVigente && tiendas.length === 1) {
       const t = tiendas[0]!;
       await setRappiConfig({ storeId: t.rappiId, storeNombre: t.name, storeIntegrationId: t.integrationId });
     }

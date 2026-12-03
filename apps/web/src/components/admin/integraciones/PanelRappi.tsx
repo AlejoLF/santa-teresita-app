@@ -308,7 +308,7 @@ export function PanelRappi({ tick = 0, onActualizar }: { tick?: number; onActual
           )}
         </div>
         <Resultado r={r('tiendas')} /><Resultado r={r('integrada')} /><Resultado r={r('abierta')} /><Resultado r={r('horarios')} />
-        {tiendas && tiendas.length > 1 && (
+        {tiendas && (tiendas.length > 1 || !tiendas.some((t) => t.rappiId === storeId)) && tiendas.length > 0 && (
           <select className="input w-auto" value={storeId ?? ''} onChange={(e) => {
             const t = tiendas.find((x) => x.rappiId === e.target.value);
             if (t) void accion('elegir', () => api.put('/admin/rappi/config', { storeId: t.rappiId, storeNombre: t.name, storeIntegrationId: t.integrationId }));
