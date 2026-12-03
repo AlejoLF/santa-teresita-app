@@ -136,6 +136,27 @@ En este orden. Cada paso se ve en la pantalla de Integraciones.
    miran que hayamos hecho al menos una llamada exitosa en los últimos 30 días.
 7. **Producción**: nuevas credenciales, `RAPPI_AMBIENTE=prod`, y repetir 2–4.
 
+### Cómo se pasó a producción (03/12) — repetirlo así
+
+- En Railway: `RAPPI_CLIENT_ID`/`_SECRET` de PROD y `RAPPI_AMBIENTE=prod`, **y
+  tocar Deploy** (Railway deja los cambios de variables en espera).
+- *Listar tiendas* daba `404 Not found appClient`: la tienda real no estaba en
+  la integración. Se resuelve con el **self-onboarding** (sección del panel):
+  Client ID del módulo Self Onboarding de PROD + Callback URI, *Conectar cuenta
+  del comercio* con la cuenta dueña, y *Aprovisionar* con el ID de la tienda que
+  ya existe (Rappi Aliados → Mis tiendas → "ID", acá **253262**). Aprovisionar
+  no crea tiendas: conecta una existente (`not_owned` = ID o cuenta equivocada).
+- *Ver estado en RAPPI* (`GET /stores/integration-status`) dijo
+  `integration_id BESTCHEFFSA`: ésa es la integración de NUESTRAS credenciales.
+  El Integrations Manager de PROD sólo muestra otra, "DEFAULT (NO USAR) (AR)",
+  inactiva y sin tiendas. **No confiar en lo que muestra el manager para la
+  nuestra**: todo lo de tienda se hace por API.
+- Webhooks: *Configurar webhooks de la tienda* (`POST /webhook`, `add-stores`,
+  `change-url`, `change-status` + regenerar secrets) → pegar el secret en
+  `RAPPI_WEBHOOK_SECRET` y Deploy. `STORE_PROVISIONING_STATUS` con *Suscribir
+  por API* (usa `RAPPI_CLIENT_ID`, que es el `azp` del token).
+- Lo que confirma que anda es un pedido real que entre al POS, no el manager.
+
 ### Si *Listar tiendas* dice "404 Not found appClient of client id …"
 
 > **Estado 26/09:** pasó con los dos dominios de DEV (`microservices.dev` y
