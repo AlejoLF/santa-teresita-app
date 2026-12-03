@@ -172,6 +172,47 @@ export async function aprovisionarTienda(args: {
   };
 }
 
+/**
+ * `GET /stores/integration-status` (self-onboarding): las tiendas del comercio
+ * que inició sesión y si están integradas, y a qué integración. Sirve para
+ * diagnosticar "aprovisioné y no aparece": dice el `integration_id` real.
+ */
+export async function estadoIntegracionTiendas() {
+  const comercio = await tokenComercio();
+  if (!comercio) {
+    throw new ReglaNegocioError('Primero conectá la cuenta del comercio (botón "Conectar cuenta del comercio").');
+  }
+  type T = { store_id: string | number; name?: string; integrated?: boolean; integration_id?: string | number; children?: T[] };
+  const r = await llamarRappi<{ stores?: T[] }>({
+    arbol: 'legacy',
+    metodo: 'GET',
+    ruta: `${LEGACY}/stores/integration-status`,
+    contexto: 'estado de integración de las tiendas',
+    headersExtra: { 'Authorization-Partners': `Bearer ${comercio}` },
+  });
+  const planas: Array<{ storeId: string; nombre: string | null; integrada: boolean; integrationId: string | null }> = [];
+  const recorrer = (xs: T[] | undefined) => {
+    for (const t of xs ?? []) {
+      planas.push({
+        storeId: String(t.store_id),
+        nombre: t.name ?? null,
+        integrada: !!t.integrated,
+        integrationId: t.integration_id != null ? String(t.integration_id) : null,
+      });
+      recorrer(t.children);
+    }
+  };
+  recorrer(r.body?.stores);
+  const detalle = !r.ok
+    ? `RAPPI respondió ${r.status}${(r.body as { message?: string } | null)?.message ? `: ${(r.body as { message?: string }).message}` : ''}`
+    : planas.length === 0
+      ? 'RAPPI no devolvió tiendas para la cuenta del comercio conectada.'
+      : planas
+          .map((t) => `${t.storeId}${t.nombre ? ` (${t.nombre})` : ''}: ${t.integrada ? `integrada · integration_id ${t.integrationId ?? '?'}` : 'NO integrada'}`)
+          .join(' — ');
+  return { ok: r.ok, status: r.status, detalle, tiendas: planas };
+}
+
 // ─── PING ────────────────────────────────────────────────────────────────
 // RAPPI manda PING para detectar caídas. No se guarda cada uno en el buzón
 // (lo llenaría de ruido y desplazaría los pedidos): se recuerda el último, que
