@@ -6,6 +6,12 @@ name: Cloud Diag
 
 on:
   workflow_dispatch:
+    inputs:
+      que:
+        description: 'Qué diagnosticar'
+        type: choice
+        options: [email-cierre, rappi]
+        default: email-cierre
 
 permissions:
   contents: read
@@ -29,7 +35,7 @@ jobs:
       - name: Install deps
         run: pnpm install --frozen-lockfile
 
-      - name: Diagnóstico del email del cierre
+      - name: Diagnóstico (${{ inputs.que }})
         env:
           SUPABASE_DB_URL_POOLED: ${{ secrets.SUPABASE_DB_URL }}
-        run: node scripts/cloud/diag-email-cierre.mjs
+        run: node scripts/cloud/diag-${{ inputs.que || 'email-cierre' }}.mjs
