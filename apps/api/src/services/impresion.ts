@@ -113,6 +113,9 @@ export function resetDeliveryRepartidorDefaultCache(): void {
   _deliveryRepartidorDefaultCache = undefined;
 }
 
+/** Canales de apps externas: la app cobra y reparte, el local sólo prepara. */
+const CANALES_APP_EXTERNA = new Set<string>(['RAPPI', 'PEDIDOS_YA', 'MERCADO_LIBRE', 'DELIVERATE']);
+
 /**
  * Resuelve el repartidor a imprimir en tickets/comandas según la prioridad:
  *   1. Empleado interno asignado explícitamente (`_empleadoNombre` en snapshot)
@@ -557,11 +560,15 @@ export async function encolarComandasParaVenta(
   });
   if (!venta) return [];
 
-  // Sólo COCINA en este path. DELIVERY se mueve al cierre/finalización.
+  // Canales propios: sólo COCINA en este path (el TICKET_DELIVERY sale al
+  // finalizar). Apps externas (RAPPI/PYA/MELI/DELIVERATE): la comanda sale en
+  // TODAS las comanderas que tienen el canal tildado, porque para ellas no hay
+  // ningún otro papel — no llevan TICKET_DELIVERY ni TICKET_CLIENTE. Incidente
+  // 03/12: el primer pedido real de RAPPI no imprimió nada porque RAPPI estaba
+  // tildado sólo en la comandera de DELIVERY.
   // `tx`: leer la config con el cliente de la transacción (connection_limit=1).
-  const destinos = (await determinarDestinos(venta.canal, venta.tieneCocina, tx)).filter(
-    (d) => d === 'COCINA',
-  );
+  const todos = await determinarDestinos(venta.canal, venta.tieneCocina, tx);
+  const destinos = CANALES_APP_EXTERNA.has(venta.canal) ? todos : todos.filter((d) => d === 'COCINA');
   if (destinos.length === 0) return [];
 
   const comandaPayload = await buildComandaPayload(ventaId, tx);
