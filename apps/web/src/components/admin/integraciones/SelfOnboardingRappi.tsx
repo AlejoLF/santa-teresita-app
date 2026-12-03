@@ -244,6 +244,22 @@ export function SelfOnboardingRappi({
             Aprovisionar
           </Button>
         </div>
+        <div>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={ocupado !== null || !est.conectado}
+            onClick={() =>
+              void hacer('estado', async () => {
+                const r = await api.get<{ ok: boolean; detalle: string }>('/admin/rappi/partners/tiendas');
+                return { ok: r.ok, texto: r.detalle };
+              })
+            }
+          >
+            Ver estado en RAPPI (integrada / integración)
+          </Button>
+          <R k="estado" />
+        </div>
         <R k="aprov" />
       </div>
     </div>

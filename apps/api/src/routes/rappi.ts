@@ -36,6 +36,7 @@ import {
 } from '../services/rappi/ordenes.js';
 import {
   aprovisionarTienda,
+  estadoIntegracionTiendas,
   EVENTOS_WEBHOOK,
   resetearSecretsWebhooks,
   suscribirWebhookIntegracion,
@@ -357,6 +358,8 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
   fastify.post('/admin/rappi/partners/iniciar', admin, async (req) =>
     iniciarLoginPartners(callbackPartners(req), req.usuario?.nombre),
   );
+
+  fastify.get('/admin/rappi/partners/tiendas', admin, async () => estadoIntegracionTiendas());
 
   fastify.delete('/admin/rappi/partners', admin, async (req) => ({
     ...(await desconectarPartners(req.usuario?.nombre)),
