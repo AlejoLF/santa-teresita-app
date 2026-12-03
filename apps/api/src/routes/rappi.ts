@@ -36,7 +36,9 @@ import {
 } from '../services/rappi/ordenes.js';
 import {
   aprovisionarTienda,
+  configurarWebhooksTienda,
   estadoIntegracionTiendas,
+  listarWebhooksTienda,
   EVENTOS_WEBHOOK,
   resetearSecretsWebhooks,
   suscribirWebhookIntegracion,
@@ -531,6 +533,18 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
   // otro lado (no se guarda, no se registra).
   fastify.post('/admin/rappi/webhooks/reset-secrets', admin, async () => resetearSecretsWebhooks());
 
+  // Webhooks de TIENDA por API (03/12): los que lleva la integración de nuestras
+  // credenciales, que no es la que muestra el Integrations Manager en PROD.
+  fastify.get('/admin/rappi/webhooks/en-rappi', admin, async () => listarWebhooksTienda());
+
+  fastify.post('/admin/rappi/webhooks/configurar-tienda', admin, async (req) => {
+    const storeId = await storeIdElegido();
+    const urls = urlsWebhook(req);
+    if (!urls.porEvento) throw new ReglaNegocioError('Falta CHANNEL_INGEST_TOKEN en el server: no hay URL a la que suscribir.');
+    if (urls.esLocal) throw new ReglaNegocioError('Esta URL es la de esta computadora; hacelo desde la versión en la nube.');
+    return configurarWebhooksTienda({ storeId, urls: urls.porEvento as never });
+  });
+
   // ── Webhooks a nivel integración (auto-onboarding) ─────────────────────
   fastify.post(
     '/admin/rappi/webhooks/suscribir',
@@ -538,7 +552,9 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
     async (req) => {
       const { evento } = req.body as { evento: EventoWebhook };
       const cfg = await getRappiConfig();
-      if (!cfg.clientIntegrationId) {
+      // El clientId de la integración es el `azp` de nuestro token = RAPPI_CLIENT_ID.
+      const clientIdIntegracion = cfg.clientIntegrationId || config.RAPPI_CLIENT_ID?.trim() || null;
+      if (!clientIdIntegracion) {
         throw new ReglaNegocioError('Falta el clientId de la integración (lo da RAPPI). Cargalo en la configuración.');
       }
       const urls = urlsWebhook(req);
@@ -547,7 +563,7 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
         throw new ReglaNegocioError('Esta URL es la de esta computadora; suscribí desde la versión en la nube.');
       }
       return suscribirWebhookIntegracion({
-        clientId: cfg.clientIntegrationId,
+        clientId: clientIdIntegracion,
         evento,
         url: urls.porEvento[evento]!,
         secret: secretoWebhookRappi(),

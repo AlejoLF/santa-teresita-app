@@ -95,6 +95,113 @@ export async function resetearSecretsWebhooks() {
   };
 }
 
+// ─── Webhooks POR TIENDA, por API (03/12) ─────────────────────────────────
+// En producción el módulo Webhooks del Integrations Manager muestra otra
+// integración ("DEFAULT (NO USAR)") que la de nuestras credenciales, así que
+// cargar las URLs a mano ahí no garantiza nada. Por API van firmadas con
+// NUESTRO token: quedan en nuestra integración sí o sí.
+
+type WebhookEnRappi = { event: string; stores: Array<{ store_id: string | number; url: string; state: string }> };
+
+/** `GET /webhook`: todos los webhooks de tienda de nuestras credenciales. */
+export async function listarWebhooksTienda() {
+  const r = await llamarRappi<WebhookEnRappi[] | { message?: string }>({
+    arbol: 'legacy',
+    metodo: 'GET',
+    ruta: `${LEGACY}/webhook`,
+    contexto: 'listar webhooks de tienda',
+  });
+  const lista = Array.isArray(r.body) ? r.body : [];
+  const eventos = lista.map((w) => ({
+    evento: w.event,
+    tiendas: (w.stores ?? []).map((t) => ({ storeId: String(t.store_id), url: t.url, estado: t.state })),
+  }));
+  const detalle = !r.ok
+    ? `RAPPI respondió ${r.status}${(r.body as { message?: string } | null)?.message ? `: ${(r.body as { message?: string }).message}` : ''}`
+    : eventos.length === 0
+      ? 'Nuestra integración no tiene ningún webhook de tienda en RAPPI.'
+      : `${eventos.length} evento/s con webhook.`;
+  return { ok: r.ok, status: r.status, detalle, eventos };
+}
+
+/**
+ * Deja cada evento de tienda apuntando a nuestra URL para `storeId`: crea el
+ * webhook si el evento no existe, agrega la tienda si falta, o corrige la URL.
+ * Después regenera los secrets (los de tienda los genera RAPPI y no se pueden
+ * volver a leer), así sale UN valor completo para RAPPI_WEBHOOK_SECRET.
+ */
+export async function configurarWebhooksTienda(args: { storeId: string; urls: Partial<Record<EventoWebhook, string>> }) {
+  const actuales = await listarWebhooksTienda();
+  if (!actuales.ok) return { ok: false, detalle: `No se pudieron leer los webhooks: ${actuales.detalle}`, eventos: [], secret: null, claves: 0 };
+  const porEvento = new Map(actuales.eventos.map((e) => [e.evento, e]));
+  const resultado: Array<{ evento: string; ok: boolean; detalle: string }> = [];
+  for (const evento of EVENTOS_WEBHOOK) {
+    if (evento === 'STORE_PROVISIONING_STATUS') continue; // es de integración, no de tienda
+    const url = args.urls[evento];
+    if (!url) continue;
+    const ya = porEvento.get(evento);
+    const tienda = ya?.tiendas.find((t) => t.storeId === args.storeId);
+    let r: { ok: boolean; status: number; body: unknown };
+    let accion: string;
+    if (!ya) {
+      accion = 'creado';
+      r = await llamarRappi({
+        arbol: 'legacy',
+        metodo: 'POST',
+        ruta: `${LEGACY}/webhook`,
+        body: { event: evento, data: [{ url, stores: [args.storeId] }] },
+        contexto: `crear webhook ${evento}`,
+        ocultarRespuesta: true,
+      });
+    } else if (!tienda) {
+      accion = 'tienda agregada';
+      r = await llamarRappi({
+        arbol: 'legacy',
+        metodo: 'PUT',
+        ruta: `${LEGACY}/webhook/${evento}/add-stores`,
+        body: [{ url, stores: [args.storeId] }],
+        contexto: `agregar tienda al webhook ${evento}`,
+      });
+    } else if (tienda.url !== url) {
+      accion = 'URL corregida';
+      r = await llamarRappi({
+        arbol: 'legacy',
+        metodo: 'PUT',
+        ruta: `${LEGACY}/webhook/${evento}/change-url`,
+        body: { url, stores: [args.storeId] },
+        contexto: `corregir URL del webhook ${evento}`,
+      });
+    } else {
+      accion = 'ya estaba bien';
+      r = { ok: true, status: 200, body: null };
+    }
+    if (r.ok && tienda && tienda.estado !== 'ENABLE') {
+      const e = await llamarRappi({
+        arbol: 'legacy',
+        metodo: 'PUT',
+        ruta: `${LEGACY}/webhook/${evento}/change-status`,
+        body: { stores: { enable: [args.storeId], disable: [] } },
+        contexto: `habilitar webhook ${evento}`,
+      });
+      if (e.ok) accion += ' y habilitado';
+    }
+    const msg = (r.body as { message?: string } | null)?.message;
+    resultado.push({ evento, ok: r.ok, detalle: r.ok ? accion : `RAPPI respondió ${r.status}${msg ? `: ${msg}` : ''}` });
+  }
+  const secretos = await resetearSecretsWebhooks();
+  const fallas = resultado.filter((x) => !x.ok).length;
+  return {
+    ok: fallas === 0 && secretos.ok,
+    eventos: resultado,
+    secret: secretos.secret,
+    claves: secretos.claves,
+    detalle:
+      (fallas === 0
+        ? `Webhooks de la tienda ${args.storeId} listos en RAPPI (${resultado.length} eventos). `
+        : `${fallas} evento/s fallaron (ver detalle). `) + secretos.detalle,
+  };
+}
+
 /** `POST /stores/provisioning` — responde 202; el resultado llega por STORE_PROVISIONING_STATUS. */
 export async function aprovisionarTienda(args: {
   storeId: string;
