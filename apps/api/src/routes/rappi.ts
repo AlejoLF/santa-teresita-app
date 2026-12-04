@@ -47,6 +47,7 @@ import {
 } from '../services/rappi/webhooks.js';
 import { ReglaNegocioError } from '../services/errores.js';
 import { encolarComandaPruebaCanal } from '../services/impresion.js';
+import { aplicarParalelismoRappi } from '../services/rappi/paralelismo.js';
 import { basePublica } from '../lib/url-publica.js';
 import {
   completarLoginPartners,
@@ -267,6 +268,12 @@ export default async function rappiRoutes(fastify: FastifyInstance) {
 
   /** Trae el menú que RAPPI tiene hoy, para traducirlo antes del primer pedido. */
   fastify.post('/admin/rappi/traducciones/importar-menu', admin, async () => importarMenuRappi());
+
+  // Paralelismo del menú de RAPPI de Santa Teresita (04/12): traduce todo de
+  // una, crea las salsas/personalizaciones sólo-RAPPI y borra los restos de DEV.
+  fastify.post('/admin/rappi/traducciones/paralelismo', admin, async (req) =>
+    aplicarParalelismoRappi({ id: req.usuario!.id, nombre: req.usuario?.nombre }),
+  );
 
   fastify.post('/admin/rappi/credenciales/probar', admin, async () => probarCredenciales());
 
