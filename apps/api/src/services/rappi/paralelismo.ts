@@ -149,6 +149,13 @@ const RESTOS_DE_DEV = [
 
 const norm = normalizarNombre;
 
+/** El motivo corto de un error (Prisma incluido), para mostrarlo en la pantalla. */
+function motivo(e: unknown): string {
+  const x = e as { code?: string; message?: string; meta?: unknown };
+  const msg = (x?.message ?? String(e)).split('\n').filter(Boolean).slice(-2).join(' ').slice(0, 220);
+  return `${x?.code ? `[${x.code}] ` : ''}${msg}`;
+}
+
 async function asegurarGrupoSoloRappi(nombre: string, opciones: string[], usuarioId: string): Promise<string[]> {
   let grupo = await prisma.grupoModificador.findFirst({ where: { nombre }, select: { id: true } });
   const creados: string[] = [];
@@ -172,10 +179,18 @@ async function asegurarGrupoSoloRappi(nombre: string, opciones: string[], usuari
 }
 
 export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: string | null }) {
-  const creados = [
-    ...(await asegurarGrupoSoloRappi(GRUPO_SALSAS_RAPPI, ['Rosa', 'Mixta'], usuario.id)),
-    ...(await asegurarGrupoSoloRappi(GRUPO_PERSONALIZA_RAPPI, ['Sin vegetales', 'Sin salsas'], usuario.id)),
-  ];
+  const problemas: string[] = [];
+  const creados: string[] = [];
+  for (const [g, ops] of [
+    [GRUPO_SALSAS_RAPPI, ['Rosa', 'Mixta']],
+    [GRUPO_PERSONALIZA_RAPPI, ['Sin vegetales', 'Sin salsas']],
+  ] as const) {
+    try {
+      creados.push(...(await asegurarGrupoSoloRappi(g, [...ops], usuario.id)));
+    } catch (e) {
+      problemas.push(`No se pudo crear "${g}" (${motivo(e)})`);
+    }
+  }
 
   // Opciones del catálogo por (grupo, nombre) normalizados. Hay grupos con el
   // mismo nombre (dos "Sabor — Sorrentinos"): gana el que tiene la opción.
@@ -192,7 +207,6 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
   const filas = await prisma.traduccionCanal.findMany({ where: { plataforma: 'RAPPI' } });
   const conSku = (tipo: 'PRODUCTO' | 'TOPPING', sku: string) => filas.filter((f) => f.tipo === tipo && f.skuExterno === sku);
 
-  const problemas: string[] = [];
   let traducidos = 0;
   let itemsCorregidos = 0;
   const quien = { id: usuario.id, nombre: usuario.nombre, pcOrigen: 'admin-web' };
@@ -205,9 +219,13 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
     const rows = conSku('PRODUCTO', m.sku);
     if (!rows.length) { problemas.push(`${m.rappi}: RAPPI todavía no lo mandó (traé el menú de RAPPI y repetí)`); continue; }
     for (const row of rows) {
-      const r = await decidirTraduccion(row.id, { estado: 'TRADUCIDO', productoId: pid, opcionId: oid }, quien);
-      traducidos++;
-      itemsCorregidos += r.itemsCorregidos;
+      try {
+        const r = await decidirTraduccion(row.id, { estado: 'TRADUCIDO', productoId: pid, opcionId: oid }, quien);
+        traducidos++;
+        itemsCorregidos += r.itemsCorregidos;
+      } catch (e) {
+        problemas.push(`${m.rappi}: falló al guardar (${motivo(e)})`);
+      }
     }
   }
 
@@ -223,15 +241,27 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
     if (!oid) { problemas.push(`${t.rappi}: no encontré "${t.opcion.opcion}" en "${t.opcion.grupo}"`); continue; }
     if (!t.rows.length) { problemas.push(`${t.rappi}: RAPPI todavía no lo mandó`); continue; }
     for (const row of t.rows) {
-      await decidirTraduccion(row.id, { estado: 'TRADUCIDO', opcionId: oid }, quien);
-      traducidos++;
+      try {
+        await decidirTraduccion(row.id, { estado: 'TRADUCIDO', opcionId: oid }, quien);
+        traducidos++;
+      } catch (e) {
+        problemas.push(`${t.rappi}: falló al guardar (${motivo(e)})`);
+      }
     }
   }
 
   // Restos de las pruebas en DEV: fuera de la pantalla (nunca un TRADUCIDO).
   const borrar = filas.filter((f) => RESTOS_DE_DEV.includes(f.idExterno) && f.estado !== 'TRADUCIDO');
+  let borrados = 0;
   if (borrar.length) {
-    await prisma.traduccionCanal.deleteMany({ where: { id: { in: borrar.map((f) => f.id) } } });
+    try {
+      await prisma.traduccionCanal.deleteMany({ where: { id: { in: borrar.map((f) => f.id) } } });
+      borrados = borrar.length;
+    } catch (e) {
+      problemas.push(`No se pudieron borrar los restos de DEV (${motivo(e)})`);
+    }
+  }
+  if (borrados) {
     await recordAudit({
       tabla: 'traducciones_canal',
       registroId: borrar[0]!.id,
@@ -239,21 +269,21 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
       usuarioId: usuario.id,
       pcOrigen: 'admin-web',
       valorAnterior: { motivo: 'Restos de las pruebas en DEV', cantidad: borrar.length, nombres: borrar.map((f) => f.nombreExterno) },
-    });
+    }).catch(() => {});
   }
 
   const partes = [
     `${traducidos} traducción(es) aplicada(s)`,
     itemsCorregidos ? `${itemsCorregidos} ítem(s) de ventas anteriores corregido(s)` : null,
     creados.length ? `creado sólo para RAPPI: ${creados.join(', ')}` : null,
-    borrar.length ? `${borrar.length} resto(s) de las pruebas en DEV borrado(s)` : null,
+    borrados ? `${borrados} resto(s) de las pruebas en DEV borrado(s)` : null,
     'Picada para 2: pendiente (la confirma la encargada)',
   ].filter(Boolean);
   return {
     ok: problemas.length === 0,
     traducidos,
     itemsCorregidos,
-    borrados: borrar.length,
+    borrados,
     creados,
     problemas,
     detalle: `${partes.join(' · ')}.${problemas.length ? ` Revisar: ${problemas.join(' · ')}` : ''}`,
