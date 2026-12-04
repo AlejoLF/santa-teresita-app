@@ -10,7 +10,7 @@ on:
       que:
         description: 'Qué diagnosticar'
         type: choice
-        options: [email-cierre, rappi]
+        options: [email-cierre, rappi, catalogo]
         default: email-cierre
 
 permissions:
