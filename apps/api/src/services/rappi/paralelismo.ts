@@ -18,7 +18,7 @@ import { decidirTraduccion, normalizarNombre } from '../traduccion-canal.js';
  *     "Sin vegetales" / "Sin salsas" se crean SÓLO para RAPPI: un grupo de
  *     modificadores que no se aplica a ningún producto, así no aparecen en el
  *     armador de pedidos del POS.
- *   - "Picada para 2": pendiente (lo confirma la encargada). No se toca.
+ *   - "Picada para 2" = 2 picadas del POS (cantidadPorUnidad 2; la del local es individual).
  *   - Lo que quedó de las pruebas en DEV (bebidas y cócteles de la tienda de
  *     prueba, simulador) se borra de la pantalla de traducciones.
  */
@@ -51,7 +51,7 @@ export const GRUPO_SALSAS_RAPPI = 'Salsas (sólo RAPPI)';
 export const GRUPO_PERSONALIZA_RAPPI = 'Personalización (sólo RAPPI)';
 
 /** Productos de RAPPI por SKU → producto del POS (+ sabor). */
-const PRODUCTOS: Array<{ sku: string; rappi: string; producto: ProductoPos; sabor?: Opcion }> = [
+const PRODUCTOS: Array<{ sku: string; rappi: string; producto: ProductoPos; sabor?: Opcion; cantidadPorUnidad?: number }> = [
   // Pastas → porción especial (el relleno/sabor/tipo de fideo viene en el topping)
   { sku: '2113788017', rappi: 'Ñoquis con salsa', producto: PORCION.noquis },
   { sku: '2113788013', rappi: 'Ravioles con salsa', producto: PORCION.ravioles },
@@ -79,7 +79,9 @@ const PRODUCTOS: Array<{ sku: string; rappi: string; producto: ProductoPos; sabo
   { sku: '6dcc1f4d-bb0a-4592-8344-4da744fbcef3', rappi: 'Tiramisu', producto: POSTRES, sabor: { grupo: G.postres, opcion: 'Tiramisu' } },
   { sku: '99ba1526-24e4-4e59-ae71-e68f7434c1e5', rappi: 'Chocotorta', producto: POSTRES, sabor: { grupo: G.postres, opcion: 'Chocotorta' } },
   { sku: '2807d489-68e6-4e96-ae01-50d4dc52f840', rappi: 'Cheescake', producto: POSTRES, sabor: { grupo: G.postres, opcion: 'Cheescake' } },
-  // "Picada para 2" (967bbbc7-…): pendiente, lo confirma la encargada.
+  // Picada: la de RAPPI es para dos = 2 picadas del POS (la del local es
+  // individual). 1 de RAPPI → 2 nuestras; 2 de RAPPI → 4. Precio: el de RAPPI.
+  { sku: '967bbbc7-5245-4569-96d4-13db5107d4e0', rappi: 'Picada para 2', producto: { codigo: '4005' }, cantidadPorUnidad: 2 },
 ];
 
 /** Toppings de RAPPI por SKU → opción del POS (relleno / sabor / tipo de fideo / personalización). */
@@ -208,6 +210,7 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
   const conSku = (tipo: 'PRODUCTO' | 'TOPPING', sku: string) => filas.filter((f) => f.tipo === tipo && f.skuExterno === sku);
 
   let traducidos = 0;
+  let yaEstaban = 0;
   let itemsCorregidos = 0;
   const quien = { id: usuario.id, nombre: usuario.nombre, pcOrigen: 'admin-web' };
 
@@ -218,9 +221,16 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
     if (m.sabor && !oid) { problemas.push(`${m.rappi}: no encontré el sabor "${m.sabor.opcion}"`); continue; }
     const rows = conSku('PRODUCTO', m.sku);
     if (!rows.length) { problemas.push(`${m.rappi}: RAPPI todavía no lo mandó (traé el menú de RAPPI y repetí)`); continue; }
+    const cpu = m.cantidadPorUnidad ?? null;
     for (const row of rows) {
+      const igual =
+        row.estado === 'TRADUCIDO' &&
+        row.productoId === pid &&
+        (row.opcionId ?? null) === oid &&
+        (row.cantidadPorUnidad === null ? null : Number(row.cantidadPorUnidad)) === cpu;
+      if (igual) { yaEstaban++; continue; }
       try {
-        const r = await decidirTraduccion(row.id, { estado: 'TRADUCIDO', productoId: pid, opcionId: oid }, quien);
+        const r = await decidirTraduccion(row.id, { estado: 'TRADUCIDO', productoId: pid, opcionId: oid, cantidadPorUnidad: cpu }, quien);
         traducidos++;
         itemsCorregidos += r.itemsCorregidos;
       } catch (e) {
@@ -241,6 +251,7 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
     if (!oid) { problemas.push(`${t.rappi}: no encontré "${t.opcion.opcion}" en "${t.opcion.grupo}"`); continue; }
     if (!t.rows.length) { problemas.push(`${t.rappi}: RAPPI todavía no lo mandó`); continue; }
     for (const row of t.rows) {
+      if (row.estado === 'TRADUCIDO' && row.opcionId === oid) { yaEstaban++; continue; }
       try {
         await decidirTraduccion(row.id, { estado: 'TRADUCIDO', opcionId: oid }, quien);
         traducidos++;
@@ -274,10 +285,10 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
 
   const partes = [
     `${traducidos} traducción(es) aplicada(s)`,
+    yaEstaban ? `${yaEstaban} ya estaban bien` : null,
     itemsCorregidos ? `${itemsCorregidos} ítem(s) de ventas anteriores corregido(s)` : null,
     creados.length ? `creado sólo para RAPPI: ${creados.join(', ')}` : null,
     borrados ? `${borrados} resto(s) de las pruebas en DEV borrado(s)` : null,
-    'Picada para 2: pendiente (la confirma la encargada)',
   ].filter(Boolean);
   return {
     ok: problemas.length === 0,
@@ -288,4 +299,36 @@ export async function aplicarParalelismoRappi(usuario: { id: string; nombre?: st
     problemas,
     detalle: `${partes.join(' · ')}.${problemas.length ? ` Revisar: ${problemas.join(' · ')}` : ''}`,
   };
+}
+
+/**
+ * Versión del paralelismo. Subirla cuando cambie el mapeo de arriba: la API de
+ * la nube lo aplica sola al arrancar (una vez por versión), sin que nadie
+ * tenga que tocar el botón. v2 (04/12): Picada para 2 = 2 picadas.
+ */
+const VERSION_PARALELISMO = 2;
+const CLAVE_VERSION = 'rappi_paralelismo_version';
+/** Usuario de sistema "Canales" (ver venta-canal.ts). */
+const USUARIO_SISTEMA = '00000000-0000-0000-0000-000000000009';
+
+export function aplicarParalelismoAlArrancar(): void {
+  setTimeout(() => {
+    void (async () => {
+      try {
+        const row = await prisma.configuracionSistema.findUnique({ where: { clave: CLAVE_VERSION } });
+        if (Number(row?.valor ?? 0) >= VERSION_PARALELISMO) return;
+        const r = await aplicarParalelismoRappi({ id: USUARIO_SISTEMA, nombre: 'Sistema (paralelismo RAPPI)' });
+        console.log(`[rappi] paralelismo v${VERSION_PARALELISMO}: ${r.detalle}`);
+        if (r.ok) {
+          await prisma.configuracionSistema.upsert({
+            where: { clave: CLAVE_VERSION },
+            create: { clave: CLAVE_VERSION, valor: String(VERSION_PARALELISMO), tipo: 'number', categoria: 'integraciones', descripcion: 'RAPPI: versión del paralelismo del menú aplicada', editable: false },
+            update: { valor: String(VERSION_PARALELISMO) },
+          });
+        }
+      } catch (e) {
+        console.error('[rappi] no se pudo aplicar el paralelismo al arrancar:', e);
+      }
+    })();
+  }, 20_000);
 }
