@@ -445,6 +445,17 @@ export function PanelRappi({ tick = 0, onActualizar }: { tick?: number; onActual
               <Button variant="secondary" size="sm" disabled={ocupado !== null || !storeId} onClick={() => void accion('menuest', () => api.get('/admin/rappi/menu/estado'))}>Consultar estado del menú en RAPPI</Button>
             </div>
             <Resultado r={r('menuest')} />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button size="sm" disabled={ocupado !== null}
+                onClick={() => {
+                  if (!confirm('¿Aplicar el paralelismo del menú de RAPPI de Santa Teresita? Traduce productos, rellenos, sabores y salsas, crea las salsas que existen sólo en RAPPI y borra los restos de las pruebas en DEV.')) return;
+                  void accion('paralelismo', () => api.post('/admin/rappi/traducciones/paralelismo', {}));
+                }}>
+                {ocupado === 'paralelismo' ? 'Aplicando…' : 'Aplicar paralelismo de Santa Teresita'}
+              </Button>
+              <span className="text-2xs text-ink-500">Se puede repetir: no duplica nada.</span>
+            </div>
+            <Resultado r={r('paralelismo')} />
             <p className="text-2xs text-ink-500">
               Para la certificación: "Consultar estado del menú" cuenta con una consulta; "Disponibilidad de productos" cuenta al prender o apagar
               algo desde la pantalla de traducción (botones "apagar en RAPPI" / "prender en RAPPI").
