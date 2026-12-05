@@ -34,6 +34,17 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.0.0-alpha.84',
+    fecha: '5 de diciembre',
+    titulo: 'Pedidos de RAPPI directo al sistema',
+    cambios: [
+      'Los pedidos de RAPPI entran solos al sistema: se crea la venta, se acepta en RAPPI y sale la comanda, sin cargar nada a mano.',
+      'La comanda de RAPPI trae todo lo que eligió el cliente: relleno, salsa y tipo de pasta debajo de cada plato.',
+      'Los productos de RAPPI cuentan como los nuestros en las estadísticas (con el precio de RAPPI). La "Picada para 2" de RAPPI cuenta como 2 picadas.',
+      'Si cargás a mano una venta de RAPPI, Pedidos Ya o Mercado Libre, la comanda sale en todas las comanderas que tienen ese canal marcado en Impresoras.',
+    ],
+  },
+  {
     version: '2.0.0-alpha.83',
     fecha: '23 de noviembre',
     titulo: 'Email del cierre: arreglo',
