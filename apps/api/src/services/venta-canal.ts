@@ -11,7 +11,7 @@ import {
 import type { ModificadorAplicado } from '@sta/shared';
 import { crearVenta } from './venta.js';
 import { recordAudit } from './audit.js';
-import { encolarComandasCanceladas } from './impresion.js';
+import { encolarComandasCanceladas, encolarComandasParaVenta, ventaYaEnviadaACocina } from './impresion.js';
 import { getConfigHorarios, resolverSlotActivo } from './horarios.js';
 
 /**
@@ -290,7 +290,12 @@ export async function crearVentaCanal(orden: OrdenCanal): Promise<ResultadoOrden
           pcOrigen: `CANAL:${orden.canal}`,
           idExternoCanal: orden.idExternoCanal,
           observaciones: orden.observaciones,
-          enviarACocina: true, // la cocina arranca apenas entra la orden
+          // La comanda sale al FINALIZAR (unas líneas más abajo, en la misma
+          // tanda): recién ahí la venta tiene el pedido original de la
+          // plataforma (`payloadExterno`), que es de donde la comanda de RAPPI
+          // saca rellenos, salsas y tipo de pasta. Incidente 05/12: salía al
+          // crear, sin el pedido guardado, y la comanda iba sin personalizaciones.
+          enviarACocina: false,
           clienteNombre: orden.cliente?.nombre,
           clienteTelefono: orden.cliente?.telefono,
           direccionEntrega: orden.entrega?.direccion,
@@ -359,6 +364,11 @@ export async function crearVentaCanal(orden: OrdenCanal): Promise<ResultadoOrden
         }),
       },
     });
+    // La comanda, ahora que la venta tiene el pedido de la plataforma. Una sola
+    // vez: si un reintento (self-heal) ya la había mandado, no se duplica.
+    if (!(await ventaYaEnviadaACocina(ventaBase.id, tx))) {
+      await encolarComandasParaVenta(ventaBase.id, tx);
+    }
     await recordAudit({
       tabla: 'ventas',
       registroId: ventaBase.id,
