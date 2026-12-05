@@ -404,6 +404,9 @@ export async function buildComandaPayload(
           nombre: it.nombreSnapshot,
           subtotal: Number(it.subtotal),
           observacion: it.observacion,
+          detalles: ((it.modificadoresAplicados as Array<{ opcionNombre?: string }> | null) ?? [])
+            .map((m) => m?.opcionNombre?.trim())
+            .filter((x): x is string => !!x),
         })),
         total: Number(venta.total),
       }),
@@ -445,7 +448,7 @@ export function datosComandaRappi(
     idExternoCanal: string | null;
     clienteNombre?: string | null;
     modalidad: string;
-    items: Array<{ cantidad: number; nombre: string; subtotal: number; observacion: string | null }>;
+    items: Array<{ cantidad: number; nombre: string; subtotal: number; observacion: string | null; detalles?: string[] }>;
     total: number;
   },
 ): ComandaRappi {
@@ -501,7 +504,8 @@ export function datosComandaRappi(
         cantidad: it.cantidad,
         nombre: it.nombre,
         importe: it.subtotal,
-        detalles: [],
+        // Sin el pedido de RAPPI guardado: las personalizaciones que quedaron en la venta.
+        detalles: it.detalles ?? [],
         comentario: it.observacion,
       }));
 
