@@ -116,10 +116,97 @@ function Copiable({ valor, className }: { valor: string; className?: string }) {
   );
 }
 
+/** ¿El pedido todavía está en curso? (sin responder o tomado y en preparación) */
+function esEnProceso(p: Pedido): boolean {
+  return p.estado !== 'ANULADA' && (p.enPlataforma === 'SIN_RESPUESTA' || p.enPlataforma === 'TOMADA');
+}
+
+/**
+ * Las dos solapas, siempre visibles. La activa va rellena con su color
+ * (azafrán = en proceso, acero oscuro = finalizados, el mismo tono que sus
+ * tarjetas) y la otra queda clara, con el número a la vista. Si llega un pedido
+ * sin responder mientras se mira "Finalizados", la solapa "En proceso" lo avisa
+ * con un punto rojo: no se cambia sola (desorienta), pero no pasa inadvertido.
+ */
+function Solapas({
+  activa,
+  onCambiar,
+  enProceso,
+  finalizados,
+  sinResponder,
+}: {
+  activa: 'proceso' | 'finalizados';
+  onCambiar: (s: 'proceso' | 'finalizados') => void;
+  enProceso: number;
+  finalizados: number;
+  sinResponder: number;
+}) {
+  const solapas = [
+    { id: 'proceso' as const, label: 'En proceso', n: enProceso, activaCls: 'bg-saffron-600 border-saffron-600 text-white shadow-md', badgeActiva: 'bg-white text-saffron-600' },
+    { id: 'finalizados' as const, label: 'Finalizados', n: finalizados, activaCls: 'bg-steel-700 border-steel-700 text-white shadow-md', badgeActiva: 'bg-white text-steel-700' },
+  ];
+  return (
+    <div
+      role="tablist"
+      aria-label="Estado de los pedidos"
+      className="grid grid-cols-2 gap-2 sm:inline-grid sm:min-w-[22rem]"
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const otra = activa === 'proceso' ? 'finalizados' : 'proceso';
+          onCambiar(otra);
+          (document.getElementById(`solapa-${otra}`) as HTMLButtonElement | null)?.focus();
+        }
+      }}
+    >
+      {solapas.map((t) => {
+        const esActiva = activa === t.id;
+        const alerta = t.id === 'proceso' && !esActiva && sinResponder > 0;
+        return (
+          <button
+            key={t.id}
+            id={`solapa-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={esActiva}
+            aria-controls="panel-pedidos"
+            tabIndex={esActiva ? 0 : -1}
+            onClick={() => onCambiar(t.id)}
+            className={cn(
+              'relative min-h-[44px] px-4 rounded-lg border-2 font-medium text-sm flex items-center justify-center gap-2 transition-colors',
+              'focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-steel-500',
+              esActiva ? t.activaCls : 'bg-white border-cream-300 text-ink-700 hover:bg-cream-50 hover:border-ink-300',
+            )}
+          >
+            {t.label}
+            <span
+              className={cn(
+                'min-w-[1.5rem] px-1.5 py-0.5 rounded-full text-xs font-semibold tabular-nums',
+                esActiva ? t.badgeActiva : 'bg-cream-200 text-ink-700',
+              )}
+            >
+              {t.n}
+            </span>
+            {alerta && (
+              <span className="absolute -top-1.5 -right-1.5 flex h-4 w-4" title={`${sinResponder} sin responder`}>
+                <span className="absolute inline-flex h-full w-full rounded-full bg-pomodoro-600 opacity-60 animate-ping" />
+                <span className="relative inline-flex h-4 w-4 rounded-full bg-pomodoro-600" />
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function AplicacionesPage() {
   const [pedidos, setPedidos] = useState<Pedido[] | null>(null);
   const [tomarAutomatico, setTomarAutomatico] = useState(false);
   const [vista, setVista] = useState<'activos' | 'todos'>('activos');
+  // Solapa: los pedidos que hay que atender vs. los que ya terminaron.
+  const [solapa, setSolapa] = useState<'proceso' | 'finalizados'>('proceso');
+  const [aviso, setAviso] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [resultados, setResultados] = useState<Record<string, { ok: boolean; detalle: string }>>({});
@@ -161,6 +248,11 @@ export default function AplicacionesPage() {
     try {
       const r = await api.post<{ ok: boolean; detalle?: string; status?: number }>(`/aplicaciones/pedidos/${p.id}/${que}`, body ?? {});
       setResultados((prev) => ({ ...prev, [p.id]: { ok: r.ok, detalle: r.detalle ?? (r.ok ? 'listo' : `RAPPI respondió ${r.status ?? ''}`) } }));
+      // El pedido deja "En proceso": avisar a dónde fue, para que no parezca que desapareció.
+      if (r.ok && que === 'lista') {
+        setAviso(`El pedido #${p.numeroOrdenTurno} pasó a Finalizados.`);
+        setTimeout(() => setAviso(null), 5000);
+      }
     } catch (e) {
       setResultados((prev) => ({ ...prev, [p.id]: { ok: false, detalle: e instanceof Error ? e.message : 'No se pudo' } }));
     } finally {
@@ -172,6 +264,14 @@ export default function AplicacionesPage() {
   const toggle = (id: string) => setAbiertos((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const sinResponder = (pedidos ?? []).filter((p) => p.enPlataforma === 'SIN_RESPUESTA' && p.estado !== 'ANULADA').length;
+  // En proceso: todavía hay que hacer algo (responder, preparar, avisar que está).
+  // Finalizados: listos para retiro, rechazados o anulados.
+  const enProceso = (pedidos ?? [])
+    .filter((p) => esEnProceso(p))
+    // Primero los que esperan respuesta: RAPPI los cancela a los 6 minutos.
+    .sort((a, b) => Number(b.enPlataforma === 'SIN_RESPUESTA') - Number(a.enPlataforma === 'SIN_RESPUESTA'));
+  const finalizados = (pedidos ?? []).filter((p) => !esEnProceso(p));
+  const lista = solapa === 'proceso' ? enProceso : finalizados;
 
   return (
     <div className="p-3 lg:p-6 max-w-5xl mx-auto space-y-3">
@@ -198,18 +298,30 @@ export default function AplicacionesPage() {
           <Button variant="secondary" size="sm" onClick={() => void cargar()}>Actualizar</Button>
         </div>
       </div>
+      <Solapas activa={solapa} onCambiar={setSolapa} enProceso={enProceso.length} finalizados={finalizados.length} sinResponder={sinResponder} />
+      {aviso && (
+        <div role="status" className="flex items-center justify-between gap-2 rounded-lg bg-steel-100 border border-steel-200 px-3 py-2 text-sm text-steel-900">
+          <span>✓ {aviso}</span>
+          <button type="button" className="text-xs font-medium underline" onClick={() => { setSolapa('finalizados'); setAviso(null); }}>Ver finalizados</button>
+        </div>
+      )}
       <p className="text-2xs text-ink-500">Se actualiza sola cada 10 segundos. Cada pedido tiene su número de RAPPI (para buscarlo en el portal) y su número de orden del POS.</p>
       {error && <p className="text-sm text-pomodoro-600">{error}</p>}
 
       {pedidos === null ? (
         <p className="text-sm text-ink-500">Cargando…</p>
-      ) : pedidos.length === 0 ? (
-        <div className="card p-8 text-center text-ink-500">
-          {vista === 'activos' ? 'No entró ningún pedido por las apps en las últimas 24 horas.' : 'Todavía no entró ningún pedido por las apps.'}
+      ) : lista.length === 0 ? (
+        <div id="panel-pedidos" role="tabpanel" aria-labelledby={`solapa-${solapa}`} className="card p-8 text-center text-ink-500">
+          {solapa === 'proceso'
+            ? 'No hay pedidos en proceso. Los nuevos aparecen acá solos (y suena un aviso).'
+            : vista === 'activos'
+              ? 'Ningún pedido finalizado en las últimas 24 horas.'
+              : 'Todavía no hay pedidos finalizados.'}
         </div>
       ) : (
-        <div className="space-y-2">
-          {pedidos.map((p) => {
+        <div id="panel-pedidos" role="tabpanel" aria-labelledby={`solapa-${solapa}`} className="space-y-2">
+          {lista.map((p) => {
+            const finalizado = !esEnProceso(p);
             const viva = p.estado !== 'ANULADA';
             const nuevo = viva && p.enPlataforma === 'SIN_RESPUESTA';
             const puedeTomar = nuevo;
@@ -220,7 +332,13 @@ export default function AplicacionesPage() {
             const retira = p.modalidad === 'TAKE_AWAY';
             const entregaExtra = p.extras?.entrega ? Object.entries(p.extras.entrega).filter(([k]) => !/^(lat|lng|latitude|longitude)$/.test(k)) : [];
             return (
-              <div key={p.id} className={cn('card p-3 lg:p-4 space-y-2 border-l-4', nuevo ? 'border-l-pomodoro-600 ring-2 ring-pomodoro-600/30' : p.estado === 'ANULADA' ? 'border-l-ink-300 opacity-70' : p.enPlataforma === 'LISTA' ? 'border-l-teresita-500' : 'border-l-saffron-600')}>
+              <div key={p.id} className={cn(
+                'p-3 lg:p-4 space-y-2 border-l-4 rounded-lg shadow-sm border',
+                finalizado
+                  // Finalizados: superficie más oscura (acero), para distinguirlos de un vistazo.
+                  ? cn('bg-steel-100 border-steel-200', p.estado === 'ANULADA' || p.enPlataforma === 'RECHAZADA' ? 'border-l-ink-300' : 'border-l-steel-600')
+                  : cn('bg-surface-card border-cream-300', nuevo ? 'border-l-pomodoro-600 ring-2 ring-pomodoro-100' : 'border-l-saffron-600'),
+              )}>
                 {/* ── cabecera: los dos números ── */}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <Chip tono="naranja" texto={CANAL_LABEL[p.canal] ?? p.canal} />
@@ -263,7 +381,13 @@ export default function AplicacionesPage() {
                 )}
 
                 {/* ── acciones ── */}
-                {p.idPlataforma && p.canal === 'RAPPI' && (
+                {finalizado && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button type="button" className="text-xs text-steel-700 hover:underline" onClick={() => toggle(p.id)}>{abierto ? 'menos detalle' : 'más detalle'}</button>
+                    <Link href={`/venta/${p.id}`} className="text-xs text-steel-700 hover:underline ml-auto">ver en el POS →</Link>
+                  </div>
+                )}
+                {!finalizado && p.idPlataforma && p.canal === 'RAPPI' && (
                   <div className="flex flex-wrap items-center gap-1.5">
                     <Button size="sm" disabled={ocupado !== null || !puedeTomar} title={puedeTomar ? undefined : 'Ya se respondió'} onClick={() => void accion(p, 'tomar')}>
                       {p.enPlataforma === 'TOMADA' || p.enPlataforma === 'LISTA' ? 'Tomada' : 'Tomar'}
