@@ -25,6 +25,7 @@ problemas estructurales.
 - [docs/RAPPI-INTEGRACION.md](docs/RAPPI-INTEGRACION.md) — **integración con RAPPI**: el checklist
   de certificación (15 capacidades), cómo se pone en marcha, qué falta decidir.
   [docs/RAPPI-API-REFERENCE.md](docs/RAPPI-API-REFERENCE.md) es su API transcrita.
+- [docs/MERCADOPAGO-POINT.md](docs/MERCADOPAGO-POINT.md) — **cobro con el Point Smart desde el POS** (API de Orders de Mercado Pago): referencia transcrita + plan. Estado: relevado, sin código.
 - [docs/MIGRACION-INNOVO.md](docs/MIGRACION-INNOVO.md) — migración de datos desde Innovo Suite.
 - [docs/POSNETS.md](docs/POSNETS.md) — posnets y medios de pago.
 - [docs/PRODUCTIZACION-Y-VENTA.md](docs/PRODUCTIZACION-Y-VENTA.md) — análisis estratégico de vender el POS como producto (mercado ES/AR/PT, regulación Veri*Factu/AT, pricing, arquitectura SaaS multi-tenant, capacidad Supabase medida, features IA). Research 2026-06-06.
