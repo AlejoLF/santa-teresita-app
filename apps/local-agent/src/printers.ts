@@ -1425,3 +1425,118 @@ export async function imprimirTicketRemito(
 
   await ejecutar(printer, destino);
 }
+
+// ════════════════════════════════════════════════════════════════════════
+//   DETALLE DE PRODUCCIÓN DE ENCARGOS (28/12)
+// ════════════════════════════════════════════════════════════════════════
+//
+// Dos tickets que se piden juntos desde la pestaña Encargos:
+//   - PRODUCCION: todo lo que hay que hacer en el día, sumado entre todos los
+//     encargos, sin decir para quién es.
+//   - ENCARGOS: encargo por encargo, por horario, para armar cada pedido.
+// Las cantidades vienen ya formateadas por la API ("12", "1,5 kg").
+
+export interface DetalleEncargosPayload {
+  fecha: string;
+  cantidadEncargos: number;
+  orden?: 'cantidad' | 'alfabetico';
+  productos: Array<{
+    cantidadTexto: string;
+    nombre: string;
+    modificadores: string[];
+    encargos: number;
+    seccion?: string;
+  }>;
+  encargos: Array<{
+    numeroOrdenTurno: number;
+    cliente: string;
+    cuando: string;
+    tipoEntrega: 'RETIRO' | 'ENVIO';
+    retirado?: boolean;
+    items: Array<{
+      cantidadTexto: string;
+      nombre: string;
+      modificadores: string[];
+      observacion?: string;
+      adicion?: number;
+    }>;
+    observaciones?: string;
+  }>;
+}
+
+/** Imprime los DOS tickets en una sola tanda: producción, corte, encargos, corte. */
+export async function imprimirDetalleEncargos(
+  payload: DetalleEncargosPayload,
+  destino: DestinoImpresora,
+): Promise<void> {
+  const printer = makePrinter(destino);
+  const txt = destino === 'DELIVERY' ? ascii : limpiar;
+
+  for (const parte of ['PRODUCCION', 'ENCARGOS'] as const) {
+    const esProduccion = parte === 'PRODUCCION';
+    // ── Encabezado ──
+    printer.alignCenter();
+    printer.bold(true);
+    printer.setTextSize(1, 1);
+    printer.println(txt(esProduccion ? 'PRODUCCION' : 'ENCARGOS'));
+    printer.setTextNormal();
+    printer.println(txt(esProduccion ? 'Lo que hay que hacer (todos los encargos)' : 'Para armar cada pedido'));
+    printer.bold(false);
+    printer.setTextDoubleHeight();
+    printer.println(`Entrega: ${formatFechaDia(payload.fecha)}`);
+    printer.setTextNormal();
+    printer.println(
+      `${payload.cantidadEncargos} encargo${payload.cantidadEncargos === 1 ? '' : 's'}` +
+        (esProduccion ? ` - ${payload.productos.length} productos` : '') +
+        (esProduccion && payload.orden === 'alfabetico' ? ' - A-Z' : ''),
+    );
+    printer.drawLine();
+    printer.alignLeft();
+
+    if (esProduccion) {
+      let seccion: string | undefined;
+      for (const p of payload.productos) {
+        if (p.seccion && p.seccion !== seccion) {
+          seccion = p.seccion;
+          printer.bold(true);
+          printer.println(`--- ${txt(seccion)} ---`);
+          printer.bold(false);
+        }
+        printer.setTextDoubleHeight();
+        printer.bold(true);
+        printer.println(`${txt(p.cantidadTexto).padStart(7)}  ${txt(p.nombre)}`);
+        printer.bold(false);
+        printer.setTextNormal();
+        for (const m of p.modificadores) printer.println(`           > ${txt(m)}`);
+      }
+    } else {
+      for (const e of payload.encargos) {
+        printer.setTextDoubleHeight();
+        printer.bold(true);
+        printer.println(
+          `#${String(e.numeroOrdenTurno).padStart(3, '0')}  ${txt(e.cuando)}  ${e.tipoEntrega === 'ENVIO' ? 'ENVIO' : 'RETIRA'}`,
+        );
+        printer.bold(false);
+        printer.setTextNormal();
+        printer.println(txt(e.cliente) + (e.retirado ? '  (ya retirado)' : ''));
+        for (const it of e.items) {
+          printer.bold(true);
+          printer.println(
+            `${txt(it.cantidadTexto).padStart(7)}  ${txt(it.nombre)}${it.adicion ? ` [ADIC.${it.adicion}]` : ''}`,
+          );
+          printer.bold(false);
+          for (const m of it.modificadores) printer.println(`           > ${txt(m)}`);
+          if (it.observacion) printer.println(`         >> ${txt(it.observacion).toUpperCase()}`);
+        }
+        if (e.observaciones) printer.println(`Obs: ${txt(e.observaciones)}`);
+        printer.drawLine();
+      }
+    }
+
+    printer.newLine();
+    printer.alignCenter();
+    printer.println(esProduccion ? '1 de 2 - sigue el de ENCARGOS' : '2 de 2');
+    printer.cut();
+  }
+  await ejecutar(printer, destino);
+}

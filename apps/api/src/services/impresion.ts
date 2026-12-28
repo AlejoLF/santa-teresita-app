@@ -51,7 +51,7 @@ export function esDestinoImpresion(v: unknown): v is DestinoImpresion {
  * etc.) imprimen "Grupo: Opción" → "> Salsa: Fileto" — la cocina ve de qué
  * grupo es la opción sin ambigüedad.
  */
-function nombreModParaTicket(m: {
+export function nombreModParaTicket(m: {
   opcionNombre?: string;
   grupoNombre?: string | null;
 } | null): string | null {

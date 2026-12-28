@@ -350,7 +350,7 @@ export async function buildServer() {
         // Lo que ESTA API sabe hacer. La web sale de Vercel al instante pero el
         // API de cada caja se actualiza con el .exe: la pantalla muestra una
         // función nueva sólo si su API la tiene (ver web lib/capacidades.ts).
-        capacidades: ['sena-encargos'],
+        capacidades: ['sena-encargos', 'detalle-encargos'],
       }));
       await api.register(authRoutes);
       await api.register(catalogoRoutes);

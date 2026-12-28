@@ -6,6 +6,8 @@ import { api, ApiError } from '@/lib/api';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
 import { cn } from '@/lib/cn';
 import { EncargoDetalleModal } from '@/components/encargos/EncargoDetalleModal';
+import { DetalleDiaModal } from '@/components/encargos/DetalleDiaModal';
+import { useCapacidad } from '@/lib/capacidades';
 import {
   type EncargoListItem,
   type FiltroEncargo,
@@ -32,6 +34,10 @@ export default function EncargosPage() {
   const [windowStart, setWindowStart] = useState<string>(hoy);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
+  // "Imprimir detalle" del día: lo que hay que preparar, sumado. Sólo si el API
+  // de esta pantalla lo sabe hacer (en las cajas viaja con el .exe).
+  const [detalleDiaOpen, setDetalleDiaOpen] = useState(false);
+  const puedeDetalle = useCapacidad('detalle-encargos');
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState<FiltroEncargo>('todos');
   // Buscador AMPLIO — sobre TODOS los encargos (futuros y pasados ya entregados).
@@ -154,13 +160,26 @@ export default function EncargosPage() {
             </div>
           </div>
         </div>
-        <button
-          onClick={() => router.push('/encargos/nuevo')}
-          className="px-4 py-2 rounded-md bg-wood-700 text-wood-50 font-medium hover:bg-wood-900 transition-colors"
-        >
-          + Nuevo encargo
-        </button>
+        <div className="flex items-center gap-2">
+          {puedeDetalle && !searchActivo && (
+            <button
+              onClick={() => setDetalleDiaOpen(true)}
+              disabled={delDia.length === 0}
+              className="px-3 py-2 rounded-md border-2 border-wood-700 text-wood-700 font-medium hover:bg-wood-100 disabled:opacity-40 transition-colors"
+              title="Imprime lo que hay que preparar ese día (sumado) y la lista de encargos"
+            >
+              🖨️ Imprimir detalle
+            </button>
+          )}
+          <button
+            onClick={() => router.push('/encargos/nuevo')}
+            className="px-4 py-2 rounded-md bg-wood-700 text-wood-50 font-medium hover:bg-wood-900 transition-colors"
+          >
+            + Nuevo encargo
+          </button>
+        </div>
       </div>
+      {detalleDiaOpen && <DetalleDiaModal fecha={selectedDay} onClose={() => setDetalleDiaOpen(false)} />}
 
       {/* Buscador AMPLIO — sobre TODOS los encargos (futuros y pasados). */}
       <div className="flex items-center gap-2 flex-wrap">
