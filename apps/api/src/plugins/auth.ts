@@ -77,6 +77,17 @@ const AGENT_VIRTUAL_USER = {
   creadoPorId: null,
 } as Usuario;
 
+/**
+ * Las únicas rutas que el local-agent llama (apps/local-agent/src/agent.ts).
+ * Si el agente necesita una ruta nueva, agregala acá.
+ */
+const RUTAS_AGENTE = new Set([
+  '/api/v1/impresion/pendientes',
+  '/api/v1/impresion/:id/estado',
+  '/api/v1/admin/impresion/heartbeat',
+  '/api/v1/admin/impresion/config',
+]);
+
 async function authPlugin(fastify: FastifyInstance) {
   fastify.decorateRequest('usuario', undefined);
   fastify.decorateRequest('sessionId', undefined);
@@ -97,6 +108,13 @@ async function authPlugin(fastify: FastifyInstance) {
       // estado de impresión. La verificación es timing-safe.
       const agentToken = process.env.AGENT_API_TOKEN;
       if (agentToken && headerToken && constantTimeEqual(headerToken, agentToken)) {
+        // Mínimo privilegio (28/12): el token del agente SÓLO abre las rutas de
+        // impresión que el agente usa. Antes valía como ADMIN en toda la API
+        // (usuarios, caja, cuentas…): quien sacara el token de secrets.json
+        // de una caja tenía el panel de admin entero.
+        if (!RUTAS_AGENTE.has(req.routeOptions?.url ?? '')) {
+          return reply.code(403).send({ error: 'El token del agente de impresión no sirve para esta ruta' });
+        }
         if (roles && !roles.includes(AGENT_VIRTUAL_USER.rol)) {
           return reply.code(403).send({ error: 'Agent no tiene permiso para esta acción' });
         }
