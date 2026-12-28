@@ -13,6 +13,11 @@
 // Sólo pueden comentar en el repo los colaboradores (es privado), así que la
 // marca no la puede poner un desconocido.
 
+// Bases sobreescribibles SOLO para probar el workflow en un n8n de verdad contra
+// un servidor falso (ver test.mjs / la nota en workflows/pedidos-encargada.md).
+// En S1 no se setean: quedan los servicios reales.
+const TG_BASE = String($env.PEDIDOS_TELEGRAM_BASE || 'https://api.telegram.org');
+const GH_BASE = String($env.PEDIDOS_GITHUB_BASE || 'https://api.github.com');
 const est = $getWorkflowStaticData('global');
 const env = $env;
 const token = env.PEDIDOS_BOT_TOKEN;
@@ -24,7 +29,7 @@ const h = this.helpers;
 
 async function gh(path, qs) {
   return h.httpRequest({
-    url: `https://api.github.com${path}`,
+    url: `${GH_BASE}${path}`,
     qs,
     headers: {
       Authorization: `Bearer ${ghToken}`,
@@ -101,7 +106,7 @@ for (const c of comentarios || []) {
   try {
     await h.httpRequest({
       method: 'POST',
-      url: `https://api.telegram.org/bot${token}/sendMessage`,
+      url: `${TG_BASE}/bot${token}/sendMessage`,
       body: { chat_id: chatId, text: (`Pedido #${numero}\n\n` + texto).slice(0, 4000) },
       json: true,
       timeout: 20000,
