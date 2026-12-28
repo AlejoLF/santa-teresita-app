@@ -68,7 +68,7 @@ try {
   return [];
 }
 
-const chatDeIssue = {};
+const infoDeIssue = {};
 const salida = [];
 let ultimo = est.desde;
 for (const c of comentarios || []) {
@@ -86,6 +86,23 @@ for (const c of comentarios || []) {
   if (!texto) continue;
   const numero = Number(String(c.issue_url).split('/').pop());
 
+  // Datos del issue (una vez por issue): a qué chat va y si es una duda o un
+  // pedido (por la etiqueta `duda`), para el encabezado "Duda #N"/"Pedido #N".
+  if (!(numero in infoDeIssue)) {
+    try {
+      const issue = await gh(`/repos/${REPO}/issues/${numero}`);
+      const meta = String(issue.body ?? '').match(/<!--\s*pedido:\s*(\{.*?\})\s*-->/);
+      infoDeIssue[numero] = {
+        chatId: meta ? JSON.parse(meta[1]).chatId : null,
+        esDuda: (issue.labels || []).some((l) => (l.name ?? l) === 'duda'),
+      };
+    } catch (e) {
+      console.log(`No pude leer el issue #${numero}: ` + (e.message ?? e));
+      continue;   // se reintenta en la próxima vuelta (no se marca enviado)
+    }
+  }
+  const info = infoDeIssue[numero];
+
   let chatId = null;
   if (m[1] === 'alejo') {
     if (!CHAT_ALEJO) {
@@ -95,29 +112,20 @@ for (const c of comentarios || []) {
     }
     chatId = CHAT_ALEJO;
   } else {
-    if (!(numero in chatDeIssue)) {
-      try {
-        const issue = await gh(`/repos/${REPO}/issues/${numero}`);
-        const meta = String(issue.body ?? '').match(/<!--\s*pedido:\s*(\{.*?\})\s*-->/);
-        chatDeIssue[numero] = meta ? JSON.parse(meta[1]).chatId : null;
-      } catch (e) {
-        console.log(`No pude leer el issue #${numero}: ` + (e.message ?? e));
-        continue;   // se reintenta el minuto que viene (no se marca enviado)
-      }
-    }
-    chatId = chatDeIssue[numero];
+    chatId = info.chatId;
     if (!chatId) {
       console.log(`El issue #${numero} no tiene el bloque <!-- pedido: --> con el chatId: no sé a quién mandarle.`);
       est.enviados.push(c.id);
       continue;
     }
   }
+  const encabezado = `${info.esDuda ? 'Duda' : 'Pedido'} #${numero}`;
 
   try {
     await h.httpRequest({
       method: 'POST',
       url: `${TG_BASE}/bot${token}/sendMessage`,
-      body: { chat_id: chatId, text: (`Pedido #${numero}\n\n` + texto).slice(0, 4000), link_preview_options: { is_disabled: true } },
+      body: { chat_id: chatId, text: (`${encabezado}\n\n` + texto).slice(0, 4000), link_preview_options: { is_disabled: true } },
       json: true,
       timeout: 20000,
     });

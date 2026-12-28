@@ -160,42 +160,70 @@ async function subirCaptura(bin, updateId) {
 // 3 sesiones trabajando el mismo pedido a la vez. Se dispara una sola vez,
 // cuando ella deja de mandar. Si el disparo falla (429, red), queda pendiente
 // y se reintenta al minuto siguiente; la revisión horaria es la red de abajo.
-const FIRE_URL = String(env.PEDIDOS_CLAUDE_FIRE_URL || '').trim();
-const FIRE_TOKEN = String(env.PEDIDOS_CLAUDE_TOKEN || '').trim();
-const ESPERA_MS = Number(env.PEDIDOS_ESPERA_SEG || 60) * 1000;
+// Dos canales, cada uno con SU tarea programada (y su propio tope de disparos):
+//  - pedido: cambios / problemas  → "Revisar pedidos de la encargada"
+//  - duda:   preguntas de uso     → "Responder dudas de la encargada"
+// Las dudas esperan menos (PEDIDOS_DUDAS_ESPERA_SEG, 20 s): suele ser una
+// pregunta suelta y ella está esperando la respuesta.
+const CANALES = {
+  pedido: {
+    url: String(env.PEDIDOS_CLAUDE_FIRE_URL || '').trim(),
+    token: String(env.PEDIDOS_CLAUDE_TOKEN || '').trim(),
+    esperaMs: Number(env.PEDIDOS_ESPERA_SEG || 60) * 1000,
+    cola: 'porDisparar',
+    texto: 'Pedidos con novedades: ',
+  },
+  duda: {
+    url: String(env.PEDIDOS_DUDAS_FIRE_URL || '').trim(),
+    token: String(env.PEDIDOS_DUDAS_TOKEN || '').trim(),
+    esperaMs: Number(env.PEDIDOS_DUDAS_ESPERA_SEG || 20) * 1000,
+    cola: 'porDispararDudas',
+    texto: 'Dudas con novedades: ',
+  },
+};
+// Etiquetas: un pedido queda "nuevo" hasta que lo revisan; una duda lleva
+// "duda" para siempre y "por-responder" hasta que se contesta. La revisión de
+// pedidos busca `nuevo`, así que nunca agarra una duda (y viceversa).
+const ETIQUETAS = { pedido: ['nuevo'], duda: ['duda', 'por-responder'] };
+const PENDIENTE = { pedido: 'nuevo', duda: 'por-responder' };
+const NOMBRE = { pedido: 'pedido', duda: 'duda' };
+
 async function dispararSiCorresponde() {
-  const p = est.porDisparar;
-  if (!p || !p.issues?.length) return;
-  if (!FIRE_URL || !FIRE_TOKEN) return;          // sin API trigger: queda la horaria
-  if (Date.now() - p.ultimo < ESPERA_MS) return;  // ella sigue mandando
-  try {
-    await h.httpRequest({
-      method: 'POST',
-      url: FIRE_URL,
-      headers: {
-        Authorization: `Bearer ${FIRE_TOKEN}`,
-        'anthropic-beta': 'experimental-cc-routine-2026-04-01',
-        'anthropic-version': '2023-06-01',
-        'Content-Type': 'application/json',
-      },
-      body: { text: 'Pedidos con novedades: ' + p.issues.map((n) => '#' + n).join(', ') },
-      json: true,
-      timeout: 30000,
-    });
-    console.log('Revisión disparada para ' + p.issues.join(', '));
-    delete est.porDisparar;
-  } catch (e) {
-    const codigo = e.httpCode ?? e.response?.status ?? '';
-    console.log('No pude disparar la revisión' + (codigo ? ' (HTTP ' + codigo + ')' : '') + ': ' + (e.message ?? e) +
-      (String(codigo) === '401' ? ' | 401 = el token del API trigger es inválido o se regeneró.' : '') +
-      ' | Queda pendiente para el minuto que viene.');
+  for (const [canal, c] of Object.entries(CANALES)) {
+    const p = est[c.cola];
+    if (!p || !p.issues?.length) continue;
+    if (!c.url || !c.token) continue;                // sin API trigger: queda la pasada por horario
+    if (Date.now() - p.ultimo < c.esperaMs) continue; // ella sigue mandando
+    try {
+      await h.httpRequest({
+        method: 'POST',
+        url: c.url,
+        headers: {
+          Authorization: `Bearer ${c.token}`,
+          'anthropic-beta': 'experimental-cc-routine-2026-04-01',
+          'anthropic-version': '2023-06-01',
+          'Content-Type': 'application/json',
+        },
+        body: { text: c.texto + p.issues.map((n) => '#' + n).join(', ') },
+        json: true,
+        timeout: 30000,
+      });
+      console.log(`Disparada la tarea de ${canal} para ` + p.issues.join(', '));
+      delete est[c.cola];
+    } catch (e) {
+      const codigo = e.httpCode ?? e.response?.status ?? '';
+      console.log(`No pude disparar la tarea de ${canal}` + (codigo ? ' (HTTP ' + codigo + ')' : '') + ': ' + (e.message ?? e) +
+        (String(codigo) === '401' ? ' | 401 = el token del API trigger es inválido o se regeneró.' : '') +
+        ' | Queda pendiente para la próxima vuelta.');
+    }
   }
 }
-function anotarParaDisparar(numero) {
-  const p = est.porDisparar || { issues: [], ultimo: 0 };
+function anotarParaDisparar(canal, numero) {
+  const cola = CANALES[canal].cola;
+  const p = est[cola] || { issues: [], ultimo: 0 };
   if (!p.issues.includes(numero)) p.issues.push(numero);
   p.ultimo = Date.now();
-  est.porDisparar = p;
+  est[cola] = p;
 }
 
 // hour12:false explícito: en el runner de n8n el locale es-AR salía en formato
@@ -258,21 +286,43 @@ for (const up of updates) {
   const texto = String(msg.text ?? '').trim();
 
   try {
-    // Comandos
-    if (texto === '/start' || texto === '/ayuda') {
+    // Comandos. El bot tiene DOS canales: pedidos (cambios, cosas que no
+    // andan) y dudas (preguntas de cómo se usa). Ella elige con /pedido o
+    // /duda y el bot se queda en ese canal hasta que cambie.
+    est.modo = est.modo || {};
+    const modo = est.modo[chatId] === 'duda' ? 'duda' : 'pedido';
+    const cmd = texto.match(/^\/(start|ayuda|nuevo|duda|dudas|pedido|pedidos)(?:@\w+)?\b\s*([\s\S]*)$/i);
+    if (cmd && ['start', 'ayuda'].includes(cmd[1].toLowerCase())) {
       await decir(chatId,
-        'Hola! Mandame por acá lo que necesites del programa: una idea nueva, algo que no anda, ' +
-        'una duda. Puede ser un audio, un texto o una captura de pantalla.\n\n' +
-        `Si mandás varias cosas seguidas (dentro de ${VENTANA_MIN} minutos) las junto en un mismo pedido. ` +
-        'Si querés arrancar un pedido nuevo, escribí /nuevo.\n\n' +
-        'Para agregar algo a un pedido viejo, respondé (deslizá a la derecha) un mensaje mío que diga "Pedido #...".\n\n' +
-        'Te voy avisando por acá cómo va cada pedido.');
+        'Hola! Este bot tiene dos canales:\n\n' +
+        '📝 /pedido — para pedir un cambio o avisar que algo no anda. Lo revisa Alejo (o se arregla solo si es algo chico).\n\n' +
+        '❓ /duda — para preguntar cómo se usa algo del programa. Te contesto por acá en un par de minutos.\n\n' +
+        'Tocá uno y después mandá lo que quieras: audio, texto o captura de pantalla. Me quedo en ese canal hasta que toques el otro.\n\n' +
+        `Si mandás varias cosas seguidas (dentro de ${VENTANA_MIN} minutos) las junto. Para arrancar de cero, /nuevo.\n` +
+        'Para sumar algo a uno viejo, respondé (deslizá a la derecha) un mensaje mío que diga "Pedido #..." o "Duda #...".\n\n' +
+        `Ahora estás en: ${modo === 'duda' ? '❓ dudas' : '📝 pedidos'}.`);
       continue;
     }
-    if (texto === '/nuevo') {
+    if (cmd && cmd[1].toLowerCase() === 'nuevo') {
       delete est.ultimo[chatId];
-      await decir(chatId, 'Listo, lo próximo que mandes arranca un pedido nuevo.');
+      await decir(chatId, `Listo, lo próximo que mandes arranca ${modo === 'duda' ? 'una duda nueva' : 'un pedido nuevo'}.`);
       continue;
+    }
+    let canal = modo;
+    let textoMsg = texto;
+    if (cmd) {
+      // /duda o /pedido: cambia de canal. Si trae texto pegado ("/duda cómo
+      // anulo una venta"), ese texto ya va como primer mensaje del canal.
+      canal = cmd[1].toLowerCase().startsWith('duda') ? 'duda' : 'pedido';
+      if (canal !== modo || !cmd[2].trim()) delete est.ultimo[chatId];
+      est.modo[chatId] = canal;
+      textoMsg = cmd[2].trim();
+      if (!textoMsg) {
+        await decir(chatId, canal === 'duda'
+          ? '❓ Canal de dudas. Preguntame lo que quieras del programa (audio, texto o captura). Para volver a pedidos, /pedido.'
+          : '📝 Canal de pedidos. Contame qué necesitás cambiar o qué no anda. Para preguntar algo, /duda.');
+        continue;
+      }
     }
 
     // Contenido del mensaje
@@ -298,8 +348,8 @@ for (const up of updates) {
       const { bin } = await bajarDeTelegram(msg.photo[msg.photo.length - 1].file_id);
       captura = await subirCaptura(bin, up.update_id);
       contenido = String(msg.caption ?? '').trim();
-    } else if (texto) {
-      contenido = texto;
+    } else if (textoMsg) {
+      contenido = textoMsg;
     } else {
       await decir(chatId, 'Por ahora entiendo audios, textos y capturas de pantalla. ¿Me lo mandás de alguna de esas formas?');
       continue;
@@ -310,49 +360,58 @@ for (const up of updates) {
       (tipo === 'texto' ? '💬 **Texto:**\n\n> ' + contenido.replace(/\n/g, '\n> ') : '') +
       (tipo === 'captura' ? `🖼️ **Captura** (\`${captura.ruta}\`):\n\n![captura](${captura.url})` + (contenido ? '\n\n> ' + contenido.replace(/\n/g, '\n> ') : '') : '');
 
-    // ¿Se suma a un pedido que ya existe? Dos formas:
+    // ¿Se suma a uno que ya existe? Dos formas:
     //  - RESPONDIENDO (reply de Telegram) a un mensaje del bot que diga
-    //    "pedido #N": así contesta una pregunta mía días después sin abrir
-    //    un pedido nuevo.
-    //  - mandándolo dentro de la ventana de VENTANA_MIN minutos del último.
-    const citado = String(msg.reply_to_message?.text ?? '').match(/pedido #(\d+)/i);
+    //    "Pedido #N" o "Duda #N": así contesta una pregunta mía días después.
+    //  - mandándolo dentro de la ventana de VENTANA_MIN minutos del último,
+    //    y sólo si es del MISMO canal.
+    const citado = String(msg.reply_to_message?.text ?? '').match(/(?:pedido|duda) #(\d+)/i);
     const previo = est.ultimo[chatId];
-    const dentroDeVentana = previo && (Date.now() - previo.ts) < VENTANA_MIN * 60000;
+    const dentroDeVentana = previo && (Date.now() - previo.ts) < VENTANA_MIN * 60000 && (previo.canal || 'pedido') === canal;
     const destino = citado ? Number(citado[1]) : (dentroDeVentana ? previo.issue : null);
     if (destino) {
+      // El canal lo dice el issue (por sus etiquetas), no el modo: una duda que
+      // la revisión pasó a pedido sigue siendo pedido aunque citen "Duda #N".
+      let canalDestino = canal;
+      try {
+        const iss = await gh('GET', `/repos/${REPO}/issues/${destino}`);
+        canalDestino = (iss.labels || []).some((l) => (l.name ?? l) === 'duda') ? 'duda' : 'pedido';
+      } catch (e) { /* si no se pudo leer, se usa el canal actual */ }
       await gh('POST', `/repos/${REPO}/issues/${destino}/comments`, {
         body: `**${quien}** · ${ahoraAR()}\n\n${bloque}`,
       });
-      // Vuelve a "nuevo" para que la próxima revisión lo lea de nuevo (si ya
-      // estaba clasificado, esto es información nueva). Si el pedido estaba
-      // cerrado, se reabre.
-      await gh('POST', `/repos/${REPO}/issues/${destino}/labels`, { labels: ['nuevo'] });
+      // Vuelve a quedar pendiente para que la próxima revisión lo lea de nuevo
+      // (es información nueva). Si estaba cerrado, se reabre.
+      await gh('POST', `/repos/${REPO}/issues/${destino}/labels`, { labels: [PENDIENTE[canalDestino]] });
       await gh('PATCH', `/repos/${REPO}/issues/${destino}`, { state: 'open' });
-      est.ultimo[chatId] = { issue: destino, ts: Date.now() };
-      await decir(chatId, `➕ Lo sumé al pedido #${destino}.` +
+      est.ultimo[chatId] = { issue: destino, ts: Date.now(), canal: canalDestino };
+      await decir(chatId, `➕ Lo sumé ${canalDestino === 'duda' ? 'a la duda' : 'al pedido'} #${destino}.` +
         (tipo === 'audio' ? `\nEntendí: «${contenido.slice(0, 600)}»` : ''));
-      anotarParaDisparar(destino);
-      hechos.push({ issue: destino, tipo, sumado: true });
+      anotarParaDisparar(canalDestino, destino);
+      hechos.push({ issue: destino, tipo, canal: canalDestino, sumado: true });
       continue;
     }
 
     const base = contenido || 'Captura de pantalla';
-    const titulo = base.replace(/\s+/g, ' ').slice(0, 80) + (base.length > 80 ? '…' : '');
-    const meta = { chatId, fromId, quien, updateId: up.update_id };
+    const titulo = (canal === 'duda' ? '❓ ' : '') + base.replace(/\s+/g, ' ').slice(0, 80) + (base.length > 80 ? '…' : '');
+    const meta = { chatId, fromId, quien, updateId: up.update_id, canal };
     const issue = await gh('POST', `/repos/${REPO}/issues`, {
       title: titulo,
       // El bloque <!-- pedido: --> lo lee "Respuestas salientes" para saber a
-      // qué chat mandar las respuestas. No lo borres al editar el issue.
+      // qué chat mandar las respuestas (también en las dudas). No lo borres.
       body: `<!-- pedido: ${JSON.stringify(meta)} -->\n**De:** ${quien} · ${ahoraAR()}\n\n${bloque}`,
-      labels: ['nuevo'],
+      labels: ETIQUETAS[canal],
     });
-    est.ultimo[chatId] = { issue: issue.number, ts: Date.now() };
-    await decir(chatId,
-      `📝 Anotado, es el pedido #${issue.number}.` +
+    est.ultimo[chatId] = { issue: issue.number, ts: Date.now(), canal };
+    await decir(chatId, (canal === 'duda'
+      ? `❓ Recibí tu duda #${issue.number}.`
+      : `📝 Anotado, es el pedido #${issue.number}.`) +
       (tipo === 'audio' ? `\nEntendí: «${contenido.slice(0, 600)}»` : '') +
-      `\n\nSi querés agregar algo, mandalo en los próximos ${VENTANA_MIN} minutos y lo sumo. Te aviso por acá cuando lo vea.`);
-    anotarParaDisparar(issue.number);
-    hechos.push({ issue: issue.number, tipo, sumado: false });
+      (canal === 'duda'
+        ? `\n\nTe contesto por acá en un par de minutos. Si querés agregar algo, mandalo ahora y lo sumo.`
+        : `\n\nSi querés agregar algo, mandalo en los próximos ${VENTANA_MIN} minutos y lo sumo. Te aviso por acá cuando lo vea.`));
+    anotarParaDisparar(canal, issue.number);
+    hechos.push({ issue: issue.number, tipo, canal, sumado: false });
   } catch (e) {
     console.log('Falló el mensaje ' + up.update_id + ': ' + (e.message ?? e));
     await decir(chatId, '⚠️ Algo falló al anotar tu mensaje (' + String(e.message ?? e).slice(0, 200) + '). ' +
