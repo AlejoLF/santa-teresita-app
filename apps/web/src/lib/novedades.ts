@@ -34,6 +34,14 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.0.0-alpha.86',
+    fecha: '28 de diciembre',
+    titulo: 'Mejora de seguridad',
+    cambios: [
+      'Reforzamos la seguridad del programa de la impresora. No cambia nada en cómo usan el sistema: todo sigue igual.',
+    ],
+  },
+  {
     version: '2.0.0-alpha.85',
     fecha: '28 de diciembre',
     titulo: 'Encargos: seña y detalle para preparar',
