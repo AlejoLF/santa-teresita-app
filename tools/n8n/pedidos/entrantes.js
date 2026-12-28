@@ -1,6 +1,6 @@
 // ── Pedidos entrantes: Telegram → (Whisper) → issue en santa-teresita-pedidos ──
 //
-// Corre cada minuto. Cada mensaje de la encargada (audio, texto o captura) se
+// Corre cada 20 segundos. Cada mensaje de la encargada (audio, texto o captura) se
 // vuelve un PEDIDO: un issue en el repo PRIVADO de pedidos, que después lee la
 // sesión de Claude Code que corre cada hora (ver workflows/pedidos-encargada.md).
 //
@@ -115,6 +115,53 @@ async function subirCaptura(bin, updateId) {
   return { ruta, url: r?.content?.html_url ? r.content.html_url + '?raw=true' : ruta };
 }
 
+// ── Disparo inmediato de la revisión de Claude Code ─────────────────────
+// En vez de esperar la revisión de cada hora, n8n "toca el timbre" de la tarea
+// programada (API trigger: POST .../routines/<id>/fire) cuando llega algo.
+//
+// CON UNA ESPERA (PEDIDOS_ESPERA_SEG, 60 s por defecto) desde el ÚLTIMO
+// mensaje: la gente manda 3 audios seguidos, y disparar con cada uno abriría
+// 3 sesiones trabajando el mismo pedido a la vez. Se dispara una sola vez,
+// cuando ella deja de mandar. Si el disparo falla (429, red), queda pendiente
+// y se reintenta al minuto siguiente; la revisión horaria es la red de abajo.
+const FIRE_URL = String(env.PEDIDOS_CLAUDE_FIRE_URL || '').trim();
+const FIRE_TOKEN = String(env.PEDIDOS_CLAUDE_TOKEN || '').trim();
+const ESPERA_MS = Number(env.PEDIDOS_ESPERA_SEG || 60) * 1000;
+async function dispararSiCorresponde() {
+  const p = est.porDisparar;
+  if (!p || !p.issues?.length) return;
+  if (!FIRE_URL || !FIRE_TOKEN) return;          // sin API trigger: queda la horaria
+  if (Date.now() - p.ultimo < ESPERA_MS) return;  // ella sigue mandando
+  try {
+    await h.httpRequest({
+      method: 'POST',
+      url: FIRE_URL,
+      headers: {
+        Authorization: `Bearer ${FIRE_TOKEN}`,
+        'anthropic-beta': 'experimental-cc-routine-2026-04-01',
+        'anthropic-version': '2023-06-01',
+        'Content-Type': 'application/json',
+      },
+      body: { text: 'Pedidos con novedades: ' + p.issues.map((n) => '#' + n).join(', ') },
+      json: true,
+      timeout: 30000,
+    });
+    console.log('Revisión disparada para ' + p.issues.join(', '));
+    delete est.porDisparar;
+  } catch (e) {
+    const codigo = e.httpCode ?? e.response?.status ?? '';
+    console.log('No pude disparar la revisión' + (codigo ? ' (HTTP ' + codigo + ')' : '') + ': ' + (e.message ?? e) +
+      (String(codigo) === '401' ? ' | 401 = el token del API trigger es inválido o se regeneró.' : '') +
+      ' | Queda pendiente para el minuto que viene.');
+  }
+}
+function anotarParaDisparar(numero) {
+  const p = est.porDisparar || { issues: [], ultimo: 0 };
+  if (!p.issues.includes(numero)) p.issues.push(numero);
+  p.ultimo = Date.now();
+  est.porDisparar = p;
+}
+
 const ahoraAR = () => new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
 
 // ── 1. traer mensajes ────────────────────────────────────────────────────
@@ -131,11 +178,12 @@ try {
   const codigo = e.httpCode ?? e.response?.status ?? '';
   console.log('No se pudo consultar Telegram' + (codigo ? ' (HTTP ' + codigo + ')' : '') + ': ' + (e.message ?? e) +
     (String(codigo) === '409' ? ' | 409 = OTRO n8n está poleando ESTE MISMO bot.' : ''));
+  await dispararSiCorresponde();   // un corte de Telegram no tiene que frenar el disparo pendiente
   return [];
 }
 if (!resp.ok) throw new Error('getUpdates falló: ' + JSON.stringify(resp));
 const updates = resp.result || [];
-if (!updates.length) return [];
+if (!updates.length) { await dispararSiCorresponde(); return []; }
 
 // ACK inmediato, ANTES de procesar: transcribir lleva segundos, el trigger
 // vuelve a disparar al minuto, y una ejecución encimada que leyera el offset
@@ -245,6 +293,7 @@ for (const up of updates) {
       est.ultimo[chatId] = { issue: destino, ts: Date.now() };
       await decir(chatId, `➕ Lo sumé al pedido #${destino}.` +
         (tipo === 'audio' ? `\nEntendí: «${contenido.slice(0, 600)}»` : ''));
+      anotarParaDisparar(destino);
       hechos.push({ issue: destino, tipo, sumado: true });
       continue;
     }
@@ -264,6 +313,7 @@ for (const up of updates) {
       `📝 Anotado, es el pedido #${issue.number}.` +
       (tipo === 'audio' ? `\nEntendí: «${contenido.slice(0, 600)}»` : '') +
       `\n\nSi querés agregar algo, mandalo en los próximos ${VENTANA_MIN} minutos y lo sumo. Te aviso por acá cuando lo vea.`);
+    anotarParaDisparar(issue.number);
     hechos.push({ issue: issue.number, tipo, sumado: false });
   } catch (e) {
     console.log('Falló el mensaje ' + up.update_id + ': ' + (e.message ?? e));
@@ -276,4 +326,5 @@ if (rechazados.length) {
   console.log('Descartados por la whitelist: ' + rechazados.join(', ') +
     ' | PEDIDOS_ALLOWED_IDS actual: ' + (permitidos.join(', ') || '(vacía)'));
 }
+await dispararSiCorresponde();
 return hechos.map((j) => ({ json: j }));

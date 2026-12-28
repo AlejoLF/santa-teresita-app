@@ -35,17 +35,30 @@
   (Opcional) ID numerico del chat de Alejo con el bot, para los avisos ROJOS.
   Alejo tiene que haberle escrito /start al bot antes.
 
+.PARAMETER ClaudeFireUrl
+  (Opcional) La "Fire URL" del API trigger de la tarea "Revisar pedidos de la
+  encargada" (claude.ai/code/routines -> Edit -> Trigger -> API). Con esto la
+  revision arranca apenas ella deja de mandar mensajes, en vez de cada hora.
+
+.PARAMETER ClaudeToken
+  (Opcional) El token de ese API trigger (Generate token). Se muestra UNA vez.
+
 .EXAMPLE
   .\setup-pedidos.ps1 -BotToken '123:ABC' -AllowedIds '111,222' `
                       -OpenAiKey 'sk-...' -GitHubToken 'github_pat_...' -ChatAlejo '222'
 #>
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory = $true)][string]$BotToken,
-  [Parameter(Mandatory = $true)][string]$AllowedIds,
-  [Parameter(Mandatory = $true)][string]$OpenAiKey,
-  [Parameter(Mandatory = $true)][string]$GitHubToken,
-  [string]$ChatAlejo = '',
+  # Ninguno es obligatorio si ya hay un pedidos.env: lo que no pases se toma de
+  # ahi. Asi se puede cambiar UN valor (por ejemplo el token del API trigger)
+  # sin volver a tipear todos los demas.
+  [string]$BotToken    = '',
+  [string]$AllowedIds  = '',
+  [string]$OpenAiKey   = '',
+  [string]$GitHubToken = '',
+  [string]$ChatAlejo   = '',
+  [string]$ClaudeFireUrl = '',
+  [string]$ClaudeToken   = '',
   [string]$Repo      = 'AlejoLF/santa-teresita-pedidos',
   [string]$N8nDir    = 'C:\sta\n8n'
 )
@@ -75,6 +88,32 @@ function Esperar-N8n([int]$Segundos = 120) {
 # -- 1. Prerequisitos ---------------------------------------------------
 Paso 1 'Verificando prerequisitos'
 $envFile = Join-Path $N8nDir 'n8n.env'
+$pedidosEnv = Join-Path $N8nDir 'pedidos.env'
+
+# Valores ya instalados: lo que no se pase por parametro se conserva.
+$previo = @{}
+if (Test-Path $pedidosEnv) {
+  foreach ($l in Get-Content $pedidosEnv) {
+    if ($l -match '^\s*([^#=]+)=(.*)$') { $previo[$Matches[1].Trim()] = $Matches[2].Trim() }
+  }
+}
+function Valor($param, $clave) { if ($param) { return $param } else { return [string]$previo[$clave] } }
+$BotToken      = Valor $BotToken      'PEDIDOS_BOT_TOKEN'
+$AllowedIds    = Valor $AllowedIds    'PEDIDOS_ALLOWED_IDS'
+$OpenAiKey     = Valor $OpenAiKey     'OPENAI_API_KEY'
+$GitHubToken   = Valor $GitHubToken   'PEDIDOS_GITHUB_TOKEN'
+$ChatAlejo     = Valor $ChatAlejo     'PEDIDOS_CHAT_ALEJO'
+$ClaudeFireUrl = Valor $ClaudeFireUrl 'PEDIDOS_CLAUDE_FIRE_URL'
+$ClaudeToken   = Valor $ClaudeToken   'PEDIDOS_CLAUDE_TOKEN'
+foreach ($par in @(@('BotToken', $BotToken), @('AllowedIds', $AllowedIds), @('OpenAiKey', $OpenAiKey), @('GitHubToken', $GitHubToken))) {
+  if (-not $par[1]) { throw "Falta -$($par[0]) (y no hay un valor anterior en $pedidosEnv)." }
+}
+if ($ClaudeFireUrl -and $ClaudeFireUrl -notmatch '^https://api\.anthropic\.com/v1/claude_code/routines/trig_[A-Za-z0-9]+/fire$') {
+  throw "-ClaudeFireUrl no tiene la forma esperada (https://api.anthropic.com/v1/claude_code/routines/trig_.../fire). Copiala del panel del API trigger."
+}
+if ([bool]$ClaudeFireUrl -ne [bool]$ClaudeToken) {
+  throw 'Para el disparo inmediato hacen falta los DOS: -ClaudeFireUrl y -ClaudeToken.'
+}
 if (-not (Get-Service -Name n8n -ErrorAction SilentlyContinue) -or -not (Test-Path $envFile)) {
   throw 'n8n no esta instalado en S1. Corre primero setup-n8n.ps1 (el del bot de facturas).'
 }
@@ -88,13 +127,14 @@ Ok 'El bot es distinto al de facturas'
 
 # -- 2. Entorno ---------------------------------------------------------
 Paso 2 'Escribiendo pedidos.env'
-$pedidosEnv = Join-Path $N8nDir 'pedidos.env'
 @"
 PEDIDOS_BOT_TOKEN=$BotToken
 PEDIDOS_ALLOWED_IDS=$AllowedIds
 PEDIDOS_GITHUB_TOKEN=$GitHubToken
 PEDIDOS_REPO=$Repo
 PEDIDOS_CHAT_ALEJO=$ChatAlejo
+PEDIDOS_CLAUDE_FIRE_URL=$ClaudeFireUrl
+PEDIDOS_CLAUDE_TOKEN=$ClaudeToken
 OPENAI_API_KEY=$OpenAiKey
 "@ | Set-Content -Path $pedidosEnv -Encoding ascii
 
@@ -165,6 +205,13 @@ try {
   Ok 'Etiquetas del semaforo presentes'
 } catch {
   Aviso "El token de GitHub no llega a $Repo (o falta la etiqueta 'nuevo'). Tiene que ser fine-grained, con ese repo y permisos Issues + Contents en Read and write."
+}
+
+if ($ClaudeFireUrl) {
+  # No se prueba disparando: cada disparo abre una sesion de Claude de verdad.
+  Ok 'Disparo inmediato configurado: la revision arranca ~1 minuto despues del ultimo mensaje'
+} else {
+  Aviso 'Sin -ClaudeFireUrl/-ClaudeToken: los pedidos se revisan solo en la pasada de cada hora.'
 }
 
 Write-Host "`n=== Listo ===" -ForegroundColor Green
