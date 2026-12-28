@@ -169,3 +169,13 @@ términos técnicos, sin "PR", "deploy", "merge". Qué cambió y dónde lo ve.
 - (2026-12-28) Armado inicial. La transcripción de Whisper se orienta con un
   `prompt` con el vocabulario del local (comandera, señado, RAPPI…) en
   `entrantes.js`: si aparece una palabra que transcribe mal siempre, sumala ahí.
+- (2026-12-28) **La tarea programada necesita los dos repos cargados en su
+  configuración** (claude.ai/code/routines → la tarea → Repositorios:
+  `santa-teresita-app` y `santa-teresita-pedidos`). En las sesiones que abre una
+  tarea programada **no existe `add_repo`**: sin los repos cargados, la corrida
+  termina con un 403 de GitHub ("repo no habilitado") y no revisa nada.
+- (2026-12-28) **"El bot no contesta y n8n no marca error"** → correr
+  `tools/n8n/diag-pedidos.ps1` en S1. Dice a qué bot apunta el token, si hay
+  webhook, y frena n8n para mostrar el ID real de quien escribe y si está en
+  `PEDIDOS_ALLOWED_IDS`. (Las ejecuciones exitosas no se guardan en n8n, así que
+  un mensaje descartado por la lista no deja rastro en el panel.)
