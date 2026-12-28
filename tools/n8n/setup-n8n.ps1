@@ -315,7 +315,12 @@ if ($existe) {
 & nssm set n8n Application $nodeExe          | Out-Null
 & nssm set n8n AppParameters "`"$n8nJs`" start" | Out-Null
 & nssm set n8n AppDirectory $N8nDir              | Out-Null
-& nssm set n8n AppEnvironmentExtra (Get-Content $envFile) | Out-Null
+# El bot de pedidos (setup-pedidos.ps1) guarda su entorno en pedidos.env, aparte.
+# Se suma aca para que volver a correr ESTE script no le borre los tokens.
+$pedidosEnv = Join-Path $N8nDir 'pedidos.env'
+$entorno = @(Get-Content $envFile)
+if (Test-Path $pedidosEnv) { $entorno += @(Get-Content $pedidosEnv) }
+& nssm set n8n AppEnvironmentExtra $entorno | Out-Null
 & nssm set n8n Start SERVICE_AUTO_START          | Out-Null
 & nssm set n8n AppStdout (Join-Path $N8nDir 'n8n.log')     | Out-Null
 & nssm set n8n AppStderr (Join-Path $N8nDir 'n8n.err.log') | Out-Null
