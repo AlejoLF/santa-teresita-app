@@ -16,6 +16,11 @@
 // gente: un audio, después "ah, y otra cosa", después una captura. "/nuevo"
 // corta la ventana a mano.
 
+// Bases sobreescribibles SOLO para probar el workflow en un n8n de verdad contra
+// un servidor falso (ver test.mjs / la nota en workflows/pedidos-encargada.md).
+// En S1 no se setean: quedan los servicios reales.
+const TG_BASE = String($env.PEDIDOS_TELEGRAM_BASE || 'https://api.telegram.org');
+const GH_BASE = String($env.PEDIDOS_GITHUB_BASE || 'https://api.github.com');
 const est = $getWorkflowStaticData('global');
 const env = $env;
 const token = env.PEDIDOS_BOT_TOKEN;
@@ -26,7 +31,7 @@ const openaiKey = env.OPENAI_API_KEY;
 const REPO = env.PEDIDOS_REPO || 'AlejoLF/santa-teresita-pedidos';
 const VENTANA_MIN = Number(env.PEDIDOS_VENTANA_MIN || 5);
 const LOTE = 10;
-const TG = `https://api.telegram.org/bot${token}`;
+const TG = `${TG_BASE}/bot${token}`;
 const h = this.helpers;
 
 // ── utilidades ───────────────────────────────────────────────────────────
@@ -47,7 +52,7 @@ async function decir(chatId, texto) {
 async function gh(method, path, body) {
   return h.httpRequest({
     method,
-    url: `https://api.github.com${path}`,
+    url: `${GH_BASE}${path}`,
     headers: {
       Authorization: `Bearer ${ghToken}`,
       Accept: 'application/vnd.github+json',
@@ -64,7 +69,7 @@ async function bajarDeTelegram(fileId) {
   if (!meta.ok) throw new Error('getFile falló: ' + JSON.stringify(meta));
   const filePath = meta.result.file_path;
   const buf = await h.httpRequest({
-    url: `https://api.telegram.org/file/bot${token}/${filePath}`,
+    url: `${TG_BASE}/file/bot${token}/${filePath}`,
     encoding: 'arraybuffer',
     timeout: 60000,
   });
@@ -162,7 +167,9 @@ function anotarParaDisparar(numero) {
   est.porDisparar = p;
 }
 
-const ahoraAR = () => new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
+// hour12:false explícito: en el runner de n8n el locale es-AR salía en formato
+// de 12 horas SIN a.m./p.m. ("04:59" a las 16:59).
+const ahoraAR = () => new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour12: false });
 
 // ── 1. traer mensajes ────────────────────────────────────────────────────
 const offset = est.offset ?? 0;
@@ -325,6 +332,20 @@ for (const up of updates) {
 if (rechazados.length) {
   console.log('Descartados por la whitelist: ' + rechazados.join(', ') +
     ' | PEDIDOS_ALLOWED_IDS actual: ' + (permitidos.join(', ') || '(vacía)'));
+  // Las ejecuciones exitosas NO se guardan en n8n (saveDataSuccessExecution:
+  // none), así que ese log no lo ve nadie. Se le avisa a Alejo por Telegram, UNA
+  // vez por persona: si es alguien que tiene que usar el bot (o él mismo, con la
+  // lista mal cargada), ahí tiene el ID exacto para sumar a -AllowedIds.
+  const chatAlejo = String(env.PEDIDOS_CHAT_ALEJO || '').trim();
+  est.avisados = est.avisados || [];
+  const nuevos = rechazados.filter((r) => !est.avisados.includes(r));
+  if (chatAlejo && nuevos.length) {
+    await decir(chatAlejo,
+      '🚫 Le escribieron al bot de pedidos desde una cuenta que NO está en la lista: ' + nuevos.join(', ') + '.\n\n' +
+      'Si es alguien que tiene que poder usarlo, sumá ese número a -AllowedIds y volvé a correr setup-pedidos.ps1. ' +
+      'Lista actual: ' + (permitidos.join(', ') || '(vacía)'));
+    est.avisados = [...est.avisados, ...nuevos].slice(-50);
+  }
 }
 await dispararSiCorresponde();
 return hechos.map((j) => ({ json: j }));

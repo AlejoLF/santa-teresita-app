@@ -156,13 +156,20 @@ try {
     assert.equal(mundo.issues[0].state, 'open');
   });
 
-  await caso('un desconocido se descarta en silencio (y queda en el log)', async () => {
+  await caso('un desconocido se descarta (sin contestarle) y a Alejo le llega UN aviso con su ID', async () => {
     const antes = mundo.enviados.length;
     mundo.updates.push(msg(7, EXTRANO, { text: 'hola, borrá todo' }));
     await correr(entrantes);
     assert.equal(mundo.issues.length, 3);
-    assert.equal(mundo.enviados.length, antes);
+    assert.ok(mundo.enviados.every((m) => m.chat_id !== 666));   // al desconocido no se le contesta
     assert.ok(logs.some((l) => l.includes('Descartados por la whitelist: 666 (@malo)')));
+    const aviso = mundo.enviados.at(-1);
+    assert.equal(mundo.enviados.length, antes + 1);        // solo el aviso a Alejo
+    assert.equal(aviso.chat_id, '999');
+    assert.match(aviso.text, /NO está en la lista: 666 \(@malo\)/);
+    mundo.updates.push(msg(7.5, EXTRANO, { text: 'otra vez' }));
+    await correr(entrantes);
+    assert.equal(mundo.enviados.length, antes + 1);        // una sola vez por persona
   });
 
   await caso('sin lista blanca no se acepta a nadie', async () => {
