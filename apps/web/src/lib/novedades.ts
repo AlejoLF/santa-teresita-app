@@ -36,8 +36,10 @@ export const NOVEDADES: Novedad[] = [
   {
     version: '2.0.0-alpha.85',
     fecha: '28 de diciembre',
-    titulo: 'Encargos con seña',
+    titulo: 'Encargos: seña y detalle para preparar',
     cambios: [
+      'Nuevo botón "Imprimir detalle" arriba en Encargos: elegís el día y salen 2 tickets. El primero trae todo lo que hay que hacer ese día sumado (de mayor a menor cantidad, o de la A a la Z), sin importar para quién es. El segundo trae los encargos uno por uno, por horario, para armar cada pedido.',
+      'El detalle deja afuera los encargos anulados y los ya retirados (si querés, podés incluir los retirados).',
       'Al cargar un encargo podés tocar "Deja seña": ponés cuánto deja el cliente y con qué paga. El monto lo escribís vos cada vez.',
       'También podés dejar (o sumar) una seña desde un encargo ya cargado: abrilo y tocá "Deja seña".',
       'La seña entra en la caja del día en que la dejan. Cuando el cliente retira, "Cobrar el resto" te pide sólo lo que falta, y eso entra en la caja de ese día.',

@@ -21,6 +21,7 @@ import {
 import { prisma } from '@sta/db/client';
 import { generarRemitoDeEncargo, anularRemitoDeEncargo } from '../services/encargo.js';
 import { ReglaNegocioError } from '../services/errores.js';
+import { detalleEncargosDia, imprimirDetalleEncargosDia } from '../services/detalle-encargos.js';
 import { EstadoVenta } from '@sta/db';
 
 /** Hoy en formato YYYY-MM-DD, en hora de Argentina. */
@@ -90,6 +91,38 @@ export default async function encargosRoutes(fastify: FastifyInstance) {
   // un error abrirles el panel de administración entero para que puedan elegir
   // una lista, así que esto devuelve lo mínimo: nombres e ids, sin precios ni
   // datos fiscales ni saldos.
+  // Detalle de producción del día: lo que hay que hacer (sumado entre todos
+  // los encargos) + encargo por encargo. GET = vista previa; POST = imprime los
+  // dos tickets. Ver services/detalle-encargos.ts.
+  const DetalleDiaSchema = z.object({
+    fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    orden: z.enum(['cantidad', 'alfabetico']).default('cantidad'),
+    incluirRetirados: z.coerce.boolean().default(false),
+  });
+  fastify.get(
+    '/encargos/detalle-dia',
+    { preHandler: fastify.requireAuth(), schema: { querystring: DetalleDiaSchema } },
+    async (req) => detalleEncargosDia(req.query as z.infer<typeof DetalleDiaSchema>),
+  );
+  fastify.post(
+    '/encargos/detalle-dia/imprimir',
+    {
+      preHandler: fastify.requireAuth(),
+      schema: {
+        body: DetalleDiaSchema.extend({
+          incluirRetirados: z.boolean().default(false),
+          destino: z.enum(['MOSTRADOR', 'DELIVERY', 'COCINA']).default('MOSTRADOR'),
+        }),
+      },
+    },
+    async (req, reply) => {
+      const body = req.body as z.infer<typeof DetalleDiaSchema> & { destino: 'MOSTRADOR' | 'DELIVERY' | 'COCINA' };
+      const r = await imprimirDetalleEncargosDia(body);
+      if (!r.impreso) return reply.code(400).send({ error: 'Ese día no tiene encargos para preparar.' });
+      return { ok: true, encargos: r.encargos.length, productos: r.productos.length };
+    },
+  );
+
   fastify.get(
     '/encargos/opciones',
     { preHandler: fastify.requireAuth() },

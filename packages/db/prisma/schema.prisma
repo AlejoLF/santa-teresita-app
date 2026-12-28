@@ -1737,6 +1737,10 @@ enum TipoTrabajoImpresion {
   /// mostrador, con la empresa en el lugar del cliente). Distinto del
   /// "resumen de cuenta", que es un A4 del período y se arma en el navegador.
   TICKET_REMITO
+  /// Detalle de producción de los encargos de un día (28/12): dos tickets,
+  /// lo que hay que hacer sumado (parte PRODUCCION) y encargo por encargo
+  /// (parte ENCARGOS). Ver services/detalle-encargos.ts.
+  DETALLE_ENCARGOS
   TEST
 }
 

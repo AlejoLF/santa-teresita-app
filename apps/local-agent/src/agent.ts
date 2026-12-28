@@ -23,6 +23,7 @@ import {
   imprimirTicketCliente,
   imprimirTicketDelivery,
   imprimirTicketRemito,
+  imprimirDetalleEncargos,
   testPrinter,
   setPrinterConfig,
   getPrinterConfig,
@@ -55,6 +56,7 @@ interface TrabajoImpresion {
     | 'TICKET_REIMPRESION'
     | 'COMANDA_ENCARGO'
     | 'TICKET_REMITO'
+    | 'DETALLE_ENCARGOS'
     | 'TEST';
   destino: DestinoImpresora;
   payload: Record<string, unknown>;
@@ -234,9 +236,21 @@ async function procesar(t: TrabajoImpresion): Promise<void> {
           t.destino,
         );
         break;
+      case 'DETALLE_ENCARGOS':
+        await imprimirDetalleEncargos(
+          t.payload as unknown as Parameters<typeof imprimirDetalleEncargos>[0],
+          t.destino,
+        );
+        break;
       case 'TEST':
         await testPrinter(t.destino);
         break;
+      default:
+        // Tipo que este agente no conoce (la API es más nueva): NO marcarlo
+        // impreso, que sería mentir. Queda en ERROR con el motivo a la vista.
+        throw Object.assign(new Error(`Tipo de ticket desconocido para este agente: ${String(t.tipo)}. Actualizá el programa.`), {
+          reintentable: true,
+        });
     }
     await reportarEstado(t.id, 'IMPRESO');
     logger.info({ id: t.id }, '✓ Impreso');
