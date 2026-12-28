@@ -25,6 +25,8 @@ problemas estructurales.
 - [workflows/pedidos-encargada.md](workflows/pedidos-encargada.md) — **pedidos de la encargada por
   Telegram** (audio → Whisper → issue en el repo PRIVADO `santa-teresita-pedidos` → revisión horaria
   de Claude Code con semáforo 🟢🟡🔴). Leelo antes de tocar un pedido.
+- [workflows/dudas-encargada.md](workflows/dudas-encargada.md) — **dudas de la encargada** (canal
+  `/duda` del mismo bot): preguntas de uso que contesta otra tarea programada, de SÓLO LECTURA.
 - [docs/RAPPI-INTEGRACION.md](docs/RAPPI-INTEGRACION.md) — **integración con RAPPI**: el checklist
   de certificación (15 capacidades), cómo se pone en marcha, qué falta decidir.
   [docs/RAPPI-API-REFERENCE.md](docs/RAPPI-API-REFERENCE.md) es su API transcrita.

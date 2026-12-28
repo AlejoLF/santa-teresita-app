@@ -15,7 +15,7 @@ const salientes = cargar('salientes.js');
 
 // ── mundo falso ──────────────────────────────────────────────────────────
 const mundo = {
-  updates: [], etiquetas: {}, fires: [], fireFalla: false, enviados: [], issues: [], comentarios: [], archivos: {}, whisper: [], ack: [],
+  updates: [], etiquetas: {}, fires: [], firesDudas: [], fireFalla: false, enviados: [], issues: [], comentarios: [], archivos: {}, whisper: [], ack: [],
 };
 let reloj = Date.parse('2026-12-28T15:00:00Z');
 const realNow = Date.now;
@@ -30,9 +30,11 @@ async function httpRequest(o) {
   }
   if (url.endsWith('/fire')) {
     assert.equal(o.method, 'POST');
-    assert.equal(o.headers.Authorization, 'Bearer cc-test');
+    const esDudas = url.includes('/trig_d/');
+    assert.equal(o.headers.Authorization, esDudas ? 'Bearer cc-dudas' : 'Bearer cc-test');
     assert.equal(o.headers['anthropic-beta'], 'experimental-cc-routine-2026-04-01');
     if (mundo.fireFalla) { const e = new Error('Too Many Requests'); e.httpCode = 429; throw e; }
+    if (esDudas) { mundo.firesDudas.push(o.body.text); return { type: 'routine_fire' }; }
     mundo.fires.push(o.body.text);
     return { type: 'routine_fire' };
   }
@@ -74,6 +76,7 @@ const env = {
   PEDIDOS_BOT_TOKEN: 'tg-test', PEDIDOS_GITHUB_TOKEN: 'gh-test', OPENAI_API_KEY: 'sk-test',
   PEDIDOS_ALLOWED_IDS: '111,@julio', PEDIDOS_CHAT_ALEJO: '999',
   PEDIDOS_CLAUDE_FIRE_URL: 'https://api.anthropic.com/v1/claude_code/routines/trig_x/fire', PEDIDOS_CLAUDE_TOKEN: 'cc-test',
+  PEDIDOS_DUDAS_FIRE_URL: 'https://api.anthropic.com/v1/claude_code/routines/trig_d/fire', PEDIDOS_DUDAS_TOKEN: 'cc-dudas',
 };
 const estado = {};
 const ctx = { helpers: { httpRequest } };
@@ -236,7 +239,7 @@ try {
     await correr(entrantes);
     assert.equal(mundo.fires.length, 1);
     assert.ok(estado.porDisparar);
-    assert.ok(logs.some((l) => l.includes('No pude disparar la revisión (HTTP 429)')));
+    assert.ok(logs.some((l) => l.includes('No pude disparar la tarea de pedido (HTTP 429)')));
     mundo.fireFalla = false;
     await correr(entrantes);
     assert.equal(mundo.fires.length, 2);
@@ -266,6 +269,62 @@ try {
     assert.match(ultimo.text, /OpenAI 429: You exceeded your current quota/);
   });
 
+  let duda = 0;
+  await caso('dudas: /duda cambia de canal y lo que sigue es una duda (etiquetas propias, no "nuevo")', async () => {
+    const antes = mundo.issues.length;
+    mundo.updates.push(msg(21, ENCARGADA, { text: '/duda' }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, antes);                       // el comando solo no crea nada
+    assert.match(mundo.enviados.at(-1).text, /Canal de dudas/);
+    assert.equal(estado.modo[111], 'duda');
+    mundo.updates.push(msg(22, ENCARGADA, { voice: { file_id: 'voz22' } }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, antes + 1);                   // NO se sumó al pedido de la ventana
+    const iss = mundo.issues.at(-1);
+    duda = iss.number;
+    assert.deepEqual(iss.labels, ['duda', 'por-responder']);
+    assert.ok(iss.title.startsWith('❓ '));
+    assert.match(iss.body, /"canal":"duda"/);
+    assert.match(mundo.enviados.at(-1).text, new RegExp(`^❓ Recibí tu duda #${duda}\\.`));
+  });
+
+  await caso('dudas: disparan SU tarea (a los 20 s), no la de pedidos', async () => {
+    const pedidosAntes = mundo.fires.length;
+    mundo.firesDudas.length = 0;
+    reloj += 10000;
+    await correr(entrantes);
+    assert.equal(mundo.firesDudas.length, 0);                       // 10 s: todavía no
+    reloj += 11000;
+    await correr(entrantes);
+    assert.deepEqual(mundo.firesDudas, [`Dudas con novedades: #${duda}`]);
+    assert.ok(mundo.fires.slice(pedidosAntes).every((f) => !f.includes('#' + duda)));   // la de pedidos no la ve
+  });
+
+  await caso('dudas: seguir mandando en el canal suma a la misma duda (vuelve a por-responder)', async () => {
+    mundo.updates.push(msg(23, ENCARGADA, { text: 'y si ya la cobré?' }));
+    await correr(entrantes);
+    assert.equal(mundo.comentarios.at(-1).issue_url.split('/').pop(), String(duda));
+    assert.equal(mundo.etiquetas[String(duda)].at(-1), 'por-responder');
+    assert.match(mundo.enviados.at(-1).text, new RegExp(`a la duda #${duda}`));
+  });
+
+  await caso('dudas: "/pedido texto" vuelve a pedidos y ese texto ya es un pedido nuevo', async () => {
+    const antes = mundo.issues.length;
+    mundo.updates.push(msg(24, ENCARGADA, { text: '/pedido que el ticket diga el nombre del cliente' }));
+    await correr(entrantes);
+    assert.equal(estado.modo[111], 'pedido');
+    assert.equal(mundo.issues.length, antes + 1);
+    assert.deepEqual(mundo.issues.at(-1).labels, ['nuevo']);
+    assert.equal(mundo.issues.at(-1).title, 'que el ticket diga el nombre del cliente');
+  });
+
+  await caso('dudas: respondiendo a "Duda #N" desde pedidos, se suma a esa duda', async () => {
+    mundo.updates.push(msg(25, ENCARGADA, { text: 'gracias, otra cosa', reply_to_message: { text: `Duda #${duda}\n\nPara anular...` } }));
+    await correr(entrantes);
+    assert.equal(mundo.comentarios.at(-1).issue_url.split('/').pop(), String(duda));
+    assert.equal(mundo.etiquetas[String(duda)].at(-1), 'por-responder');
+  });
+
   await caso('salientes: la primera corrida arranca desde ahora (no manda lo viejo)', async () => {
     await correr(salientes);
     assert.ok(estado.desde);
@@ -288,6 +347,17 @@ try {
     assert.match(nuevos[1].text, /no imprime/);
   });
 
+  await caso('salientes: la respuesta de una duda sale como "Duda #N"', async () => {
+    reloj += 60000;
+    const antes = mundo.enviados.length;
+    mundo.comentarios.push({ id: 3000, issue_url: `https://api.github.com/repos/x/y/issues/${duda}`, body: '<!-- para-encargada -->\nVas a Ventas, tocás la venta y Anular.', updated_at: new Date(reloj).toISOString() });
+    await correr(salientes);
+    const nuevos = mundo.enviados.slice(antes);
+    assert.equal(nuevos.length, 1);
+    assert.equal(nuevos[0].chat_id, 111);
+    assert.equal(nuevos[0].text, `Duda #${duda}\n\nVas a Ventas, tocás la venta y Anular.`);
+  });
+
   await caso('salientes: no manda dos veces lo mismo', async () => {
     const antes = mundo.enviados.length;
     await correr(salientes);
@@ -297,6 +367,6 @@ try {
   console.log = origLog;
   Date.now = realNow;
 }
-const TOTAL = 14;
+const TOTAL = 20;
 if (ok !== TOTAL) throw new Error(`corrieron ${ok} casos y se esperaban ${TOTAL}`);
 console.log(`\n${ok}/${TOTAL} OK`);

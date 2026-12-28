@@ -44,6 +44,7 @@ $permitidos = @(([string]$cfg['PEDIDOS_ALLOWED_IDS']) -split '[,\s]+' | Where-Ob
 Write-Host ("    IDs permitidos : " + ($(if ($permitidos.Count) { $permitidos -join ', ' } else { '(VACIA: no acepta a nadie)' })))
 Write-Host ("    Chat de Alejo  : " + ($(if ($cfg['PEDIDOS_CHAT_ALEJO']) { $cfg['PEDIDOS_CHAT_ALEJO'] } else { '(sin cargar: no te llegan avisos)' })))
 Write-Host ("    Disparo Claude : " + ($(if ($cfg['PEDIDOS_CLAUDE_FIRE_URL'] -and $cfg['PEDIDOS_CLAUDE_TOKEN']) { 'configurado' } else { 'NO configurado' })))
+Write-Host ("    Disparo dudas  : " + ($(if ($cfg['PEDIDOS_DUDAS_FIRE_URL'] -and $cfg['PEDIDOS_DUDAS_TOKEN']) { 'configurado' } else { 'NO configurado' })))
 
 $entorno = (Nativo { & nssm get n8n AppEnvironmentExtra }) -join ' '
 if ($entorno -match 'PEDIDOS_BOT_TOKEN') { Ok 'El servicio n8n tiene las variables del bot' }

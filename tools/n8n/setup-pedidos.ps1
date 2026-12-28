@@ -43,6 +43,14 @@
 .PARAMETER ClaudeToken
   (Opcional) El token de ese API trigger (Generate token). Se muestra UNA vez.
 
+.PARAMETER DudasFireUrl
+  (Opcional) Lo mismo, pero de la tarea "Responder dudas de la encargada" (el
+  canal /duda del bot). Sin esto las dudas se contestan solo en la pasada por
+  horario. Ver workflows/dudas-encargada.md.
+
+.PARAMETER DudasToken
+  (Opcional) El token del API trigger de esa tarea de dudas.
+
 .EXAMPLE
   .\setup-pedidos.ps1 -BotToken '123:ABC' -AllowedIds '111,222' `
                       -OpenAiKey 'sk-...' -GitHubToken 'github_pat_...' -ChatAlejo '222'
@@ -59,6 +67,8 @@ param(
   [string]$ChatAlejo   = '',
   [string]$ClaudeFireUrl = '',
   [string]$ClaudeToken   = '',
+  [string]$DudasFireUrl  = '',
+  [string]$DudasToken    = '',
   [string]$Repo      = 'AlejoLF/santa-teresita-pedidos',
   [string]$N8nDir    = 'C:\sta\n8n'
 )
@@ -105,11 +115,22 @@ $GitHubToken   = Valor $GitHubToken   'PEDIDOS_GITHUB_TOKEN'
 $ChatAlejo     = Valor $ChatAlejo     'PEDIDOS_CHAT_ALEJO'
 $ClaudeFireUrl = Valor $ClaudeFireUrl 'PEDIDOS_CLAUDE_FIRE_URL'
 $ClaudeToken   = Valor $ClaudeToken   'PEDIDOS_CLAUDE_TOKEN'
+$DudasFireUrl  = Valor $DudasFireUrl  'PEDIDOS_DUDAS_FIRE_URL'
+$DudasToken    = Valor $DudasToken    'PEDIDOS_DUDAS_TOKEN'
 foreach ($par in @(@('BotToken', $BotToken), @('AllowedIds', $AllowedIds), @('OpenAiKey', $OpenAiKey), @('GitHubToken', $GitHubToken))) {
   if (-not $par[1]) { throw "Falta -$($par[0]) (y no hay un valor anterior en $pedidosEnv)." }
 }
 if ($ClaudeFireUrl -and $ClaudeFireUrl -notmatch '^https://api\.anthropic\.com/v1/claude_code/routines/trig_[A-Za-z0-9]+/fire$') {
   throw "-ClaudeFireUrl no tiene la forma esperada (https://api.anthropic.com/v1/claude_code/routines/trig_.../fire). Copiala del panel del API trigger."
+}
+if ($DudasFireUrl -and $DudasFireUrl -notmatch '^https://api\.anthropic\.com/v1/claude_code/routines/trig_[A-Za-z0-9]+/fire$') {
+  throw "-DudasFireUrl no tiene la forma esperada (https://api.anthropic.com/v1/claude_code/routines/trig_.../fire). Copiala del panel del API trigger de la tarea de dudas."
+}
+if ([bool]$DudasFireUrl -ne [bool]$DudasToken) {
+  throw 'Para el disparo de las dudas hacen falta los DOS: -DudasFireUrl y -DudasToken.'
+}
+if ($DudasFireUrl -and $DudasFireUrl -eq $ClaudeFireUrl) {
+  throw '-DudasFireUrl es la MISMA que la de pedidos: tiene que ser la de la tarea "Responder dudas de la encargada".'
 }
 if ([bool]$ClaudeFireUrl -ne [bool]$ClaudeToken) {
   throw 'Para el disparo inmediato hacen falta los DOS: -ClaudeFireUrl y -ClaudeToken.'
@@ -135,6 +156,8 @@ PEDIDOS_REPO=$Repo
 PEDIDOS_CHAT_ALEJO=$ChatAlejo
 PEDIDOS_CLAUDE_FIRE_URL=$ClaudeFireUrl
 PEDIDOS_CLAUDE_TOKEN=$ClaudeToken
+PEDIDOS_DUDAS_FIRE_URL=$DudasFireUrl
+PEDIDOS_DUDAS_TOKEN=$DudasToken
 OPENAI_API_KEY=$OpenAiKey
 "@ | Set-Content -Path $pedidosEnv -Encoding ascii
 
@@ -199,6 +222,18 @@ Paso 6 'Validando tokens'
 try {
   $me = Invoke-RestMethod -Uri "https://api.telegram.org/bot$BotToken/getMe" -TimeoutSec 10
   Ok "Bot de Telegram: @$($me.result.username)"
+  # El menu de comandos (el boton "/" del chat): los dos canales a mano.
+  $comandos = @{ commands = @(
+    @{ command = 'pedido'; description = 'Pedir un cambio o avisar que algo no anda' },
+    @{ command = 'duda';   description = 'Preguntar como se usa algo del programa' },
+    @{ command = 'nuevo';  description = 'Arrancar de cero (no sumar a lo anterior)' },
+    @{ command = 'ayuda';  description = 'Como funciona el bot' }
+  ) } | ConvertTo-Json -Depth 4
+  try {
+    Invoke-RestMethod -Method Post -Uri "https://api.telegram.org/bot$BotToken/setMyCommands" -TimeoutSec 10 `
+      -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($comandos)) | Out-Null
+    Ok 'Menu del bot: /pedido /duda /nuevo /ayuda'
+  } catch { Aviso 'No pude cargar el menu de comandos del bot (no es grave: los comandos andan igual).' }
 } catch { Aviso 'El token del bot NO valido (Telegram lo rechazo). Genera uno nuevo con @BotFather.' }
 
 try {
@@ -212,10 +247,13 @@ try {
   $r = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo" -TimeoutSec 15 -Headers $ghHeaders
   if ($r.private) { Ok "Repo $Repo accesible (privado)" }
   else { Aviso "El repo $Repo es PUBLICO: los pedidos quedarian a la vista de cualquiera. Hacelo privado." }
-  Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/labels/nuevo" -TimeoutSec 15 -Headers $ghHeaders | Out-Null
-  Ok 'Etiquetas del semaforo presentes'
+  foreach ($et in @('nuevo', 'duda', 'por-responder')) {
+    try { Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/labels/$et" -TimeoutSec 15 -Headers $ghHeaders | Out-Null }
+    catch { throw "falta la etiqueta '$et'" }
+  }
+  Ok 'Etiquetas de pedidos y dudas presentes'
 } catch {
-  Aviso "El token de GitHub no llega a $Repo (o falta la etiqueta 'nuevo'). Tiene que ser fine-grained, con ese repo y permisos Issues + Contents en Read and write."
+  Aviso "El token de GitHub no llega a $Repo ($($_.Exception.Message)). Tiene que ser fine-grained, con ese repo y permisos Issues + Contents en Read and write."
 }
 
 if ($ClaudeFireUrl) {
@@ -223,6 +261,11 @@ if ($ClaudeFireUrl) {
   Ok 'Disparo inmediato configurado: la revision arranca ~1 minuto despues del ultimo mensaje'
 } else {
   Aviso 'Sin -ClaudeFireUrl/-ClaudeToken: los pedidos se revisan solo en la pasada de cada hora.'
+}
+if ($DudasFireUrl) {
+  Ok 'Dudas con disparo inmediato: se contestan ~20 segundos despues del ultimo mensaje'
+} else {
+  Aviso 'Sin -DudasFireUrl/-DudasToken: las dudas se contestan solo en la pasada por horario.'
 }
 
 Write-Host "`n=== Listo ===" -ForegroundColor Green

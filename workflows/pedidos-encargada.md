@@ -40,6 +40,12 @@ Pruebas del bot sin red: `node tools/n8n/pedidos/test.mjs`. Si tocás un `.js`,
 
 ## Etiquetas
 
+> Las **dudas** (canal `/duda` del bot) viven en el mismo repo pero NO son
+> pedidos: llevan `duda` + `por-responder`, nunca `nuevo`, y las contesta otra
+> tarea con otro SOP: [dudas-encargada.md](dudas-encargada.md). Esta revisión no
+> las toca. Si una duda resulta ser un pedido, aquella tarea la pasa a `nuevo` y
+> desde ahí es tuya.
+
 | Etiqueta | Significa |
 |-|-|
 | `nuevo` | Sin revisar (o con información nueva de ella) |
