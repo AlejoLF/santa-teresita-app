@@ -60,8 +60,9 @@ export default function AdminEncargosPage() {
     void fetchKpis();
   }, [b, fetchKpis]);
 
-  const aPagar = kpiEncargos.filter((e) => e.estadoCobro === 'A_PAGAR');
-  const totalAPagar = aPagar.reduce((a, e) => a + Number(e.total), 0);
+  // A cobrar: los impagos y los señados (de éstos, sólo lo que resta).
+  const aPagar = kpiEncargos.filter((e) => e.estadoCobro === 'A_PAGAR' || e.estadoCobro === 'SENADO');
+  const totalAPagar = aPagar.reduce((a, e) => a + Number(e.estadoCobro === 'SENADO' ? (e.resta ?? e.total) : e.total), 0);
   const proximos = kpiEncargos.filter((e) => (e.fechaEntrega ?? '') >= hoy);
 
   return (
@@ -173,10 +174,12 @@ export default function AdminEncargosPage() {
                           'px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide',
                           e.estadoCobro === 'COBRADO'
                             ? 'bg-basil-100 text-basil-600'
-                            : 'bg-saffron-100 text-saffron-600',
+                            : e.estadoCobro === 'SENADO'
+                              ? 'bg-wood-100 text-wood-700'
+                              : 'bg-saffron-100 text-saffron-600',
                         )}
                       >
-                        {e.estadoCobro === 'COBRADO' ? 'Cobrado' : e.estadoCobro === 'PARCIAL' ? 'Pago parcial' : 'A pagar'}
+                        {e.estadoCobro === 'COBRADO' ? 'Cobrado' : e.estadoCobro === 'SENADO' ? 'Señado' : e.estadoCobro === 'PARCIAL' ? 'Pago parcial' : 'A pagar'}
                       </span>
                     </td>
                     <td className="px-4 py-2 text-right">
@@ -216,7 +219,7 @@ export default function AdminEncargosPage() {
                           e.estadoCobro === 'COBRADO' ? 'text-basil-600' : 'text-saffron-600',
                         )}
                       >
-                        {e.estadoCobro === 'COBRADO' ? 'Cobrado' : e.estadoCobro === 'PARCIAL' ? 'Pago parcial' : 'A pagar'}
+                        {e.estadoCobro === 'COBRADO' ? 'Cobrado' : e.estadoCobro === 'SENADO' ? 'Señado' : e.estadoCobro === 'PARCIAL' ? 'Pago parcial' : 'A pagar'}
                       </div>
                     </div>
                   </div>

@@ -453,6 +453,8 @@ const ENCARGO_LIST_SELECT = {
     where: { estado: { not: EstadoVenta.ANULADA } },
     select: { total: true, estadoCobroEncargo: true },
   },
+  // Seña dejada (pagos parciales del encargo raíz).
+  pagos: { where: { esSena: true, estado: 'CONFIRMADO' }, select: { monto: true } },
 } satisfies Prisma.VentaSelect;
 
 type EncargoListRow = Prisma.VentaGetPayload<{ select: typeof ENCARGO_LIST_SELECT }>;
@@ -470,12 +472,20 @@ function mapEncargoListItem(e: EncargoListRow) {
     e.estadoCobroEncargo === 'COBRADO',
     ...e.adicionesEncargo.map((a) => a.estadoCobroEncargo === 'COBRADO'),
   ];
+  // Seña: el raíz dejó una parte paga (SENADO). Gana sobre "A pagar" porque es
+  // lo que la encargada necesita ver: cuánto dejaron y cuánto resta.
+  const sena = e.estadoCobroEncargo === 'COBRADO' ? 0 : e.pagos.reduce((a, p) => a + Number(p.monto), 0);
   const estadoCobroMerged = partes.every(Boolean)
     ? 'COBRADO'
-    : partes.every((p) => !p)
-      ? 'A_PAGAR'
-      : 'PARCIAL';
+    : sena > 0
+      ? 'SENADO'
+      : partes.every((p) => !p)
+        ? 'A_PAGAR'
+        : 'PARCIAL';
   const totalMerged = Number(e.total) + e.adicionesEncargo.reduce((a, x) => a + Number(x.total), 0);
+  const pagadoMerged =
+    (e.estadoCobroEncargo === 'COBRADO' ? Number(e.total) : sena) +
+    e.adicionesEncargo.filter((a) => a.estadoCobroEncargo === 'COBRADO').reduce((a, x) => a + Number(x.total), 0);
   return {
     id: e.id,
     numero: e.numero,
@@ -488,6 +498,8 @@ function mapEncargoListItem(e: EncargoListRow) {
     horaEntregaExacta: e.horaEntregaExacta,
     franjaEntrega: e.franjaEntrega,
     estadoCobro: estadoCobroMerged,
+    sena: sena.toFixed(2),
+    resta: Math.max(0, totalMerged - pagadoMerged).toFixed(2),
     // Entrega: ortogonal al cobro (se puede retirar pagado o impago).
     retiradoAt: e.retiradoAt,
     cliente: clienteNombre || null,
@@ -750,4 +762,108 @@ export async function anularRemitoDeEncargo(
     valorNuevo: { estado: 'ANULADO', motivo: args.motivo },
     tx,
   });
+}
+
+/**
+ * Registra la SEÑA de un encargo: una parte que el cliente paga ahora (28/12).
+ *
+ * - Los pagos entran a la caja de HOY (`sesionCajaId` del pago), aunque el
+ *   encargo se haya cargado otro día y se retire otro. El resto se cobra al
+ *   retirar con el cobro de siempre, que lo deja en la caja de ESE día. Ver
+ *   services/pagos-sesion.ts.
+ * - El encargo sigue PROCESADA (no es venta todavía) y pasa a SENADO. Se puede
+ *   sumar más seña, siempre que quede algo por pagar: si cubre todo, es un
+ *   cobro y va por "Cobrar".
+ * - La seña NO se devuelve si el encargo se anula (decisión del dueño): queda
+ *   en la caja del día en que entró.
+ */
+export async function registrarSenaEncargo(args: {
+  encargoId: string;
+  usuarioId: string;
+  pagos: Array<{
+    metodo: string;
+    cuentaId: string;
+    monto: string;
+    cambioDado?: string;
+    numeroReferencia?: string;
+    tarjetaUltimos4?: string;
+    posnetId?: string;
+  }>;
+}) {
+  const venta = await prisma.venta.findUnique({
+    where: { id: args.encargoId },
+    include: { pagos: { where: { estado: 'CONFIRMADO' }, select: { monto: true, esSena: true } } },
+  });
+  if (!venta || !venta.esEncargo) throw new ReglaNegocioError('Encargo no encontrado', 404);
+  if (venta.estado !== EstadoVenta.PROCESADA) {
+    throw new ReglaNegocioError(
+      venta.estado === EstadoVenta.ANULADA ? 'El encargo está anulado.' : 'El encargo ya está cobrado.',
+    );
+  }
+  if (venta.encargoPadreId) {
+    throw new ReglaNegocioError('La seña se deja en el encargo principal, no en una adición.');
+  }
+  if (venta.encargoACuentaCorriente) {
+    throw new ReglaNegocioError('Este encargo va a la cuenta corriente del mayorista: no lleva seña.');
+  }
+  const montoSena = args.pagos.reduce((a, p) => a + Number(p.monto), 0);
+  if (!(montoSena > 0)) throw new ReglaNegocioError('La seña tiene que ser mayor a cero.');
+  const senaPrevia = venta.pagos.filter((p) => p.esSena).reduce((a, p) => a + Number(p.monto), 0);
+  const total = Number(venta.total);
+  if (senaPrevia + montoSena >= total - 0.005) {
+    throw new ReglaNegocioError(
+      `Con esa seña el encargo queda pago entero ($${total.toFixed(2)}): usá "Cobrar".`,
+    );
+  }
+
+  const sesion = await getOrCreateSesionActual(args.usuarioId);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.pago.createMany({
+      data: args.pagos.map((p) => ({
+        ventaId: venta.id,
+        metodo: p.metodo as never,
+        cuentaId: p.cuentaId,
+        monto: p.monto,
+        cambioDado: p.cambioDado ?? '0',
+        numeroReferencia: p.numeroReferencia ?? null,
+        tarjetaUltimos4: p.tarjetaUltimos4 ?? null,
+        posnetId: p.posnetId ?? null,
+        estado: 'CONFIRMADO',
+        esSena: true,
+        sesionCajaId: sesion.id,
+      })),
+    });
+    await tx.venta.update({
+      where: { id: venta.id },
+      data: {
+        estadoCobroEncargo: 'SENADO',
+        totalPagado: (Number(venta.totalPagado) + montoSena).toFixed(2),
+      },
+    });
+    await recordAudit({
+      tabla: 'ventas',
+      registroId: venta.id,
+      accion: 'UPDATE',
+      usuarioId: args.usuarioId,
+      valorAnterior: { estadoCobroEncargo: venta.estadoCobroEncargo, sena: senaPrevia },
+      valorNuevo: {
+        estadoCobroEncargo: 'SENADO',
+        sena: senaPrevia + montoSena,
+        senaCobradaHoy: montoSena,
+        sesionCajaId: sesion.id,
+        resta: total - senaPrevia - montoSena,
+      },
+      tx,
+    });
+    // Comanda del encargo con SEÑA / RESTA, por la comandera del encargo.
+    await encolarComandaEncargo(
+      venta.id,
+      'A_PAGAR',
+      tx,
+      esDestinoImpresion(venta.destinoImpresionEncargo) ? venta.destinoImpresionEncargo : 'MOSTRADOR',
+    );
+  });
+
+  return { sena: senaPrevia + montoSena, resta: total - senaPrevia - montoSena, sesionCajaId: sesion.id };
 }

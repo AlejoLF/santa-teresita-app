@@ -1,5 +1,6 @@
 'use client';
 
+import { useCapacidad } from '@/lib/capacidades';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
@@ -109,7 +110,9 @@ function NuevoEncargoInner() {
   const [catSel, setCatSel] = useState<string>('');
   const [cart, setCart] = useState<CartLine[]>([]);
   const [configProd, setConfigProd] = useState<Producto | null>(null);
-  const [enviando, setEnviando] = useState<null | 'cargar' | 'cobrar'>(null);
+  const [enviando, setEnviando] = useState<null | 'cargar' | 'cobrar' | 'sena'>(null);
+  // La seña depende del API (en las cajas viaja con el .exe): sólo si la tiene.
+  const puedeSena = useCapacidad('sena-encargos');
   const [error, setError] = useState<string | null>(null);
   // Arranca en MOSTRADOR y se corrige tras montar: leer localStorage durante el
   // render rompe la hidratación (el server no lo tiene).
@@ -300,13 +303,16 @@ function NuevoEncargoInner() {
   }
   const valido = faltantes.length === 0;
 
-  async function enviar(accion: 'cargar' | 'cobrar') {
+  async function enviar(modo: 'cargar' | 'cobrar' | 'sena') {
     if (!valido) return;
+    // "Deja seña" crea el encargo SIN imprimir (como "Cobrar") y va a la pantalla
+    // de la seña: la comanda sale ahí, ya con SEÑA / RESTA.
+    const accion: 'cargar' | 'cobrar' = modo === 'cargar' ? 'cargar' : 'cobrar';
     if (accion === 'cobrar' && aCuentaCorriente) {
       setError('Este encargo va a la cuenta corriente del mayorista: no se cobra acá.');
       return;
     }
-    setEnviando(accion);
+    setEnviando(modo);
     setError(null);
     try {
       if (adicionDe) {
@@ -346,7 +352,9 @@ function NuevoEncargoInner() {
         destinoImpresion,
       };
       const res = await api.post<{ id: string }>('/encargos', body);
-      if (accion === 'cobrar') {
+      if (modo === 'sena') {
+        router.push(`/encargos/sena/${res.id}`);
+      } else if (accion === 'cobrar') {
         router.push(`/venta/${res.id}?cobrar=1`);
       } else {
         router.push('/encargos');
@@ -798,6 +806,15 @@ function NuevoEncargoInner() {
                 >
                   {enviando === 'cobrar' ? 'Yendo al cobro…' : '💵 Cobrar'}
                 </button>
+                {puedeSena && !adicionDe && (
+                  <button
+                    onClick={() => void enviar('sena')}
+                    disabled={!valido || enviando !== null}
+                    className="col-span-2 px-3 py-3 rounded-md border-2 border-dashed border-wood-700 text-wood-700 font-medium hover:bg-wood-50 disabled:opacity-40 transition-colors"
+                  >
+                    {enviando === 'sena' ? 'Yendo a la seña…' : '🪙 Deja seña (paga una parte ahora)'}
+                  </button>
+                )}
               </div>
             )}
           </section>

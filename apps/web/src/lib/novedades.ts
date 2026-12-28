@@ -34,6 +34,18 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.0.0-alpha.85',
+    fecha: '28 de diciembre',
+    titulo: 'Encargos con seña',
+    cambios: [
+      'Al cargar un encargo podés tocar "Deja seña": ponés cuánto deja el cliente y con qué paga. El monto lo escribís vos cada vez.',
+      'También podés dejar (o sumar) una seña desde un encargo ya cargado: abrilo y tocá "Deja seña".',
+      'La seña entra en la caja del día en que la dejan. Cuando el cliente retira, "Cobrar el resto" te pide sólo lo que falta, y eso entra en la caja de ese día.',
+      'En la lista los encargos señados dicen "Señado", con cuánto dejaron y cuánto resta. La comanda también lo trae.',
+      'Si el encargo se anula, la seña no se devuelve: queda en la caja del día en que entró.',
+    ],
+  },
+  {
     version: '2.0.0-alpha.84',
     fecha: '5 de diciembre',
     titulo: 'Pedidos de RAPPI directo al sistema',

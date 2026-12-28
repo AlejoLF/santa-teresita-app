@@ -1055,6 +1055,8 @@ export interface ComandaEncargoPayload {
   totalPagado?: string;
   /** Lo que falta cobrar (PAGO PARCIAL). */
   totalPendiente?: string;
+  /** Seña dejada (encargo SEÑADO). Si viene, la comanda dice SEÑA / RESTA. */
+  sena?: string;
   /** Observaciones a nivel encargo (campo de la carga). */
   observaciones?: string;
   pcOrigen: string;
@@ -1246,17 +1248,30 @@ export async function imprimirComandaEncargo(
   printer.bold(true);
   printer.invert(true);
   printer.setTextSize(2, 2);
+  const senado = payload.estado === 'A_PAGAR' && Number(payload.sena ?? 0) > 0;
   printer.println(
     payload.estado === 'COBRADO'
       ? '  COBRADO  '
       : payload.estado === 'PAGO_PARCIAL'
         ? ' PAGO PARCIAL '
-        : '  A PAGAR  ',
+        : senado
+          ? '  SENADO  '
+          : '  A PAGAR  ',
   );
   printer.setTextNormal();
   printer.invert(false);
   printer.bold(false);
   printer.newLine();
+  // Seña: lo que ya dejaron y lo que resta cobrar al retirar.
+  if (payload.estado !== 'COBRADO' && Number(payload.sena ?? 0) > 0) {
+    printer.setTextDoubleHeight();
+    printer.println(`Sena: $${formatARS(payload.sena!)}`);
+    printer.bold(true);
+    if (payload.totalPendiente) printer.println(`RESTA: $${formatARS(payload.totalPendiente)}`);
+    printer.bold(false);
+    printer.setTextNormal();
+    printer.newLine();
+  }
 
   // ── Pie ──
   printer.drawLine();

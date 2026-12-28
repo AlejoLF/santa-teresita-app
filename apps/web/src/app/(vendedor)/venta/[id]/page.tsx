@@ -41,12 +41,12 @@ interface VentaCompleta {
   subtotal: string;
   fechaApertura: string;
   items: ItemVenta[];
-  pagos: Array<{ id: string; metodo: string; monto: string }>;
+  pagos: Array<{ id: string; metodo: string; monto: string; estado?: string; esSena?: boolean }>;
   tieneCocina: boolean;
   deliveryInfo?: DeliveryInfo | null;
   /** Encargos (pedidos futuros): mismo flujo de cobro, pero en tema marrón. */
   esEncargo?: boolean;
-  estadoCobroEncargo?: 'A_PAGAR' | 'COBRADO';
+  estadoCobroEncargo?: 'A_PAGAR' | 'SENADO' | 'COBRADO';
 }
 
 const METODOS = [
@@ -215,9 +215,18 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
     );
   }
 
-  const totalNum = Number(venta.total);
+  // Seña de un encargo: ya se cobró (en la caja del día en que la dejaron).
+  // Acá se cobra sólo el resto; el descuento, si lo hay, va sobre ese resto.
+  const senaCobrada =
+    venta.esEncargo && venta.estado === 'PROCESADA'
+      ? venta.pagos
+          .filter((p) => p.esSena && (p.estado ?? 'CONFIRMADO') === 'CONFIRMADO')
+          .reduce((a, p) => a + Number(p.monto), 0)
+      : 0;
+  const totalNum = Number(venta.total) - senaCobrada;
+  const subtotalACobrar = (Number(venta.subtotal) - senaCobrada).toFixed(2);
   // descuento aplicado al efectivo en cobro simple, según el % seleccionado
-  const conDescuentoSimple = calcularDescuentoEfectivo(venta.subtotal, descuentoPctSimple);
+  const conDescuentoSimple = calcularDescuentoEfectivo(subtotalACobrar, descuentoPctSimple);
   // El descuento manual es una decisión de mostrador: los canales de
   // plataforma traen su propio precio y recargo, no se tocan.
   const habilitaDescuento = venta.canal === 'MOSTRADOR';
@@ -259,7 +268,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
       // modificadores (ej. porciones calientes con salsa), el venta.total que
       // viene de la API puede llegar con precision distinta. Coercer a "X.XX"
       // garantiza match con la regex.
-      const montoNum = Number(aplicaDescuento ? conDescuentoSimple.total : venta!.total);
+      const montoNum = Number(aplicaDescuento ? conDescuentoSimple.total : totalNum);
       const monto = montoNum.toFixed(2);
       const cambio =
         metodo === 'EFECTIVO' && efectivoRecibido && Number(efectivoRecibido) > montoNum
@@ -561,9 +570,15 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
 
           <div className="card p-5">
             <div className="text-sm text-ink-500 uppercase tracking-wide mb-1">
-              {venta.estado === 'PROCESADA' ? 'Total a cobrar' : 'Total'}
+              {venta.estado === 'PROCESADA' ? (senaCobrada > 0 ? 'Resta cobrar' : 'Total a cobrar') : 'Total'}
             </div>
-            <MoneyAmount value={totalNum} hero fit className="text-3xl text-teresita-900" />
+            <MoneyAmount value={venta.estado === 'PROCESADA' ? totalNum : Number(venta.total)} hero fit className="text-3xl text-teresita-900" />
+            {senaCobrada > 0 && (
+              <div className="text-xs text-ink-500 mt-1">
+                Total del encargo <MoneyAmount value={venta.total} /> · seña ya cobrada{' '}
+                <MoneyAmount value={senaCobrada.toFixed(2)} /> (quedó en la caja del día en que la dejaron)
+              </div>
+            )}
             {habilitaDescuento && editable && (
               <div className="text-xs text-basil-600 mt-2">
                 Con descuento: <MoneyAmount value={conDescuentoSimple.total} className="font-semibold" /> ·
@@ -788,8 +803,9 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
           {editable && mostrarCobro && mostrarSplit && (
             <SplitPagoPanel
               ventaId={venta.id}
-              total={venta.total}
-              subtotal={venta.subtotal}
+              // Con seña: sólo el resto (la seña ya está cobrada en su caja).
+              total={(Number(venta.total) - senaCobrada).toFixed(2)}
+              subtotal={subtotalACobrar}
               habilitaDescuento={habilitaDescuento}
               maxDescuento={maxDescuento}
               onCancel={() => setMostrarSplit(false)}

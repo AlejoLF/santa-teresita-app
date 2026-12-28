@@ -70,6 +70,7 @@ import {
   armarPaginacion,
   type PeriodoBusqueda,
 } from '../services/filtro-temporal.js';
+import { wherePagosDeSesion } from '../services/pagos-sesion.js';
 
 /**
  * Filtro `where` para búsqueda de productos por texto libre. Matchea cualquiera
@@ -360,15 +361,16 @@ export default async function adminRoutes(fastify: FastifyInstance) {
           },
         }),
         prisma.pago.findMany({
-          where: {
-            estado: 'CONFIRMADO',
-            venta: {
-              estado: EstadoVenta.FINALIZADA,
-              ...(sesionFiltroId
-                ? { sesionCajaId: sesionFiltroId }
-                : { fechaFinalizacion: { gte: rangoDesde, lte: rangoHasta } }),
-            },
-          },
+          where: sesionFiltroId
+            ? // Una caja: cada pago en la caja en la que entró (seña de encargos).
+              wherePagosDeSesion(sesionFiltroId)
+            : {
+                estado: 'CONFIRMADO',
+                venta: {
+                  estado: EstadoVenta.FINALIZADA,
+                  fechaFinalizacion: { gte: rangoDesde, lte: rangoHasta },
+                },
+              },
           select: {
             metodo: true,
             monto: true,
@@ -2524,10 +2526,8 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       // (incluye también la cuenta destino para distinguir lo que entró a
       // caja física vs lo que quedó en banco/wallet/cuentas a cobrar).
       const pagosRaw = await prisma.pago.findMany({
-        where: {
-          estado: 'CONFIRMADO',
-          venta: { sesionCajaId: sesion.id, estado: EstadoVenta.FINALIZADA },
-        },
+        // Cada pago en la caja en la que ENTRÓ (seña de encargos): ver services/pagos-sesion.ts.
+        where: wherePagosDeSesion(sesion.id),
         select: {
           metodo: true,
           monto: true,
@@ -2852,17 +2852,16 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       const pagosEfectivo = await prisma.pago.aggregate({
         _sum: { monto: true },
         where: {
-          estado: 'CONFIRMADO',
           cuenta: { tipo: 'EFECTIVO', excluidaDeCierreCaja: false },
-          venta: {
-            sesionCajaId: sesion.id,
-            estado: EstadoVenta.FINALIZADA,
-            // Ventas DELIVERATE: su efectivo lo cobra el repartidor de
-            // DELIVERATE (rinde semanal, neto de comisión) — nunca entra al
-            // cajón. Sin esta exclusión el esperado se infla y el cierre da
-            // "falta efectivo" fantasma por el monto exacto de esas ventas.
+          // Cada pago en la caja en la que ENTRÓ (seña de encargos): ver
+          // services/pagos-sesion.ts.
+          // Ventas DELIVERATE: su efectivo lo cobra el repartidor de
+          // DELIVERATE (rinde semanal, neto de comisión) — nunca entra al
+          // cajón. Sin esta exclusión el esperado se infla y el cierre da
+          // "falta efectivo" fantasma por el monto exacto de esas ventas.
+          ...wherePagosDeSesion(sesion.id, {
             NOT: [{ modalidad: 'DELIVERY_DELIVERATE' }, { canal: 'DELIVERATE' }],
-          },
+          }),
         },
       });
       const egresosCaja = await prisma.movimiento.aggregate({
@@ -3280,10 +3279,8 @@ export default async function adminRoutes(fastify: FastifyInstance) {
 
       // 1. Pagos de la sesión — todos con cuenta para identificar EFECTIVO.
       const pagos = await prisma.pago.findMany({
-        where: {
-          estado: 'CONFIRMADO',
-          venta: { sesionCajaId: sesion.id, estado: EstadoVenta.FINALIZADA },
-        },
+        // Cada pago en la caja en la que ENTRÓ (seña de encargos): ver services/pagos-sesion.ts.
+        where: wherePagosDeSesion(sesion.id),
         select: {
           id: true,
           metodo: true,
