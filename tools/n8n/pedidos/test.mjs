@@ -15,7 +15,7 @@ const salientes = cargar('salientes.js');
 
 // ── mundo falso ──────────────────────────────────────────────────────────
 const mundo = {
-  updates: [], etiquetas: {}, enviados: [], issues: [], comentarios: [], archivos: {}, whisper: [], ack: [],
+  updates: [], etiquetas: {}, fires: [], fireFalla: false, enviados: [], issues: [], comentarios: [], archivos: {}, whisper: [], ack: [],
 };
 let reloj = Date.parse('2026-12-28T15:00:00Z');
 const realNow = Date.now;
@@ -27,6 +27,14 @@ async function httpRequest(o) {
     if (o.qs.limit === 1) { mundo.ack.push(o.qs.offset); return { ok: true, result: [] }; }
     const r = mundo.updates.filter((u) => u.update_id >= o.qs.offset).slice(0, o.qs.limit);
     return { ok: true, result: r };
+  }
+  if (url.endsWith('/fire')) {
+    assert.equal(o.method, 'POST');
+    assert.equal(o.headers.Authorization, 'Bearer cc-test');
+    assert.equal(o.headers['anthropic-beta'], 'experimental-cc-routine-2026-04-01');
+    if (mundo.fireFalla) { const e = new Error('Too Many Requests'); e.httpCode = 429; throw e; }
+    mundo.fires.push(o.body.text);
+    return { type: 'routine_fire' };
   }
   if (url.includes('/sendMessage')) { mundo.enviados.push(o.body); return { ok: true }; }
   if (url.includes('/getFile')) return { ok: true, result: { file_path: o.qs.file_id.startsWith('voz') ? 'voice/file_1.oga' : 'photos/file_2.jpg' } };
@@ -72,6 +80,7 @@ async function httpRequest(o) {
 const env = {
   PEDIDOS_BOT_TOKEN: 'tg-test', PEDIDOS_GITHUB_TOKEN: 'gh-test', OPENAI_API_KEY: 'sk-test',
   PEDIDOS_ALLOWED_IDS: '111,@julio', PEDIDOS_CHAT_ALEJO: '999',
+  PEDIDOS_CLAUDE_FIRE_URL: 'https://api.anthropic.com/v1/claude_code/routines/trig_x/fire', PEDIDOS_CLAUDE_TOKEN: 'cc-test',
 };
 const estado = {};
 const ctx = { helpers: { httpRequest } };
@@ -163,6 +172,47 @@ try {
     assert.equal(mundo.issues.length, 3);
   });
 
+  await caso('disparo: espera a que ella deje de mandar y dispara UNA vez con todos los pedidos', async () => {
+    mundo.fires.length = 0;
+    reloj += 30000;
+    await correr(entrantes);                       // 30 s: todavía no
+    assert.equal(mundo.fires.length, 0);
+    reloj += 40000;
+    await correr(entrantes);                       // 70 s sin mensajes: dispara
+    assert.equal(mundo.fires.length, 1);
+    assert.match(mundo.fires[0], /^Pedidos con novedades: #\d/);
+    for (const n of ['#1', '#2', '#3']) assert.ok(mundo.fires[0].includes(n), mundo.fires[0]);
+    await correr(entrantes);                       // ya no queda nada pendiente
+    assert.equal(mundo.fires.length, 1);
+  });
+
+  await caso('disparo: si falla (429) queda pendiente y sale en el intento siguiente', async () => {
+    mundo.updates.push(msg(9, ENCARGADA, { text: '/nuevo' }));
+    mundo.updates.push(msg(10, ENCARGADA, { text: 'pedido urgente' }));
+    await correr(entrantes);
+    reloj += 61000;
+    mundo.fireFalla = true;
+    await correr(entrantes);
+    assert.equal(mundo.fires.length, 1);
+    assert.ok(estado.porDisparar);
+    assert.ok(logs.some((l) => l.includes('No pude disparar la revisión (HTTP 429)')));
+    mundo.fireFalla = false;
+    await correr(entrantes);
+    assert.equal(mundo.fires.length, 2);
+    assert.equal(mundo.fires[1], 'Pedidos con novedades: #4');
+    assert.equal(estado.porDisparar, undefined);
+  });
+
+  await caso('disparo: sin URL/token configurados no intenta (queda la revisión horaria)', async () => {
+    const env2 = { ...env, PEDIDOS_CLAUDE_FIRE_URL: '', PEDIDOS_CLAUDE_TOKEN: '' };
+    mundo.updates.push(msg(11, ENCARGADA, { text: 'algo más' }));
+    await entrantes.call(ctx, env2, () => estado);
+    reloj += 120000;
+    await entrantes.call(ctx, env2, () => estado);
+    assert.equal(mundo.fires.length, 2);
+    assert.ok(estado.porDisparar);
+  });
+
   await caso('salientes: la primera corrida arranca desde ahora (no manda lo viejo)', async () => {
     await correr(salientes);
     assert.ok(estado.desde);
@@ -193,4 +243,4 @@ try {
   console.log = origLog;
   Date.now = realNow;
 }
-console.log(`\n${ok}/10 OK`);
+console.log(`\n${ok}/13 OK`);

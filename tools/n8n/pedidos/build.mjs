@@ -19,8 +19,11 @@ const wf = {
   name: 'Pedidos de la encargada (Telegram → Claude Code)',
   nodes: [
     {
-      parameters: { rule: { interval: [{ field: 'minutes', minutesInterval: 1 }] } },
-      name: 'Cada minuto',
+      // Cada 20 s y no cada minuto: es un chat, la confirmación "Anotado" tiene
+      // que llegar enseguida. getUpdates y la lista de comentarios son baratos
+      // (GitHub: ~180 consultas/hora de 5.000 permitidas).
+      parameters: { rule: { interval: [{ field: 'seconds', secondsInterval: 20 }] } },
+      name: 'Cada 20 segundos',
       type: 'n8n-nodes-base.scheduleTrigger',
       typeVersion: 1.2,
       position: [-400, 300],
@@ -41,7 +44,7 @@ const wf = {
     },
   ],
   connections: {
-    'Cada minuto': {
+    'Cada 20 segundos': {
       main: [[
         { node: 'Pedidos entrantes', type: 'main', index: 0 },
         { node: 'Respuestas salientes', type: 'main', index: 0 },
