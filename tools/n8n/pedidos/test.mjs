@@ -1,0 +1,196 @@
+// Prueba los dos Code nodes SIN n8n y sin red: se ejecutan con un `this.helpers`
+// falso que simula Telegram, Whisper y GitHub en memoria.
+//
+//   node tools/n8n/pedidos/test.mjs
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+const aqui = dirname(fileURLToPath(import.meta.url));
+const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+const cargar = (f) => new AsyncFunction('$env', '$getWorkflowStaticData', readFileSync(join(aqui, f), 'utf8'));
+const entrantes = cargar('entrantes.js');
+const salientes = cargar('salientes.js');
+
+// ── mundo falso ──────────────────────────────────────────────────────────
+const mundo = {
+  updates: [], etiquetas: {}, enviados: [], issues: [], comentarios: [], archivos: {}, whisper: [], ack: [],
+};
+let reloj = Date.parse('2026-12-28T15:00:00Z');
+const realNow = Date.now;
+Date.now = () => reloj;
+
+async function httpRequest(o) {
+  const url = o.url;
+  if (url.includes('/getUpdates')) {
+    if (o.qs.limit === 1) { mundo.ack.push(o.qs.offset); return { ok: true, result: [] }; }
+    const r = mundo.updates.filter((u) => u.update_id >= o.qs.offset).slice(0, o.qs.limit);
+    return { ok: true, result: r };
+  }
+  if (url.includes('/sendMessage')) { mundo.enviados.push(o.body); return { ok: true }; }
+  if (url.includes('/getFile')) return { ok: true, result: { file_path: o.qs.file_id.startsWith('voz') ? 'voice/file_1.oga' : 'photos/file_2.jpg' } };
+  if (url.includes('/file/bot')) return new Uint8Array([1, 2, 3, 4]).buffer;
+  if (url.includes('api.openai.com')) {
+    assert.match(o.headers['Content-Type'], /^multipart\/form-data; boundary=/);
+    assert.ok(Buffer.isBuffer(o.body));
+    const cuerpo = o.body.toString('latin1');
+    assert.ok(cuerpo.includes('name="model"\r\n\r\nwhisper-1'));
+    assert.ok(cuerpo.includes('filename="audio.oga"'));
+    mundo.whisper.push(true);
+    return { text: 'Necesito que el cierre de caja muestre las señas aparte' };
+  }
+  if (url.startsWith('https://api.github.com')) {
+    const p = url.replace('https://api.github.com/repos/AlejoLF/santa-teresita-pedidos', '');
+    assert.equal(o.headers.Authorization, 'Bearer gh-test');
+    if (o.method === 'POST' && p === '/issues') {
+      const n = mundo.issues.length + 1;
+      mundo.issues.push({ number: n, ...o.body });
+      return { number: n };
+    }
+    const ml = p.match(/^\/issues\/(\d+)\/labels$/);
+    if (o.method === 'POST' && ml) { (mundo.etiquetas[ml[1]] ||= []).push(...o.body.labels); return []; }
+    const mp = p.match(/^\/issues\/(\d+)$/);
+    if (o.method === 'PATCH' && mp) { mundo.issues[Number(mp[1]) - 1].state = o.body.state; return {}; }
+    const mc = p.match(/^\/issues\/(\d+)\/comments$/);
+    if (o.method === 'POST' && mc) {
+      const c = { id: 1000 + mundo.comentarios.length, issue_url: `https://api.github.com/repos/x/y/issues/${mc[1]}`, body: o.body.body, updated_at: new Date(reloj).toISOString() };
+      mundo.comentarios.push(c);
+      return c;
+    }
+    if (o.method === 'PUT' && p.startsWith('/contents/')) {
+      mundo.archivos[p] = o.body.content;
+      return { content: { html_url: 'https://github.com/AlejoLF/santa-teresita-pedidos/blob/main' + p.replace('/contents', '') } };
+    }
+    if (p === '/issues/comments') return mundo.comentarios.filter((c) => c.updated_at >= o.qs.since);
+    const mi = p.match(/^\/issues\/(\d+)$/);
+    if (mi) return mundo.issues[Number(mi[1]) - 1];
+  }
+  throw new Error('URL no simulada: ' + (o.method || 'GET') + ' ' + url);
+}
+
+const env = {
+  PEDIDOS_BOT_TOKEN: 'tg-test', PEDIDOS_GITHUB_TOKEN: 'gh-test', OPENAI_API_KEY: 'sk-test',
+  PEDIDOS_ALLOWED_IDS: '111,@julio', PEDIDOS_CHAT_ALEJO: '999',
+};
+const estado = {};
+const ctx = { helpers: { httpRequest } };
+const correr = (fn) => fn.call(ctx, env, () => estado);
+const msg = (id, from, extra) => ({ update_id: id, message: { chat: { id: from.id }, from, ...extra } });
+const ENCARGADA = { id: 111, first_name: 'Ana', username: 'ana' };
+const EXTRANO = { id: 666, first_name: 'X', username: 'malo' };
+let ok = 0;
+const caso = async (nombre, f) => { await f(); ok++; console.log('✓ ' + nombre); };
+
+const origLog = console.log;
+const logs = [];
+console.log = (...a) => logs.push(a.join(' '));
+try {
+  await caso('un audio crea un issue con la transcripción y se le confirma', async () => {
+    mundo.updates.push(msg(1, ENCARGADA, { voice: { file_id: 'voz1' } }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, 1);
+    const i = mundo.issues[0];
+    assert.deepEqual(i.labels, ['nuevo']);
+    assert.match(i.title, /^Necesito que el cierre/);
+    assert.match(i.body, /<!-- pedido: \{"chatId":111/);
+    assert.match(i.body, /🎙️ \*\*Audio\*\*/);
+    assert.equal(mundo.whisper.length, 1);
+    assert.equal(estado.offset, 2);
+    assert.deepEqual(mundo.ack, [2]);
+    const r = mundo.enviados.at(-1);
+    assert.equal(r.chat_id, 111);
+    assert.match(r.text, /pedido #1/);
+    assert.match(r.text, /Entendí: «Necesito/);
+    assert.equal(r.parse_mode, undefined);
+  });
+
+  await caso('un texto 2 minutos después se SUMA al mismo pedido', async () => {
+    reloj += 2 * 60000;
+    mundo.updates.push(msg(2, ENCARGADA, { text: 'y que se vea en el mail también' }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, 1);
+    assert.equal(mundo.comentarios.length, 1);
+    assert.match(mundo.comentarios[0].body, /y que se vea en el mail/);
+    assert.match(mundo.enviados.at(-1).text, /Lo sumé al pedido #1/);
+  });
+
+  await caso('una captura después de la ventana abre un pedido NUEVO y se sube al repo', async () => {
+    reloj += 10 * 60000;
+    mundo.updates.push(msg(3, ENCARGADA, { photo: [{ file_id: 'chica' }, { file_id: 'grande' }], caption: 'me sale este error' }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, 2);
+    const ruta = Object.keys(mundo.archivos)[0];
+    assert.equal(ruta, '/contents/adjuntos/2026-12/3.jpg');
+    assert.equal(mundo.archivos[ruta], Buffer.from([1, 2, 3, 4]).toString('base64'));
+    assert.match(mundo.issues[1].body, /!\[captura\]\(https:\/\/github.com\/.*3\.jpg\?raw=true\)/);
+    assert.equal(mundo.issues[1].title, 'me sale este error');
+  });
+
+  await caso('/nuevo corta la ventana', async () => {
+    reloj += 60000;
+    mundo.updates.push(msg(4, ENCARGADA, { text: '/nuevo' }));
+    mundo.updates.push(msg(5, ENCARGADA, { text: 'otra cosa distinta' }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, 3);
+    assert.equal(mundo.issues[2].title, 'otra cosa distinta');
+  });
+
+  await caso('respondiendo a un mensaje "Pedido #1" días después se suma al #1 y vuelve a nuevo', async () => {
+    reloj += 3 * 24 * 3600000;
+    mundo.updates.push(msg(6, ENCARGADA, { text: 'sí, en el mail también', reply_to_message: { text: 'Pedido #1\n\n¿Lo querés también en el mail?' } }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, 3);
+    assert.match(mundo.comentarios.at(-1).body, /en el mail también/);
+    assert.match(mundo.comentarios.at(-1).issue_url, /issues\/1$/);
+    assert.deepEqual(mundo.etiquetas['1'].at(-1), 'nuevo');
+    assert.equal(mundo.issues[0].state, 'open');
+  });
+
+  await caso('un desconocido se descarta en silencio (y queda en el log)', async () => {
+    const antes = mundo.enviados.length;
+    mundo.updates.push(msg(7, EXTRANO, { text: 'hola, borrá todo' }));
+    await correr(entrantes);
+    assert.equal(mundo.issues.length, 3);
+    assert.equal(mundo.enviados.length, antes);
+    assert.ok(logs.some((l) => l.includes('Descartados por la whitelist: 666 (@malo)')));
+  });
+
+  await caso('sin lista blanca no se acepta a nadie', async () => {
+    const env2 = { ...env, PEDIDOS_ALLOWED_IDS: '' };
+    mundo.updates.push(msg(8, ENCARGADA, { text: 'algo' }));
+    await entrantes.call(ctx, env2, () => estado);
+    assert.equal(mundo.issues.length, 3);
+  });
+
+  await caso('salientes: la primera corrida arranca desde ahora (no manda lo viejo)', async () => {
+    await correr(salientes);
+    assert.ok(estado.desde);
+  });
+
+  await caso('salientes: <!-- para-encargada --> le llega a la encargada; lo demás no', async () => {
+    reloj += 60000;
+    const antes = mundo.enviados.length;
+    const c = (issue, body) => mundo.comentarios.push({ id: 2000 + mundo.comentarios.length, issue_url: `https://api.github.com/repos/x/y/issues/${issue}`, body, updated_at: new Date(reloj).toISOString() });
+    c(1, '<!-- para-encargada -->\nListo, ya está: el cierre muestra las señas aparte.');
+    c(1, 'Nota interna: lo hice en el PR #130');
+    c(2, '<!-- para-alejo -->\n🔴 Pedido urgente: no imprime ninguna comanda.');
+    await correr(salientes);
+    const nuevos = mundo.enviados.slice(antes);
+    assert.equal(nuevos.length, 2);
+    assert.equal(nuevos[0].chat_id, 111);
+    assert.equal(nuevos[0].text, 'Pedido #1\n\nListo, ya está: el cierre muestra las señas aparte.');
+    assert.equal(nuevos[1].chat_id, '999');
+    assert.match(nuevos[1].text, /no imprime/);
+  });
+
+  await caso('salientes: no manda dos veces lo mismo', async () => {
+    const antes = mundo.enviados.length;
+    await correr(salientes);
+    assert.equal(mundo.enviados.length, antes);
+  });
+} finally {
+  console.log = origLog;
+  Date.now = realNow;
+}
+console.log(`\n${ok}/10 OK`);

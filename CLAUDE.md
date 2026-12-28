@@ -22,6 +22,9 @@ problemas estructurales.
 - [docs/CLOUD-DB.md](docs/CLOUD-DB.md) / [docs/CLOUD-ANALYTICS.md](docs/CLOUD-ANALYTICS.md) — Supabase: schema, sync, vistas de analytics.
 - [docs/ACCESO-REMOTO-S1.md](docs/ACCESO-REMOTO-S1.md) — acceso remoto al server S1.
 - [docs/N8N-FACTURAS-OCR.md](docs/N8N-FACTURAS-OCR.md) — OCR de facturas vía N8N + bot Telegram.
+- [workflows/pedidos-encargada.md](workflows/pedidos-encargada.md) — **pedidos de la encargada por
+  Telegram** (audio → Whisper → issue en el repo PRIVADO `santa-teresita-pedidos` → revisión horaria
+  de Claude Code con semáforo 🟢🟡🔴). Leelo antes de tocar un pedido.
 - [docs/RAPPI-INTEGRACION.md](docs/RAPPI-INTEGRACION.md) — **integración con RAPPI**: el checklist
   de certificación (15 capacidades), cómo se pone en marcha, qué falta decidir.
   [docs/RAPPI-API-REFERENCE.md](docs/RAPPI-API-REFERENCE.md) es su API transcrita.
