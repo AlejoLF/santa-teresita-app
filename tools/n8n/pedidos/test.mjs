@@ -38,15 +38,8 @@ async function httpRequest(o) {
   }
   if (url.includes('/sendMessage')) { mundo.enviados.push(o.body); return { ok: true }; }
   if (url.includes('/getFile')) return { ok: true, result: { file_path: o.qs.file_id.startsWith('voz') ? 'voice/file_1.oga' : 'photos/file_2.jpg' } };
-  if (url.includes('/file/bot')) return new Uint8Array([1, 2, 3, 4]).buffer;
-  if (url.includes('api.openai.com')) {
-    assert.match(o.headers['Content-Type'], /^multipart\/form-data; boundary=/);
-    assert.ok(Buffer.isBuffer(o.body));
-    const cuerpo = o.body.toString('latin1');
-    assert.ok(cuerpo.includes('name="model"\r\n\r\nwhisper-1'));
-    assert.ok(cuerpo.includes('filename="audio.oga"'));
-    mundo.whisper.push(true);
-    return { text: 'Necesito que el cierre de caja muestre las señas aparte' };
+  if (url.includes('/file/bot') || url.includes('api.openai.com')) {
+    throw new Error('los bytes crudos NO pueden ir por httpRequest (se rompen al salir del task runner): ' + url);
   }
   if (url.startsWith('https://api.github.com')) {
     const p = url.replace('https://api.github.com/repos/AlejoLF/santa-teresita-pedidos', '');
@@ -84,6 +77,47 @@ const env = {
 };
 const estado = {};
 const ctx = { helpers: { httpRequest } };
+
+// El módulo https falso que usa crudo() para el audio y las fotos.
+const AUDIO = Buffer.from([0x4f, 0x67, 0x67, 0x53, 0xff, 0x80, 0x00, 0x01]);   // con bytes no-UTF8
+mundo.whisperFalla = null;
+function requestFalso(url, opts, cb) {
+  const partes = [];
+  const responder = (status, cuerpo) => {
+    const handlers = {};
+    const res = { statusCode: status, on: (ev, f) => { handlers[ev] = f; return res; } };
+    cb(res);
+    handlers.data?.(Buffer.isBuffer(cuerpo) ? cuerpo : Buffer.from(cuerpo));
+    handlers.end?.();
+  };
+  return {
+    on: () => {},
+    destroy: () => {},
+    end: (body) => {
+      if (body) partes.push(body);
+      const b = Buffer.concat(partes);
+      if (url.includes('/file/bot')) return responder(200, AUDIO);
+      if (url === 'https://api.openai.com/v1/audio/transcriptions') {
+        assert.equal(opts.method, 'POST');
+        assert.match(opts.headers['Content-Type'], /^multipart\/form-data; boundary=/);
+        assert.equal(opts.headers['Content-Length'], b.length);
+        const txt = b.toString('latin1');
+        assert.ok(txt.includes('name="model"\r\n\r\nwhisper-1'));
+        assert.ok(txt.includes('filename="audio.oga"'));
+        const i = b.indexOf(Buffer.from('OggS'));
+        assert.ok(i >= 0 && b.subarray(i, i + AUDIO.length).equals(AUDIO), 'el audio tiene que llegar intacto');
+        mundo.whisper.push(true);
+        if (mundo.whisperFalla) return responder(429, JSON.stringify({ error: { message: mundo.whisperFalla } }));
+        return responder(200, JSON.stringify({ text: 'Necesito que el cierre de caja muestre las señas aparte' }));
+      }
+      throw new Error('crudo() no simulado: ' + url);
+    },
+  };
+}
+globalThis.require = (m) => {
+  if (m === 'https') return { request: requestFalso };
+  throw new Error(`Module '${m}' is disallowed`);
+};
 const correr = (fn) => fn.call(ctx, env, () => estado);
 const msg = (id, from, extra) => ({ update_id: id, message: { chat: { id: from.id }, from, ...extra } });
 const ENCARGADA = { id: 111, first_name: 'Ana', username: 'ana' };
@@ -131,7 +165,7 @@ try {
     assert.equal(mundo.issues.length, 2);
     const ruta = Object.keys(mundo.archivos)[0];
     assert.equal(ruta, '/contents/adjuntos/2026-12/3.jpg');
-    assert.equal(mundo.archivos[ruta], Buffer.from([1, 2, 3, 4]).toString('base64'));
+    assert.equal(mundo.archivos[ruta], AUDIO.toString('base64'));
     assert.match(mundo.issues[1].body, /!\[captura\]\(https:\/\/github.com\/.*3\.jpg\?raw=true\)/);
     assert.equal(mundo.issues[1].title, 'me sale este error');
   });
@@ -220,6 +254,18 @@ try {
     assert.ok(estado.porDisparar);
   });
 
+  await caso('si Whisper falla, a ella le llega el motivo real de OpenAI y no se crea nada', async () => {
+    mundo.whisperFalla = 'You exceeded your current quota';
+    const issues = mundo.issues.length, comentarios = mundo.comentarios.length;
+    mundo.updates.push(msg(20, ENCARGADA, { voice: { file_id: 'voz9' } }));
+    await correr(entrantes);
+    mundo.whisperFalla = null;
+    assert.equal(mundo.issues.length, issues);
+    assert.equal(mundo.comentarios.length, comentarios);
+    const ultimo = mundo.enviados.filter((m) => m.chat_id === 111).at(-1);
+    assert.match(ultimo.text, /OpenAI 429: You exceeded your current quota/);
+  });
+
   await caso('salientes: la primera corrida arranca desde ahora (no manda lo viejo)', async () => {
     await correr(salientes);
     assert.ok(estado.desde);
@@ -250,4 +296,6 @@ try {
   console.log = origLog;
   Date.now = realNow;
 }
-console.log(`\n${ok}/13 OK`);
+const TOTAL = 14;
+if (ok !== TOTAL) throw new Error(`corrieron ${ok} casos y se esperaban ${TOTAL}`);
+console.log(`\n${ok}/${TOTAL} OK`);

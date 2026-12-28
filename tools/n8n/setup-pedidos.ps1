@@ -151,10 +151,21 @@ Ok "Entorno en $pedidosEnv (solo Administradores y SYSTEM)"
 
 # -- 3. Entorno del servicio -------------------------------------------
 Paso 3 'Sumando el entorno al servicio n8n'
-$entorno = @(Get-Content $envFile) + @(Get-Content $pedidosEnv)
+# El bot de pedidos necesita 'https' en el sandbox de los Code nodes: el audio
+# y las fotos se mandan con el modulo https de Node, porque this.helpers.httpRequest
+# serializa el Buffer como JSON al salir del task runner y Whisper respondia 400.
+# Se suma a lo que ya tenga n8n.env (crypto, del bot de facturas) sin pisarlo.
+$builtin = @('crypto', 'https')
+$base = foreach ($l in Get-Content $envFile) {
+  if ($l -match '^\s*NODE_FUNCTION_ALLOW_BUILTIN=(.*)$') {
+    $builtin += @($Matches[1] -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+  } else { $l }
+}
+$builtin = @($builtin | Select-Object -Unique)
+$entorno = @($base) + @("NODE_FUNCTION_ALLOW_BUILTIN=$($builtin -join ',')") + @(Get-Content $pedidosEnv)
 & nssm set n8n AppEnvironmentExtra $entorno | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Fallo nssm set AppEnvironmentExtra' }
-Ok 'Servicio con n8n.env + pedidos.env'
+Ok "Servicio con n8n.env + pedidos.env (modulos permitidos: $($builtin -join ', '))"
 
 # -- 4. Workflow --------------------------------------------------------
 Paso 4 'Importando el workflow'
