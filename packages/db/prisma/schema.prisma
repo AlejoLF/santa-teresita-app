@@ -185,9 +185,11 @@ enum TipoEntregaEncargo {
   ENVIO
 }
 
-/// Estado de cobro de un encargo: A_PAGAR (se cobra al entregar/retirar) o COBRADO.
+/// Estado de cobro de un encargo: A_PAGAR (se cobra al entregar/retirar), SENADO (dejó seña) o COBRADO.
 enum EstadoCobroEncargo {
   A_PAGAR
+  /// Dejó una seña (una parte paga); el resto se cobra al retirar, en la caja de ese día.
+  SENADO
   COBRADO
 }
 
@@ -924,6 +926,15 @@ model Pago {
   posnetId         String?    @map("posnet_id") @db.Uuid
   estado           EstadoPago @default(CONFIRMADO)
   fecha            DateTime   @default(now())
+  /// La caja (sesión) en la que ENTRÓ este pago. Null = la de su venta (todos
+  /// los pagos anteriores al 28/12/2026). Lo usa la seña de un encargo: la seña
+  /// entra a la caja del día en que la dejan y el resto a la del día del retiro,
+  /// siendo el mismo pedido. Los cierres suman cada pago en ESTA caja.
+  /// SIN foreign key a propósito: las filas viajan entre bases (cajas → Supabase,
+  /// catch-up de S1) y la sesión de la seña puede no estar todavía del otro lado.
+  sesionCajaId     String?    @map("sesion_caja_id") @db.Uuid
+  /// true = seña de un encargo (no se devuelve si el encargo se anula).
+  esSena           Boolean    @default(false) @map("es_sena")
 
   movimiento    Movimiento?           @relation(fields: [movimientoId], references: [id])
   venta         Venta?                @relation(fields: [ventaId], references: [id])
@@ -935,6 +946,7 @@ model Pago {
 
   @@index([ventaId])
   @@index([movimientoId])
+  @@index([sesionCajaId])
   @@index([fecha])
   // Reconciliación por cuenta (extracto bancario, saldos)
   @@index([cuentaId])

@@ -8,6 +8,7 @@
  *   - "Movimientos"  → ingresos/egresos del turno
  */
 
+import { wherePagosDeSesion } from './pagos-sesion.js';
 import ExcelJS from 'exceljs';
 import { prisma, type PrismaClient } from '@sta/db/client';
 import { esVentaDeliverate } from './clasificar-pago.js';
@@ -230,6 +231,13 @@ export interface CierreData {
   };
   /** TODOS los productos vendidos en ESTA sesión, del más al menos vendido (por facturación). */
   productosVendidos: Array<{ nombre: string; cantidad: number; monto: number; ocurrencias: number }>;
+  /** Señas de encargos: las que entraron hoy y las de otros turnos de pedidos cerrados hoy. */
+  senas: {
+    recibidas: Array<{ encargo: number | null; metodo: string; cuenta: string; monto: number }>;
+    totalRecibidas: number;
+    deOtrosTurnos: Array<{ encargo: number; monto: number; fecha: Date }>;
+    totalDeOtrosTurnos: number;
+  };
   resumen: {
     ventasFinalizadas: number;
     ventasAnuladas: number;
@@ -304,12 +312,23 @@ export async function cargarCierre(sesionId: string, db: PrismaClient = prisma):
   });
 
 
+  // Los pagos que entraron a ESTA caja: cada uno en la caja en la que entró
+  // (la seña de un encargo entra el día que la dejan, el resto el día del
+  // retiro). Ver services/pagos-sesion.ts. Las sumas de plata salen de acá, no
+  // de `ventasRaw[].pagos`: una venta de este turno puede traer una seña cobrada
+  // en otro, y una seña de este turno puede ser de un encargo de otro.
+  const pagosSesion = await db.pago.findMany({
+    where: wherePagosDeSesion(sesionId),
+    include: {
+      cuenta: { select: { nombre: true, tipo: true, excluidaDeCierreCaja: true } },
+      venta: { select: { numero: true, numeroOrdenTurno: true, canal: true, modalidad: true } },
+    },
+  });
+
   // Pagos agregados por (metodo, cuenta)
   const pagAgg = new Map<string, LineaPago>();
-  for (const v of ventasRaw) {
-    if (v.estado !== 'FINALIZADA') continue;
-    for (const p of v.pagos) {
-      if (p.estado !== 'CONFIRMADO') continue;
+  {
+    for (const p of pagosSesion) {
       const key = `${p.metodo}|${p.cuenta.nombre}`;
       const prev = pagAgg.get(key);
       if (prev) {
@@ -407,16 +426,12 @@ export async function cargarCierre(sesionId: string, db: PrismaClient = prisma):
   const ventasAnuladas = ventasRaw.filter((v) => v.estado === 'ANULADA');
 
   // Categorías de cobro tal como la encargada las quiere (sin discriminar cuentas).
-  const pagosParaCategorizar = ventasFinalizadas.flatMap((v) =>
-    v.pagos
-      .filter((p) => p.estado === 'CONFIRMADO')
-      .map((p) => ({
-        metodo: p.metodo,
-        canal: v.canal,
-        modalidad: v.modalidad,
-        monto: Number(p.monto),
-      })),
-  );
+  const pagosParaCategorizar = pagosSesion.map((p) => ({
+    metodo: p.metodo,
+    canal: p.venta?.canal ?? 'MOSTRADOR',
+    modalidad: p.venta?.modalidad ?? 'TAKE_AWAY',
+    monto: Number(p.monto),
+  }));
   const categorias = categorizarCobros({
     pagos: pagosParaCategorizar,
     cobrosCuentaCorriente: cobrosCtaCteTotal,
@@ -427,11 +442,28 @@ export async function cargarCierre(sesionId: string, db: PrismaClient = prisma):
   // excluida (Caja física), excluyendo DELIVERATE (lo cobra su repartidor y
   // rinde semanal). Mismo criterio que recaudacionEsperada en admin.ts → la
   // sección de cuadre de caja del email suma exactamente al valor guardado.
-  const totalEfectivo = ventasFinalizadas
-    .filter((v) => !esVentaDeliverate(v.canal, v.modalidad))
-    .flatMap((v) => v.pagos)
-    .filter((p) => p.estado === 'CONFIRMADO' && esCajaSesion(p.cuenta))
+  const totalEfectivo = pagosSesion
+    .filter((p) => !esVentaDeliverate(p.venta?.canal, p.venta?.modalidad) && esCajaSesion(p.cuenta))
     .reduce((acc, p) => acc + Number(p.monto), 0);
+
+  // ── Señas de encargos ──
+  // Recibidas en este turno (la plata entró hoy; el pedido se entrega otro día)
+  // y cobradas en turnos anteriores para pedidos que se cerraron hoy (ya
+  // entraron a otra caja: el total del pedido cuenta hoy, esa plata no).
+  const senasRecibidas = pagosSesion
+    .filter((p) => p.esSena)
+    .map((p) => ({
+      // Mismo número que ven en la pestaña Encargos.
+      encargo: p.venta?.numeroOrdenTurno ?? p.venta?.numero ?? null,
+      metodo: p.metodo,
+      cuenta: p.cuenta.nombre,
+      monto: Number(p.monto),
+    }));
+  const senasDeOtrosTurnos = ventasFinalizadas.flatMap((v) =>
+    v.pagos
+      .filter((p) => p.estado === 'CONFIRMADO' && p.sesionCajaId && p.sesionCajaId !== sesionId)
+      .map((p) => ({ encargo: v.numeroOrdenTurno ?? v.numero, monto: Number(p.monto), fecha: p.fecha })),
+  );
   const totalNoEfectivo = Array.from(pagAgg.values())
     .filter((p) => p.metodo !== 'EFECTIVO')
     .reduce((acc, p) => acc + p.total, 0);
@@ -502,6 +534,12 @@ export async function cargarCierre(sesionId: string, db: PrismaClient = prisma):
       diferencia: diferenciaCaja,
     },
     productosVendidos,
+    senas: {
+      recibidas: senasRecibidas,
+      totalRecibidas: senasRecibidas.reduce((a, x) => a + x.monto, 0),
+      deOtrosTurnos: senasDeOtrosTurnos,
+      totalDeOtrosTurnos: senasDeOtrosTurnos.reduce((a, x) => a + x.monto, 0),
+    },
     resumen: {
       ventasFinalizadas: ventasFinalizadas.length,
       ventasAnuladas: ventasAnuladas.length,
@@ -971,6 +1009,29 @@ export function generarHtmlCierre(data: CierreData): { subject: string; html: st
     </tbody>
   </table>
 
+  ${
+    data.senas.recibidas.length > 0 || data.senas.deOtrosTurnos.length > 0
+      ? `<h2 style="font-size:14px;color:#1B3A2B;margin:18px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px;">Señas de encargos</h2>
+  <p style="font-size:11px;color:#777;margin:0 0 6px;">Cada pago de un encargo cuenta en la caja del día en que entró. Las señas recibidas ya están sumadas en los cobros de arriba.</p>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <tbody>
+      ${data.senas.recibidas
+        .map(
+          (x) =>
+            `<tr><td style="padding:4px 10px">Seña recibida · encargo #${x.encargo ?? '—'} <span style="color:#888;font-size:11px">${escapeHtml(x.metodo)} · ${escapeHtml(x.cuenta)}</span></td><td style="padding:4px 10px;text-align:right;font-family:monospace">${fmtMoney(x.monto)}</td></tr>`,
+        )
+        .join('')}
+      ${data.senas.deOtrosTurnos
+        .map(
+          (x) =>
+            `<tr><td style="padding:4px 10px;color:#999">Encargo #${x.encargo}: seña cobrada otro día (${x.fecha.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' })}) <div style="font-size:11px;font-style:italic">está en el total vendido, pero NO entró a esta caja</div></td><td style="padding:4px 10px;text-align:right;font-family:monospace;color:#999">${fmtMoney(x.monto)}</td></tr>`,
+        )
+        .join('')}
+    </tbody>
+  </table>`
+      : ''
+  }
+
   <h2 style="font-size:14px;color:#1B3A2B;margin:18px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px;">Efectivo de caja del turno</h2>
   <p style="font-size:11px;color:#777;margin:0 0 6px;">Solo lo que entró o salió del cajón físico. Tarjetas, transferencias y bancos van en la sección siguiente.</p>
   <table style="width:100%;border-collapse:collapse;font-size:13px;">
@@ -1072,7 +1133,13 @@ export function generarHtmlCierre(data: CierreData): { subject: string; html: st
   const text = `Cierre ${turnoStr} · ${fechaStr}
 Total vendido: ${fmtMoney(data.resumen.totalCobrado)} (${data.resumen.ventasFinalizadas} ventas)
 Efectivo: ${fmtMoney(data.resumen.totalEfectivo)} · No efectivo: ${fmtMoney(data.resumen.totalNoEfectivo)}
-Diferencia caja: ${fmtMoney(dif)}
+Diferencia caja: ${fmtMoney(dif)}${
+    data.senas.totalRecibidas > 0 ? `\nSeñas de encargos recibidas: ${fmtMoney(data.senas.totalRecibidas)}` : ''
+  }${
+    data.senas.totalDeOtrosTurnos > 0
+      ? `\nSeñas cobradas otros días (en el total vendido, no en esta caja): ${fmtMoney(data.senas.totalDeOtrosTurnos)}`
+      : ''
+  }
 (Detalle completo en el Excel adjunto)`;
 
   return { subject, html, text };

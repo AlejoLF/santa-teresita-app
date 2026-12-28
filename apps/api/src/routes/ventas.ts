@@ -725,12 +725,27 @@ export default async function ventasRoutes(fastify: FastifyInstance) {
         }
       }
 
-      const totalPagado = body.pagos.reduce((acc, p) => acc + Number(p.monto), 0);
+      // Seña de un encargo: ya se cobró (en la caja del día en que la dejaron).
+      // Acá se cobra sólo el resto, y el total del pedido sigue siendo uno.
+      const senaCobrada = venta.esEncargo
+        ? (
+            await prisma.pago.findMany({
+              where: { ventaId: venta.id, esSena: true, estado: EstadoPago.CONFIRMADO },
+              select: { monto: true },
+            })
+          ).reduce((acc, p) => acc + Number(p.monto), 0)
+        : 0;
+      const pagadoAhora = body.pagos.reduce((acc, p) => acc + Number(p.monto), 0);
+      const totalPagado = pagadoAhora + senaCobrada;
       if (totalPagado < total - 0.5) {
         return reply.code(400).send({
-          error: 'Total pagado insuficiente',
+          error: senaCobrada > 0 ? 'Lo cobrado no cubre el resto del encargo' : 'Total pagado insuficiente',
           totalPagado,
           totalRequerido: total.toFixed(2),
+          ...(senaCobrada > 0 && {
+            senaCobrada: senaCobrada.toFixed(2),
+            restaCobrar: (total - senaCobrada).toFixed(2),
+          }),
           descuentoAplicado: descuento.toFixed(2),
         });
       }
@@ -773,6 +788,9 @@ export default async function ventasRoutes(fastify: FastifyInstance) {
             tarjetaUltimos4: p.tarjetaUltimos4 ?? null,
             posnetId: p.posnetId ?? null,
             estado: EstadoPago.CONFIRMADO,
+            // Encargo: el pago entra a la caja del cobro (la seña, si hubo,
+            // quedó en la suya). Ver services/pagos-sesion.ts.
+            ...(venta.esEncargo && sesionEncargoId && { sesionCajaId: sesionEncargoId }),
           })),
         });
 
@@ -913,7 +931,9 @@ export default async function ventasRoutes(fastify: FastifyInstance) {
       const pagosAReversar =
         venta.estado === EstadoVenta.FINALIZADA
           ? await prisma.pago.findMany({
-              where: { ventaId: venta.id, estado: EstadoPago.CONFIRMADO },
+              // La SEÑA de un encargo no se devuelve (decisión del dueño): queda
+              // en la caja del día en que entró.
+              where: { ventaId: venta.id, estado: EstadoPago.CONFIRMADO, esSena: false },
             })
           : [];
 

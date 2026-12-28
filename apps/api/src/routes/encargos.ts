@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { EncargoNuevoSchema, EncargoEditarSchema, ItemNuevoSchema } from '@sta/shared/schemas';
-import { crearEncargo, crearAdicionEncargo, listarEncargos, buscarEncargos } from '../services/encargo.js';
+import { EncargoNuevoSchema, EncargoEditarSchema, ItemNuevoSchema, PagoNuevoSchema } from '@sta/shared/schemas';
+import { crearEncargo, crearAdicionEncargo, listarEncargos, buscarEncargos, registrarSenaEncargo } from '../services/encargo.js';
 import { getVentaCompleta } from '../services/venta.js';
 import { FueraDeHorarioError } from '../services/sesion-caja.js';
 import { recordAudit } from '../services/audit.js';
@@ -422,6 +422,49 @@ export default async function encargosRoutes(fastify: FastifyInstance) {
         if (e instanceof Error && e.message.includes('anulado')) {
           return reply.code(400).send({ error: e.message });
         }
+        throw e;
+      }
+    },
+  );
+
+  // POST /encargos/:id/sena — el cliente deja una SEÑA (parte del total).
+  // Entra a la caja de hoy; el resto se cobra al retirar, en la caja de ese día.
+  fastify.post(
+    '/encargos/:id/sena',
+    {
+      preHandler: fastify.requireAuth(),
+      schema: {
+        params: z.object({ id: z.string().uuid() }),
+        body: z.object({ pagos: z.array(PagoNuevoSchema).min(1).max(6) }),
+      },
+    },
+    async (req, reply) => {
+      const params = req.params as { id: string };
+      const body = req.body as { pagos: Array<z.infer<typeof PagoNuevoSchema>> };
+      try {
+        const r = await registrarSenaEncargo({
+          encargoId: params.id,
+          usuarioId: req.usuario!.id,
+          pagos: body.pagos.map((p) => ({
+            metodo: p.metodo,
+            cuentaId: p.cuentaId,
+            monto: p.monto,
+            ...(p.cambioDado && { cambioDado: p.cambioDado }),
+            ...(p.numeroReferencia && { numeroReferencia: p.numeroReferencia }),
+            ...(p.tarjetaUltimos4 && { tarjetaUltimos4: p.tarjetaUltimos4 }),
+            ...(p.posnetId && { posnetId: p.posnetId }),
+          })),
+        });
+        return reply.send({ ok: true, ...r, venta: await getVentaCompleta(params.id) });
+      } catch (e) {
+        if (e instanceof FueraDeHorarioError) {
+          return reply.code(423).send({
+            error: 'Fuera del horario de atención configurado',
+            codigo: 'FUERA_DE_HORARIO',
+            resolucion: e.resolucion,
+          });
+        }
+        if (e instanceof ReglaNegocioError) return reply.code(e.statusCode).send({ error: e.message });
         throw e;
       }
     },

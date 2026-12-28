@@ -1,5 +1,6 @@
 'use client';
 
+import { useCapacidad } from '@/lib/capacidades';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
@@ -38,7 +39,7 @@ interface VentaEncargo {
     observacion?: string | null;
     modificadoresAplicados?: Array<{ opcionNombre: string; grupoNombre?: string | null }> | null;
   }>;
-  pagos: Array<{ id: string; metodo: string; monto: string }>;
+  pagos: Array<{ id: string; metodo: string; monto: string; estado?: string; esSena?: boolean; fecha?: string }>;
   deliveryInfo?: { direccionSnapshot: Record<string, unknown> | null } | null;
   observaciones?: string | null;
   encargoPadreId?: string | null;
@@ -116,10 +117,14 @@ export function EncargoDetalleModal({
   const totalMerged = v
     ? Number(v.total) + adiciones.reduce((a, x) => a + Number(x.total), 0)
     : 0;
+  // Seña: pagos parciales del encargo raíz (entraron a la caja del día en que la dejaron).
+  const senas = (v?.pagos ?? []).filter((p) => p.esSena && (p.estado ?? 'CONFIRMADO') === 'CONFIRMADO');
+  const senaTotal = v && v.estadoCobroEncargo !== 'COBRADO' ? senas.reduce((a, p) => a + Number(p.monto), 0) : 0;
   const saldoPendiente = v
-    ? (v.estadoCobroEncargo === 'A_PAGAR' ? Number(v.total) : 0) +
+    ? (v.estadoCobroEncargo === 'A_PAGAR' || v.estadoCobroEncargo === 'SENADO' ? Number(v.total) - senaTotal : 0) +
       adiciones.filter((a) => a.estadoCobroEncargo === 'A_PAGAR').reduce((a, x) => a + Number(x.total), 0)
     : 0;
+  const puedeSena = useCapacidad('sena-encargos');
   const adicionPendiente = adiciones.find((a) => a.estadoCobroEncargo === 'A_PAGAR');
   // Editable: cualquier encargo no anulado (los COBRADOS también — el cliente
   // cambia dirección/horario después de pagar; el server re-imprime la comanda).
@@ -130,7 +135,7 @@ export function EncargoDetalleModal({
   const editable = v?.estado !== 'ANULADA' && !esPasado;
   const puedeAnular =
     v?.estado === 'PROCESADA' &&
-    v?.estadoCobroEncargo === 'A_PAGAR' &&
+    (v?.estadoCobroEncargo === 'A_PAGAR' || v?.estadoCobroEncargo === 'SENADO') &&
     adiciones.length === 0 &&
     !esPasado;
   const [reimprimiendo, setReimprimiendo] = useState(false);
@@ -188,7 +193,11 @@ export function EncargoDetalleModal({
 
   async function anular() {
     if (!v) return;
-    if (!confirm(`¿Anular el encargo #${v.numeroOrdenTurno}?`)) return;
+    const aviso =
+      senaTotal > 0
+        ? `¿Anular el encargo #${v.numeroOrdenTurno}?\n\nLa seña de $${senaTotal.toLocaleString('es-AR')} NO se devuelve: queda en la caja del día en que la dejaron.`
+        : `¿Anular el encargo #${v.numeroOrdenTurno}?`;
+    if (!confirm(aviso)) return;
     setAnulando(true);
     try {
       await api.post(`/ventas/${v.id}/anular`, { motivo: 'Encargo anulado' });
@@ -223,10 +232,12 @@ export function EncargoDetalleModal({
                     ? 'bg-basil-100 text-basil-600'
                     : parcial
                       ? 'bg-saffron-600 text-white'
-                      : 'bg-saffron-100 text-saffron-600',
+                      : senaTotal > 0
+                        ? 'bg-wood-100 text-wood-700'
+                        : 'bg-saffron-100 text-saffron-600',
                 )}
               >
-                {cobrado ? 'COBRADO' : parcial ? 'PAGO PARCIAL' : 'A PAGAR'}
+                {cobrado ? 'COBRADO' : parcial ? 'PAGO PARCIAL' : senaTotal > 0 ? 'SEÑADO' : 'A PAGAR'}
               </span>
             )}
             {/* El retiro es independiente del cobro: puede estar retirado e impago. */}
@@ -401,9 +412,15 @@ export function EncargoDetalleModal({
                     className="font-mono text-lg text-wood-900 font-bold"
                   />
                 </div>
-                {parcial && (
+                {senaTotal > 0 && (
+                  <div className="flex justify-between items-baseline text-wood-700">
+                    <span className="text-xs font-medium">Seña dejada</span>
+                    <MoneyAmount value={senaTotal.toFixed(2)} className="font-mono text-sm font-semibold" />
+                  </div>
+                )}
+                {(parcial || senaTotal > 0) && (
                   <div className="flex justify-between items-baseline text-saffron-600">
-                    <span className="text-xs font-medium">Falta pagar</span>
+                    <span className="text-xs font-medium">{senaTotal > 0 && !parcial ? 'Resta pagar' : 'Falta pagar'}</span>
                     <MoneyAmount value={saldoPendiente.toFixed(2)} className="font-mono text-sm font-bold" />
                   </div>
                 )}
@@ -411,13 +428,27 @@ export function EncargoDetalleModal({
 
               {v.pagos.length > 0 && (
                 <div className="border-t border-cream-200 pt-3">
-                  <h3 className="text-2xs uppercase tracking-wider text-ink-500 mb-1">Pago</h3>
-                  {v.pagos.map((p) => (
-                    <div key={p.id} className="flex justify-between text-sm py-0.5">
-                      <span className="text-ink-700">{METODO_LABEL[p.metodo] ?? p.metodo}</span>
-                      <MoneyAmount value={p.monto} className="font-mono" />
-                    </div>
-                  ))}
+                  <h3 className="text-2xs uppercase tracking-wider text-ink-500 mb-1">{v.pagos.length > 1 ? 'Pagos' : 'Pago'}</h3>
+                  {v.pagos
+                    .filter((p) => (p.estado ?? 'CONFIRMADO') === 'CONFIRMADO')
+                    .map((p) => (
+                      <div key={p.id} className="flex justify-between text-sm py-0.5 gap-2">
+                        <span className="text-ink-700">
+                          {p.esSena && <span className="font-medium text-wood-700">Seña · </span>}
+                          {METODO_LABEL[p.metodo] ?? p.metodo}
+                          {p.fecha && (
+                            <span className="text-2xs text-ink-500">
+                              {' '}
+                              · {new Date(p.fecha).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                            </span>
+                          )}
+                        </span>
+                        <MoneyAmount value={p.monto} className="font-mono" />
+                      </div>
+                    ))}
+                  {senaTotal > 0 && (
+                    <p className="text-2xs text-ink-500 mt-1">Cada pago quedó en la caja del día en que entró.</p>
+                  )}
                 </div>
               )}
             </>
@@ -516,14 +547,34 @@ export function EncargoDetalleModal({
                 Anular
               </button>
             )}
-            {!esPasado && v.estadoCobroEncargo === 'A_PAGAR' && v.estado === 'PROCESADA' && (
-              <button
-                onClick={() => router.push(`/venta/${v.id}?cobrar=1`)}
-                className="px-4 py-2 text-sm rounded-md bg-wood-700 text-wood-50 font-medium hover:bg-wood-900 transition-colors"
-              >
-                💵 Cobrar
-              </button>
-            )}
+            {!esPasado &&
+              puedeSena &&
+              (v.estadoCobroEncargo === 'A_PAGAR' || v.estadoCobroEncargo === 'SENADO') &&
+              v.estado === 'PROCESADA' &&
+              !v.encargoPadreId && (
+                <button
+                  onClick={() => router.push(`/encargos/sena/${v.id}`)}
+                  className="px-3 py-2 text-sm rounded-md border-2 border-dashed border-wood-700 text-wood-700 font-medium hover:bg-wood-100 transition-colors"
+                >
+                  🪙 {senaTotal > 0 ? 'Sumar seña' : 'Deja seña'}
+                </button>
+              )}
+            {!esPasado &&
+              (v.estadoCobroEncargo === 'A_PAGAR' || v.estadoCobroEncargo === 'SENADO') &&
+              v.estado === 'PROCESADA' && (
+                <button
+                  onClick={() => router.push(`/venta/${v.id}?cobrar=1`)}
+                  className="px-4 py-2 text-sm rounded-md bg-wood-700 text-wood-50 font-medium hover:bg-wood-900 transition-colors"
+                >
+                  {senaTotal > 0 ? (
+                    <>
+                      💵 Cobrar el resto (<MoneyAmount value={(Number(v.total) - senaTotal).toFixed(2)} />)
+                    </>
+                  ) : (
+                    '💵 Cobrar'
+                  )}
+                </button>
+              )}
             {!esPasado && v.estadoCobroEncargo === 'COBRADO' && adicionPendiente && (
               <button
                 onClick={() => router.push(`/venta/${adicionPendiente.id}?cobrar=1`)}

@@ -1073,6 +1073,8 @@ export async function encolarComandaEncargo(
     include: {
       items: { orderBy: { orden: 'asc' }, include: INCLUDE_FICHA_PRODUCTO },
       deliveryInfo: true,
+      // Seña del encargo (pagos parciales): sale en la comanda como SEÑA / RESTA.
+      pagos: { where: { esSena: true, estado: 'CONFIRMADO' }, select: { monto: true } },
       adicionesEncargo: {
         where: { estado: { not: 'ANULADA' } },
         orderBy: { fechaApertura: 'asc' },
@@ -1133,7 +1135,9 @@ export async function encolarComandaEncargo(
     : nadaPagado
       ? 'A_PAGAR'
       : 'PAGO_PARCIAL';
-  const totalPagado = partes.filter((p) => p.pagado).reduce((a, p) => a + p.total, 0);
+  // La seña (si el encargo raíz no está cobrado entero) cuenta como pagada.
+  const sena = rootPagado ? 0 : venta.pagos.reduce((a, p) => a + Number(p.monto), 0);
+  const totalPagado = partes.filter((p) => p.pagado).reduce((a, p) => a + p.total, 0) + sena;
   const totalGlobal = partes.reduce((a, p) => a + p.total, 0);
 
   const payload = {
@@ -1153,6 +1157,9 @@ export async function encolarComandaEncargo(
     total: totalGlobal.toFixed(2),
     totalPagado: totalPagado.toFixed(2),
     totalPendiente: (totalGlobal - totalPagado).toFixed(2),
+    // Seña dejada (el agente la imprime como "SEÑA / RESTA"; uno viejo la ignora
+    // y la comanda sale como A PAGAR, igual que antes).
+    ...(sena > 0 && { sena: sena.toFixed(2) }),
     // Observaciones a nivel encargo (campo "Observaciones del encargo" de la
     // carga) — antes NO viajaban en el payload y no salían impresas.
     observaciones: venta.observaciones ?? undefined,

@@ -5,7 +5,8 @@ export const TZ_AR = 'America/Argentina/Buenos_Aires';
 export type FranjaEntrega = 'MANANA' | 'TARDE' | 'NOCHE';
 export type TipoEntrega = 'RETIRO' | 'ENVIO';
 // PARCIAL = el encargo original y sus adiciones tienen mezcla de pagado/no pagado.
-export type EstadoCobro = 'A_PAGAR' | 'COBRADO' | 'PARCIAL';
+// SENADO = dejó una seña (una parte paga); el resto se cobra al retirar.
+export type EstadoCobro = 'A_PAGAR' | 'SENADO' | 'COBRADO' | 'PARCIAL';
 
 export interface EncargoListItem {
   id: string;
@@ -18,6 +19,9 @@ export interface EncargoListItem {
   horaEntregaExacta: string | null;
   franjaEntrega: FranjaEntrega | null;
   estadoCobro: EstadoCobro;
+  /** Seña dejada y lo que resta cobrar (APIs viejas no los mandan). */
+  sena?: string;
+  resta?: string;
   /** Entrega: cuándo se lo llevó el cliente. null = pendiente de retiro. */
   retiradoAt: string | null;
   cliente: string | null;
@@ -107,7 +111,7 @@ export function coincideFiltro(
     case 'retirado':
       return !!e.retiradoAt;
     case 'impago':
-      return e.estadoCobro !== 'COBRADO'; // A_PAGAR o PARCIAL
+      return e.estadoCobro !== 'COBRADO'; // A_PAGAR, SENADO o PARCIAL
     case 'cobrado':
       return e.estadoCobro === 'COBRADO';
     case 'atrasado':

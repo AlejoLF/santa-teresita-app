@@ -93,7 +93,7 @@ export default function EncargosPage() {
       if (!e.fechaEntrega) continue;
       const cur = m.get(e.fechaEntrega) ?? { total: 0, aPagar: 0 };
       cur.total += 1;
-      if (e.estadoCobro === 'A_PAGAR') cur.aPagar += 1;
+      if (e.estadoCobro === 'A_PAGAR' || e.estadoCobro === 'SENADO') cur.aPagar += 1;
       m.set(e.fechaEntrega, cur);
     }
     return m;
@@ -461,18 +461,28 @@ function EncargoCard({
               'px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide',
               e.estadoCobro === 'COBRADO'
                 ? 'bg-basil-100 text-basil-600'
-                : 'bg-saffron-100 text-saffron-600',
+                : e.estadoCobro === 'SENADO'
+                  ? 'bg-wood-100 text-wood-700'
+                  : 'bg-saffron-100 text-saffron-600',
             )}
           >
             {e.estadoCobro === 'COBRADO'
               ? 'Cobrado'
-              : e.estadoCobro === 'PARCIAL'
-                ? 'Pago parcial'
-                : 'A pagar'}
+              : e.estadoCobro === 'SENADO'
+                ? 'Señado'
+                : e.estadoCobro === 'PARCIAL'
+                  ? 'Pago parcial'
+                  : 'A pagar'}
           </span>
         </span>
       </div>
       <div className="text-sm font-medium text-ink-900 truncate">{e.cliente ?? 'Sin nombre'}</div>
+      {e.estadoCobro === 'SENADO' && e.sena && (
+        <div className="text-xs text-wood-700">
+          Seña <MoneyAmount value={e.sena} className="font-semibold" /> · resta{' '}
+          <MoneyAmount value={e.resta ?? '0'} className="font-semibold" />
+        </div>
+      )}
       <div className="text-xs text-ink-500 flex items-center gap-2 flex-wrap">
         <span>🕒 {cuandoLabel(e)}</span>
         <span>{e.tipoEntrega === 'ENVIO' ? '🛵 Envío' : '🏪 Retira'}</span>

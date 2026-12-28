@@ -347,6 +347,10 @@ export async function buildServer() {
       api.get('/version', async () => ({
         version: process.env.STA_SERVER_VERSION ?? process.env.STA_DESKTOP_VERSION ?? 'dev',
         time: new Date().toISOString(),
+        // Lo que ESTA API sabe hacer. La web sale de Vercel al instante pero el
+        // API de cada caja se actualiza con el .exe: la pantalla muestra una
+        // función nueva sólo si su API la tiene (ver web lib/capacidades.ts).
+        capacidades: ['sena-encargos'],
       }));
       await api.register(authRoutes);
       await api.register(catalogoRoutes);
