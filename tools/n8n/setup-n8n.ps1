@@ -204,6 +204,10 @@ if (Test-Path $claveFile) {
 # Se habilita solo 'crypto' y solo para el sha256 del archivo. A diferencia de
 # la de arriba, esta no expone nada: es una libreria de hashing, y quien pueda
 # editar un Code node ya tiene todo el entorno por la variable anterior.
+# 'https' lo usa el bot de pedidos (tools/n8n/pedidos/entrantes.js) para mandar
+# el audio a Whisper con los bytes intactos: un Buffer que sale del task runner
+# por this.helpers.httpRequest viaja como JSON y llega roto. Va aca tambien para
+# que re-correr este script no se lo saque.
 Paso 5 'Escribiendo el entorno'
 $envFile = Join-Path $N8nDir 'n8n.env'
 @"
@@ -218,7 +222,7 @@ N8N_DIAGNOSTICS_ENABLED=false
 N8N_RUNNERS_ENABLED=true
 N8N_COMMUNITY_PACKAGES_ENABLED=true
 N8N_BLOCK_ENV_ACCESS_IN_NODE=false
-NODE_FUNCTION_ALLOW_BUILTIN=crypto
+NODE_FUNCTION_ALLOW_BUILTIN=crypto,https
 TELEGRAM_BOT_TOKEN=$TelegramBotToken
 TELEGRAM_ALLOWED_IDS=$TelegramAllowedIds
 INGEST_URL=$IngestUrl

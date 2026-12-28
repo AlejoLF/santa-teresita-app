@@ -162,6 +162,15 @@ términos técnicos, sin "PR", "deploy", "merge". Qué cambió y dónde lo ve.
 
 ## Aprendizajes
 
+- (2026-12-28) **Bytes crudos (audio, fotos) NUNCA por `this.helpers.httpRequest`.**
+  El Code node corre en el task runner y lo que le pasa al proceso principal
+  viaja como JSON: un Buffer llega como `{type:'Buffer',data:[…]}` y n8n lo
+  manda como campos de formulario. Whisper respondía 400 a todos los audios.
+  Van por el módulo `https` de Node (`crudo()` en `entrantes.js`), que exige
+  `https` en `NODE_FUNCTION_ALLOW_BUILTIN` (lo agregan los dos setup). Los tests
+  sin n8n no lo detectaban: un cambio en cómo sale un request se prueba en un
+  n8n de verdad (`npm i n8n@<versión de S1>` + las bases `PEDIDOS_*_BASE`
+  apuntando a un servidor falso).
 - (2026-12-28) Disparo inmediato por API trigger, con espera de 60 s desde el
   último mensaje (`PEDIDOS_ESPERA_SEG`): disparar con cada audio abría varias
   sesiones sobre el mismo pedido. Si el disparo falla queda pendiente y n8n lo

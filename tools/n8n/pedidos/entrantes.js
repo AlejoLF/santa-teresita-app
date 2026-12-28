@@ -21,6 +21,7 @@
 // En S1 no se setean: quedan los servicios reales.
 const TG_BASE = String($env.PEDIDOS_TELEGRAM_BASE || 'https://api.telegram.org');
 const GH_BASE = String($env.PEDIDOS_GITHUB_BASE || 'https://api.github.com');
+const OPENAI_BASE = String($env.PEDIDOS_OPENAI_BASE || 'https://api.openai.com');
 const est = $getWorkflowStaticData('global');
 const env = $env;
 const token = env.PEDIDOS_BOT_TOKEN;
@@ -64,16 +65,41 @@ async function gh(method, path, body) {
     timeout: 30000,
   });
 }
+// Bytes crudos (audio, fotos) con el módulo https de Node, NO con
+// this.helpers.httpRequest: el Code node corre en el task runner y lo que le pasa
+// al proceso principal de n8n viaja como JSON, así que un Buffer llega como
+// {type:'Buffer', data:[…]} y n8n lo manda como campos de formulario, byte por
+// byte. Whisper respondía 400 a todos los audios (incidente 2026-12-28; los
+// tests sin n8n no lo veían). Necesita 'https' en NODE_FUNCTION_ALLOW_BUILTIN:
+// lo agrega setup-pedidos.ps1. (`http` sólo para las pruebas contra un falso.)
+function crudo(url, { method = 'GET', headers = {}, body = null, timeout = 60000 } = {}) {
+  let mod;
+  try {
+    mod = require(url.startsWith('http:') ? 'http' : 'https');
+  } catch (e) {
+    throw new Error('n8n no permite el módulo https (volvé a correr setup-pedidos.ps1)');
+  }
+  return new Promise((ok, mal) => {
+    const cab = body ? { ...headers, 'Content-Length': body.length } : headers;
+    const q = mod.request(url, { method, headers: cab, timeout }, (res) => {
+      const partes = [];
+      res.on('data', (c) => partes.push(c));
+      res.on('end', () => ok({ status: res.statusCode, buf: Buffer.concat(partes) }));
+      res.on('error', mal);
+    });
+    q.on('timeout', () => q.destroy(new Error('se cortó por tiempo')));
+    q.on('error', mal);
+    q.end(body || undefined);
+  });
+}
+
 async function bajarDeTelegram(fileId) {
   const meta = await h.httpRequest({ url: `${TG}/getFile`, qs: { file_id: fileId }, json: true, timeout: 20000 });
   if (!meta.ok) throw new Error('getFile falló: ' + JSON.stringify(meta));
   const filePath = meta.result.file_path;
-  const buf = await h.httpRequest({
-    url: `${TG_BASE}/file/bot${token}/${filePath}`,
-    encoding: 'arraybuffer',
-    timeout: 60000,
-  });
-  return { bin: Buffer.from(buf), filePath };
+  const r = await crudo(`${TG_BASE}/file/bot${token}/${filePath}`);
+  if (r.status !== 200) throw new Error(`Telegram no dejó bajar el archivo (${r.status})`);
+  return { bin: r.buf, filePath };
 }
 
 // Whisper. El multipart se arma A MANO: FormData/Blob no están garantizados en
@@ -95,15 +121,20 @@ async function transcribir(bin, nombre) {
     bin,
     Buffer.from(`\r\n--${borde}--\r\n`),
   ]);
-  const r = await h.httpRequest({
+  const r = await crudo(`${OPENAI_BASE}/v1/audio/transcriptions`, {
     method: 'POST',
-    url: 'https://api.openai.com/v1/audio/transcriptions',
     headers: { Authorization: `Bearer ${openaiKey}`, 'Content-Type': `multipart/form-data; boundary=${borde}` },
     body: cuerpo,
-    json: true,
     timeout: 120000,
   });
-  const texto = String(r?.text ?? '').trim();
+  let resp = {};
+  try { resp = JSON.parse(r.buf.toString('utf8')); } catch (e) { /* respuesta no JSON */ }
+  if (r.status !== 200) {
+    // El mensaje de OpenAI dice el motivo real (saldo, key, formato): mejor que
+    // un "status code 400" pelado.
+    throw new Error(`OpenAI ${r.status}: ${resp?.error?.message || r.buf.toString('utf8').slice(0, 200)}`);
+  }
+  const texto = String(resp?.text ?? '').trim();
   if (!texto) throw new Error('Whisper devolvió vacío');
   return texto;
 }
