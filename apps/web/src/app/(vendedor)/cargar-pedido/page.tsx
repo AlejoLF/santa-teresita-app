@@ -917,7 +917,7 @@ export default function CargarPedidoPage() {
               <span>Panel admin</span>
             </button>
           )}
-          <Marca />
+          <Marca className="h-[15px]" />
           <span className="text-xs text-ink-500">
             {usuario?.rol === 'ADMIN' ? (
               <>Modo Admin · <span className="text-ink-700 font-medium">{usuario?.nombre}</span></>
@@ -1303,7 +1303,7 @@ export default function CargarPedidoPage() {
             <div className="overflow-y-auto px-3 py-2 max-h-[55vh] lg:max-h-none lg:flex-1">
               {cart.items.length === 0 && cart.promos.length === 0 ? (
                 <div className="flex flex-col items-center justify-center lg:h-full text-center px-4 py-12">
-                  <div className="text-4xl mb-3">🍝</div>
+                  <Marca version="icono" className="h-16 mb-2 text-ink-300" />
                   <p className="text-sm font-medium text-ink-700 mb-1">Listo para empezar</p>
                   <p className="text-xs text-ink-500">
                     Buscá productos por nombre o código, o tocá una card del catálogo para

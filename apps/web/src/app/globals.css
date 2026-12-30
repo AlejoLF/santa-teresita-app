@@ -68,9 +68,8 @@
        pantallas que ocupan todo el alto lo restan (h-pantalla-solapas). */
     --solapas-h: 54px;
 
-    /* Tipografía: una sola familia, limpia, para todo. Fraunces (la serif de la
-       marca) queda sólo para el nombre «Santa Teresita» (.marca). */
-    --font-marca: 'Fraunces', Georgia, serif;
+    /* Tipografía: una sola familia, limpia, para todo. El nombre «Santa
+       Teresita» no es texto: es el logo (components/Marca.tsx). */
     --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-display: var(--font-body);
     --font-num: var(--font-body);
@@ -149,12 +148,6 @@
   .font-display {
     font-weight: 600;
     letter-spacing: -0.02em;
-  }
-
-  .marca {
-    font-family: var(--font-marca);
-    font-weight: 600;
-    letter-spacing: -0.015em;
   }
 
   .hero-number {

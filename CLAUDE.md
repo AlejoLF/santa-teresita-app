@@ -176,8 +176,10 @@ Ver SPEC §1.5. Punteo:
 - Sin stock control en fase 1.
 - Bot WhatsApp es fase 2.
 - Estética (renovada por el dueño, 30/12): moderna y sobria, **clara y oscura**, con
-  iconos lineales propios. Todo en Geist; Fraunces queda sólo para la marca
-  "Santa Teresita" (clase `.marca`). Reemplaza a "Trattoria refinada".
+  iconos lineales propios. Todo en Geist. La marca es el **logo oficial**
+  vectorizado (`components/Marca.tsx`, piezas en `src/marca/trazos.ts`): completo en ingreso,
+  "Acerca de" y remitos; horizontal (palo + nombre) en encabezados; el palo solo en lugares
+  cuadrados y como icono de la app. Reemplaza a "Trattoria refinada".
 - **El menú de RAPPI vive en RAPPI** (30/09): el POS no publica su catálogo;
   los pedidos se **traducen** (`traducciones_canal`) y el precio es el de RAPPI.
   Lo no traducido entra con el comodín y queda pendiente, nunca se rechaza.

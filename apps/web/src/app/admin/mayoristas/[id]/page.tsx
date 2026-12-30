@@ -1,5 +1,6 @@
 'use client';
 
+import { logoParaImprimir } from '@/components/Marca';
 import { use, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import {
@@ -129,8 +130,7 @@ function documentoHtml(o: {
     body{font-family:system-ui,sans-serif;padding:24px 28px 60px;color:#1a1a1a}
     /* Membrete de la fábrica — centrado a página */
     .membrete{text-align:center;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid #1a1a1a}
-    .membrete .nombre{font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
-    .membrete .desc{font-size:12px;color:#555;margin-top:2px}
+    .membrete .desc{font-size:12px;color:#555;margin-top:8px}
     .membrete .dir{font-size:12px;color:#555;margin-top:1px}
     h1{font-size:16px;margin:0 0 4px} .sub{color:#666;font-size:12px;margin-bottom:14px}
     .remito{margin-bottom:14px;break-inside:avoid}
@@ -148,7 +148,7 @@ function documentoHtml(o: {
     </style></head>
     <body>
     <div class="membrete">
-      <div class="nombre">Santa Teresita Pastas</div>
+      ${logoParaImprimir(190)}
       <div class="desc">Fábrica de pastas artesanales</div>
       <div class="dir">Av. 44 e/ 12 y Plaza Paso · La Plata, Buenos Aires</div>
     </div>

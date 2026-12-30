@@ -28,7 +28,7 @@ export function Dashboard({ nombre, rol }: { nombre: string; rol?: string }) {
       {/* Sidebar — solo desktop/notebook (lg+) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 bg-teresita-700 text-cream-50 min-h-screen sticky top-0">
         <div className="px-5 py-5 border-b border-cream-50/15">
-          <p className="font-display text-xl leading-tight">Santa Teresita</p>
+          <img src="/logo-horizontal-claro.svg" alt="Santa Teresita" className="w-full mb-2" />
           <p className="text-2xs text-cream-100/80 mt-0.5">
             {nombre}
             {rol ? ` · ${rol}` : ''}
@@ -80,7 +80,7 @@ export function Dashboard({ nombre, rol }: { nombre: string; rol?: string }) {
         {/* Header — solo mobile/tablet angosto (lg- oculta) */}
         <header className="lg:hidden bg-teresita-700 text-cream-50 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
           <div>
-            <p className="font-display text-md leading-tight">Santa Teresita</p>
+            <img src="/logo-horizontal-claro.svg" alt="Santa Teresita" className="h-3.5 mb-1" />
             <p className="text-2xs text-cream-100/80">
               Hola, {nombre}
               {rol ? ` · ${rol}` : ''}

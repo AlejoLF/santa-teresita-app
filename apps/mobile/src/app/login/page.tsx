@@ -46,9 +46,8 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-cream-100 px-6 safe-top safe-bottom">
       <div className="text-center mb-8">
-        <div className="text-6xl mb-2">🍝</div>
-        <h1 className="font-display text-3xl text-teresita-700">Santa Teresita</h1>
-        <p className="text-sm text-ink-500 mt-1">Pedidos · estadísticas en vivo</p>
+        <img src="/logo.svg" alt="Santa Teresita" className="w-56 mx-auto" />
+        <p className="text-sm text-ink-500 mt-4">Pedidos · estadísticas en vivo</p>
       </div>
 
       <div className="w-full max-w-xs">

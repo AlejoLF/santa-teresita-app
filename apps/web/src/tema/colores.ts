@@ -86,6 +86,10 @@ const FAMILIAS: Record<string, Record<number, Tono>> = {
     600: ['#b1460a', '#ff9f62', '#b94f14', '#cc6529'],
     700: ['#983b07', '#ffb98a', '#a84611', '#de7a3f'],
   },
+  // La cinta del logo.
+  celeste: {
+    500: ['#7ba0c9', '#8fb4dc', '#7ba0c9', '#7ba0c9'],
+  },
   ocean: {
     100: ['#dcecfb', '#cfe5fa', '#172b3b', '#21394c'],
     600: ['#0a68a8', '#73bdf2', '#17699f', '#2f83bb'],

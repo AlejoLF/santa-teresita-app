@@ -1,5 +1,6 @@
 'use client';
 
+import { Marca } from '@/components/Marca';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 
@@ -44,12 +45,13 @@ export function AcercaDe() {
     <div className="card p-5 border-l-4 border-ink-500">
       <div className="flex items-start gap-3 mb-3">
         <span className="text-2xl">ℹ️</span>
-        <div>
+        <div className="flex-1">
           <h3 className="font-display text-md text-ink-900">Acerca de Santa Teresita</h3>
           <p className="text-xs text-ink-500">
             Información de versión instalada — útil para reportar bugs
           </p>
         </div>
+        <Marca version="completo" className="hidden sm:block w-44" />
       </div>
 
       <dl className="text-sm space-y-1 ml-9">

@@ -140,7 +140,7 @@ export default function VendedorLoginPage() {
     return (
       <div className="flex min-h-screen items-center justify-center px-6">
         <div className="flex flex-col items-center gap-10 w-full max-w-md">
-          <Marca variante="portada" detalle="pastas & co" />
+          <Marca version="completo" className="w-60" />
 
           <div className="text-center">
             <div className="inline-block px-3 py-1 rounded-full bg-saffron-100 text-saffron-600 text-2xs font-semibold first-letter:uppercase mb-4">
@@ -197,12 +197,14 @@ export default function VendedorLoginPage() {
   // ─── Modo normal con PIN ───────────────────────────────────────────
   return (
     <div className="flex min-h-screen items-center justify-center px-6">
-      <div className="flex flex-col items-center gap-8 w-full max-w-sm">
-        <Marca variante="portada" detalle="pastas & co" />
+      {/* Todo se ajusta al ALTO: en un celular chico el teclado tiene que entrar
+          entero sin deslizar. */}
+      <div className="flex flex-col items-center gap-4 [@media(min-height:760px)]:gap-8 w-full max-w-sm">
+        <Marca version="completo" className="h-[clamp(7.5rem,calc(55svh-14rem),12.9rem)]" />
 
-        <div className="flex flex-col items-center gap-6 w-full">
+        <div className="flex flex-col items-center gap-3 [@media(min-height:760px)]:gap-6 w-full">
           <div className="text-center">
-            <h2 className="text-lg font-medium text-ink-700">Bienvenido</h2>
+            <h2 className="text-lg font-medium text-ink-700 [@media(max-height:640px)]:hidden">Bienvenido</h2>
             <p className="text-base text-ink-500 mt-1">Ingresá tu PIN</p>
           </div>
 
@@ -235,7 +237,7 @@ export default function VendedorLoginPage() {
           className="w-full max-w-xs"
         />
 
-        <footer className="text-2xs text-ink-400 mt-2">
+        <footer className="text-2xs text-ink-400 [@media(max-height:640px)]:hidden">
           {pcOrigen} · {now}
         </footer>
       </div>

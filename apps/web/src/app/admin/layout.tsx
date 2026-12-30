@@ -136,7 +136,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (verificando) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-ink-500">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-ink-500">
+        <Marca version="icono" className="h-16 animate-pulse" />
         Verificando sesión...
       </div>
     );
@@ -214,8 +215,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Sidebar — solo desktop */}
       <aside className="hidden lg:flex bg-white border-r border-cream-200 flex-col">
         <div className="px-5 py-4 border-b border-cream-200">
-          <Link href="/admin" className="flex items-center gap-2">
-            <Marca detalle="panel admin" />
+          <Link href="/admin" className="block">
+            <Marca className="w-full" />
           </Link>
         </div>
 
@@ -280,7 +281,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             )}
           </button>
           <Link href="/admin" className="flex items-center gap-2">
-            <Marca />
+            <Marca className="h-[14px]" />
           </Link>
           <div className="flex items-center gap-1">
             <button

@@ -1,43 +1,61 @@
-import { Icono } from '@/iconos/Icono';
+import { CAJA, LOGO, PIEZAS_NEGRAS } from '@/marca/trazos';
 import { cn } from '@/lib/cn';
 
 /**
- * La marca "Santa Teresita". Es el ÚNICO lugar que la dibuja: todas las pantallas
- * usan este componente, así cambiar el logo es tocar un solo archivo.
+ * El logo de Santa Teresita. Es el ÚNICO lugar que lo dibuja; cada pantalla elige
+ * la versión según el espacio que tiene:
+ *
+ *  - `completo`   el logo oficial entero. Sólo donde entra a 180 px de ancho o más
+ *                 (ingreso, "Acerca de", remitos): más chico no se lee lo de adentro.
+ *  - `horizontal` palo + nombre en una línea. Encabezados.
+ *  - `nombre`     la tipografía sola. Donde el palo ya está cerca o no entra.
+ *  - `icono`      el palo solo, en diagonal. Lugares cuadrados.
+ *
+ * Toma el color de la letra (`text-…`), así que anda en claro y en oscuro. El
+ * tamaño se da con `className` (`h-…` o `w-…`).
  */
+export type VersionMarca = keyof typeof CAJA;
+
 export function Marca({
-  variante = 'linea',
-  detalle,
+  version = 'horizontal',
   className,
 }: {
-  /** `linea`: encabezados. `portada`: grande y centrada, para el ingreso. */
-  variante?: 'linea' | 'portada';
-  /** Texto chico debajo del nombre. */
-  detalle?: string;
+  version?: VersionMarca;
   className?: string;
 }) {
-  if (variante === 'portada') {
-    return (
-      <div className={cn('text-center', className)}>
-        <div className="mx-auto mb-5 h-20 w-20 rounded-2xl bg-teresita-700 text-white text-2xl flex items-center justify-center shadow-lg">
-          <Icono nombre="pasta" />
-        </div>
-        <h1 className="marca text-2xl text-ink-900 leading-tight">Santa Teresita</h1>
-        {detalle && <p className="text-base text-ink-500 mt-1">{detalle}</p>}
-      </div>
-    );
-  }
   return (
-    <span className={cn('flex items-center gap-2', className)}>
-      <span className="text-xl leading-none text-teresita-700">
-        <Icono nombre="pasta" />
-      </span>
-      <span>
-        <span className="marca block text-md leading-tight text-ink-900 whitespace-nowrap">
-          Santa Teresita
-        </span>
-        {detalle && <span className="block text-xs text-ink-500">{detalle}</span>}
-      </span>
-    </span>
+    <svg
+      viewBox={CAJA[version]}
+      role="img"
+      aria-label="Santa Teresita"
+      fill="currentColor"
+      fillRule="evenodd"
+      className={cn('shrink-0 text-ink-900', className)}
+    >
+      {version === 'completo' && (
+        <>
+          {PIEZAS_NEGRAS.map((p) => (
+            <path key={p} d={LOGO[p]} />
+          ))}
+          <path d={LOGO.cinta} className="text-celeste-500" fill="currentColor" />
+        </>
+      )}
+      {version === 'horizontal' && (
+        <path d={LOGO.paloCorto} transform="translate(-6 559.7) scale(.8)" />
+      )}
+      {(version === 'horizontal' || version === 'nombre') && <path d={LOGO.nombre} />}
+      {version === 'icono' && (
+        <path d={LOGO.paloIcono} transform="translate(50 50) rotate(-45) scale(.4)" />
+      )}
+    </svg>
+  );
+}
+
+/** El logo completo como texto SVG, para las hojas que se imprimen. */
+export function logoParaImprimir(ancho: number): string {
+  const negras = PIEZAS_NEGRAS.map((p) => LOGO[p]).join('');
+  return (
+    `<svg viewBox="${CAJA.completo}" width="${ancho}" role="img" aria-label="Santa Teresita" fill-rule="evenodd">` +
+    `<path fill="#1f1f1d" d="${negras}"/><path fill="#7ba0c9" d="${LOGO.cinta}"/></svg>`
   );
 }
