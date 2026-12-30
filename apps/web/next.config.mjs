@@ -7,9 +7,6 @@ const nextConfig = {
   // En Vercel demo lo dejamos `undefined`.
   output: process.env.STA_BUILD_TARGET === 'desktop' ? 'standalone' : undefined,
   reactStrictMode: true,
-  // Los archivos `*.preview.ts` existen SÓLO en las versiones de prueba: ahí
-  // `app/api/v1/[...path]/route.preview.ts` hace de puente con el API.
-  pageExtensions: [...(ES_PRUEBA ? ['preview.ts'] : []), 'tsx', 'ts', 'jsx', 'js'],
   transpilePackages: ['@sta/shared'],
   experimental: {
     typedRoutes: false,
@@ -34,7 +31,8 @@ const nextConfig = {
     NEXT_PUBLIC_VERCEL_GIT_COMMIT_MESSAGE: (process.env.VERCEL_GIT_COMMIT_MESSAGE ?? '').slice(0, 100),
     // Versiones de PRUEBA de Vercel (una URL distinta por rama): el navegador no
     // puede hablarle directo al API porque CORS sólo acepta la web de producción.
-    // Ahí se va por `/api/v1` del mismo sitio y lo reenvía `route.preview.ts`.
+    // Ahí se va por `/api/v1` del mismo sitio y lo reenvía
+    // `app/api/v1/[...path]/route.ts`.
     NEXT_PUBLIC_API_MISMO_SITIO: ES_PRUEBA ? '1' : '',
     NEXT_PUBLIC_VERCEL_DEPLOY_TIME: new Date().toISOString(),
   },

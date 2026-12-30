@@ -1,6 +1,7 @@
 /**
- * Puente con el API para las versiones de PRUEBA de Vercel. No existe en
- * producción ni en el .exe (ver `pageExtensions` en next.config.mjs).
+ * Puente con el API, SÓLO para las versiones de PRUEBA de Vercel. En producción
+ * y en el .exe no interviene: ahí el rewrite de next.config.mjs va primero, y si
+ * igual llegara un pedido hasta acá contesta 404.
  *
  * Por qué: el API sólo acepta pedidos del navegador que vengan de la web de
  * producción, y cada versión de prueba tiene su propia dirección. Desde acá el
@@ -9,6 +10,8 @@
  * prueba hay que haber entrado a Vercel.
  */
 export const dynamic = 'force-dynamic';
+
+const ES_PRUEBA = process.env.NEXT_PUBLIC_API_MISMO_SITIO === '1';
 
 // Si a las versiones de prueba no les configuraron la dirección, van a la misma
 // que ya usa la web pública.
@@ -30,6 +33,7 @@ function elegir(de: Headers, nombres: string[]): Headers {
 }
 
 async function reenviar(req: Request): Promise<Response> {
+  if (!ES_PRUEBA) return new Response(null, { status: 404 });
   const { pathname, search } = new URL(req.url);
   const cuerpo = req.method === 'GET' ? undefined : await req.arrayBuffer();
   const res = await fetch(`${API}${pathname}${search}`, {
