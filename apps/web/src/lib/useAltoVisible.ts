@@ -17,6 +17,8 @@ export function useAltoVisible(): boolean {
     const vv = window.visualViewport;
     if (!vv) return;
     const raiz = document.documentElement;
+    // Si la pantalla anterior (el ingreso) quedó corrida, arrancar desde arriba.
+    if (window.innerWidth < 1024) window.scrollTo(0, 0);
     const medir = () => {
       const campo = document.activeElement;
       const escribiendo =

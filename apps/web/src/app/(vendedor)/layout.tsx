@@ -14,7 +14,7 @@ import { SolapasPrincipales } from '@/components/nav/SolapasPrincipales';
  */
 export default function VendedorLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-surface-app-vendedor text-ink-700 sm:overflow-hidden">
+    <div className="min-h-dvh bg-surface-app-vendedor text-ink-700 sm:overflow-hidden">
       <SolapasPrincipales activa="pedidos" />
       {children}
     </div>

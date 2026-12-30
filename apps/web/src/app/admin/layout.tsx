@@ -311,7 +311,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             `sticky top-0` se pega al borde de arriba, sin una franja en el medio. */}
         <main
           className={cn(
-            'flex-1 min-h-0 overflow-x-hidden lg:overflow-x-auto overscroll-contain',
+            // lg:overscroll-auto: en la compu scrollea la página, no <main>; con contain
+            // Chrome se traga la rueda del mouse.
+            'flex-1 min-h-0 overflow-x-hidden lg:overflow-x-auto overscroll-contain lg:overscroll-auto',
             pantallaCompleta ? 'overflow-y-hidden lg:overflow-y-auto' : 'overflow-y-auto',
           )}
         >
