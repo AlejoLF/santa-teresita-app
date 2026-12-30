@@ -141,7 +141,7 @@ const METODOS = [
 
 const CANALES = [
   { value: '', label: 'Todos los canales' },
-  { value: 'MOSTRADOR', label: '🏪 Mostrador' },
+  { value: 'MOSTRADOR', label: '🏪 Local' },
   { value: 'TELEFONO', label: '📞 Teléfono' },
   { value: 'WHATSAPP', label: '💬 WhatsApp' },
   { value: 'PEDIDOS_YA', label: '🛵 Pedidos YA' },
@@ -161,10 +161,10 @@ const REPARTIDORES = [
   { value: 'delivery_propio', label: '🛵 Damián (delivery propio)' },
   { value: 'deliverate', label: '🛵 DELIVERATE' },
   { value: 'plataforma', label: '🛵 Plataformas (Rappi/PYA/MELI)' },
-  { value: 'mostrador', label: '🏪 Mostrador (retira)' },
+  { value: 'mostrador', label: '🏪 Local (retira)' },
 ];
 const BUCKET_LABEL: Record<string, string> = {
-  mostrador: 'Mostrador',
+  mostrador: 'Local',
   delivery_propio: 'Delivery · Damián',
   deliverate: 'DELIVERATE',
   plataforma: 'Plataformas',
@@ -521,7 +521,7 @@ export default function VentasPage() {
       {/* Jerarquía: Mostrador / Delivery / Plataformas */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <CategoriaBlock
-          titulo="Mostrador"
+          titulo="Local"
           icono="🏪"
           total={data.cierreCajas.mostrador.total}
           tone="teresita"
@@ -533,7 +533,7 @@ export default function VentasPage() {
               entry: data.cierreCajas.mostrador.creditoOtros,
             },
           ]}
-          onClick={() => abrirDetalle('Ventas · Mostrador', (v) => v.bucket === 'mostrador')}
+          onClick={() => abrirDetalle('Ventas · Local', (v) => v.bucket === 'mostrador')}
         />
         <CategoriaBlock
           titulo="Delivery"
@@ -965,7 +965,7 @@ function EfectivoEnCajaBlock({
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
-        <DesgloseChip label="Mostrador" value={data.desgloseVentas.mostrador} sign="+" />
+        <DesgloseChip label="Local" value={data.desgloseVentas.mostrador} sign="+" />
         <DesgloseChip label="Damián (delivery)" value={data.desgloseVentas.damian} sign="+" />
         <DesgloseChip
           label="Pedidos YA / apps"

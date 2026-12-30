@@ -1,6 +1,6 @@
 /** Nombre del canal de venta para mostrar en pantalla. */
 const NOMBRES: Record<string, string> = {
-  MOSTRADOR: 'Mostrador',
+  MOSTRADOR: 'Local',
   TELEFONO: 'Teléfono',
   WHATSAPP: 'WhatsApp',
   WEB: 'Web',

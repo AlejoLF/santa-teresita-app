@@ -626,7 +626,7 @@ function EnvioForm({
           ))}
         </div>
         <p className="text-2xs text-ink-500 italic">
-          En mostrador y take-away nunca aparece — el envío es solo para entregas a domicilio.
+          En ventas del local y take-away nunca aparece — el envío es solo para entregas a domicilio.
         </p>
       </div>
       {error && <p className="text-2xs text-pomodoro-600">{error}</p>}

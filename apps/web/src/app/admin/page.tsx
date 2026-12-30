@@ -242,7 +242,7 @@ export default function AdminDashboard() {
           <KpiCard
             label="Cobrado en efectivo" icono="billete"
             value={data.kpis.cobradoEfectivo.monto}
-            hint={`${data.kpis.cobradoEfectivo.cantidad} pagos · mostrador + Damián`}
+            hint={`${data.kpis.cobradoEfectivo.cantidad} pagos · local + Damián`}
             accent="success"
           />
         </button>
@@ -490,7 +490,7 @@ function PendienteRow({
 // ────────────────────────────────────────────────────────────────────────
 
 const CANAL_LABEL: Record<string, string> = {
-  MOSTRADOR: '🏪 Mostrador',
+  MOSTRADOR: '🏪 Local',
   TELEFONO: '📞 Teléfono',
   WHATSAPP: '💬 WhatsApp',
   PEDIDOS_YA: '🛵 Pedidos YA',
@@ -625,7 +625,7 @@ function DrillEfectivo({ data }: { data: Dashboard['kpis']['cobradoEfectivo'] })
     informativo?: boolean;
   }> = [
     {
-      label: '🏪 Mostrador',
+      label: '🏪 Local',
       hint: 'efectivo cobrado en el local',
       entry: data.desglose.mostrador,
     },
@@ -649,7 +649,7 @@ function DrillEfectivo({ data }: { data: Dashboard['kpis']['cobradoEfectivo'] })
   return (
     <div className="space-y-2">
       <div className="text-xs text-ink-500 mb-2">
-        El efectivo del día es lo que entra a caja hoy: mostrador + Damián + Pedidos YA.
+        El efectivo del día es lo que entra a caja hoy: local + Damián + Pedidos YA.
         DELIVERATE va a parte y se rinde una vez por semana.
       </div>
       {filas.map((f) => (

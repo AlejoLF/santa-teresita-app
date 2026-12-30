@@ -1,5 +1,6 @@
 'use client';
 
+import { Marca } from '@/components/Marca';
 import { nombreCanal } from '@/lib/canal';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -916,10 +917,7 @@ export default function CargarPedidoPage() {
               <span>Panel admin</span>
             </button>
           )}
-          <span className="flex items-center gap-2">
-            <span className="text-xl leading-none text-teresita-700">🍝</span>
-            <span className="marca text-md text-ink-900 whitespace-nowrap">Santa Teresita</span>
-          </span>
+          <Marca />
           <span className="text-xs text-ink-500">
             {usuario?.rol === 'ADMIN' ? (
               <>Modo Admin · <span className="text-ink-700 font-medium">{usuario?.nombre}</span></>
@@ -974,7 +972,7 @@ export default function CargarPedidoPage() {
               cart.canal === 'MERCADO_LIBRE' && 'bg-saffron-600 text-white border-saffron-600',
             )}
           >
-            <option value="MOSTRADOR">🏪 Mostrador</option>
+            <option value="MOSTRADOR">🏪 Local</option>
             <option value="TELEFONO">📞 Teléfono (delivery)</option>
             <option value="WHATSAPP">💬 WhatsApp (delivery)</option>
             <option value="PEDIDOS_YA">🛵 Pedidos YA</option>

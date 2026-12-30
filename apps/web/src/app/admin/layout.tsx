@@ -1,5 +1,7 @@
 'use client';
 
+import { detectStandalone } from '@/components/InstallPrompt';
+import { Marca } from '@/components/Marca';
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
@@ -213,13 +215,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <aside className="hidden lg:flex bg-white border-r border-cream-200 flex-col">
         <div className="px-5 py-4 border-b border-cream-200">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="text-xl leading-none text-teresita-700">🍝</span>
-            <div>
-              <div className="marca text-md text-ink-900 leading-tight">
-                Santa Teresita
-              </div>
-              <div className="text-2xs text-ink-500">panel admin</div>
-            </div>
+            <Marca detalle="panel admin" />
           </Link>
         </div>
 
@@ -275,14 +271,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <header className="lg:hidden shrink-0 bg-white border-b border-cream-200 text-ink-700 px-3 py-1.5 flex items-center justify-between z-30">
           <button
             onClick={() => setSheetOpen(true)}
-            className="p-1.5 text-lg leading-none"
+            className="relative p-1.5 text-lg leading-none"
             aria-label="Abrir menú"
           >
             ☰
+            {novedadesAsistente > 0 && (
+              <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 rounded-full bg-pomodoro-600 border-2 border-white" />
+            )}
           </button>
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="text-lg leading-none text-teresita-700">🍝</span>
-            <span className="marca text-md leading-tight text-ink-900">Santa Teresita</span>
+            <Marca />
           </Link>
           <div className="flex items-center gap-1">
             <button
@@ -323,7 +321,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             El padding de abajo los despega de la barra de gestos del celular. */}
         <nav
           className={cn(
-            'lg:hidden shrink-0 bg-white border-t border-cream-200 grid grid-cols-4 z-30 pt-1',
+            'lg:hidden shrink-0 bg-white border-t border-cream-200 grid grid-cols-3 z-30 pt-1',
             'pb-[max(0.5rem,env(safe-area-inset-bottom))]',
             tecladoAbierto && 'hidden',
           )}
@@ -352,18 +350,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               </Link>
             );
           })}
-          <button
-            onClick={() => setSheetOpen(true)}
-            aria-label="Más opciones"
-            className="flex items-center justify-center text-ink-500"
-          >
-            <span className="relative h-10 w-14 flex items-center justify-center rounded-full text-lg">
-              ☰
-              {novedadesAsistente > 0 && (
-                <span className="absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full bg-pomodoro-600 border-2 border-white" />
-              )}
-            </span>
-          </button>
         </nav>
 
         {/* Sheet de navegación secundaria — mobile */}
@@ -389,7 +375,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   ✕
                 </button>
               </header>
-              <nav className="flex-1 overflow-y-auto py-3">{renderNavGroups()}</nav>
+              <nav className="flex-1 overflow-y-auto py-3">
+                {renderNavGroups()}
+                {!detectStandalone() && (
+                  <button
+                    onClick={() => {
+                      setSheetOpen(false);
+                      window.dispatchEvent(new Event('sta:install-open'));
+                    }}
+                    className="mx-5 mt-2 flex items-center gap-2 text-sm font-medium text-teresita-700"
+                  >
+                    📱 Usar como app (sin la barra del navegador)
+                  </button>
+                )}
+              </nav>
               <footer className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-cream-200 flex items-center justify-between gap-3">
                 <SelectorTema compacto />
                 <button

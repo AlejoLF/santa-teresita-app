@@ -30,7 +30,7 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
-function detectStandalone(): boolean {
+export function detectStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   // En el .exe de escritorio (Electron) la app YA está instalada → nunca tiene
   // sentido el cartel "Usar como app". Lo tratamos como standalone para ocultarlo.
@@ -204,6 +204,11 @@ export function InstallPrompt() {
                   Tocá el botón <span className="font-semibold">Compartir</span>{' '}
                   (el cuadradito con la flecha hacia arriba) y elegí{' '}
                   <span className="font-semibold">«Agregar a inicio»</span>.
+                </p>
+                <p className="text-xs text-ink-700 mt-1.5">
+                  ¿Ves una ✕ y la dirección web arriba? Entraste desde un link de otra app.
+                  Tocá primero la <span className="font-semibold">brújula</span> de abajo a la
+                  derecha para pasar a Safari, y ahí hacé lo de arriba.
                 </p>
               </div>
             </div>

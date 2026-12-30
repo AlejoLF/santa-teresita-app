@@ -34,7 +34,7 @@ const TABLA: Record<string, NombreIcono> = {
   '→': 'derecha', '←': 'izquierda', '↑': 'arriba', '↓': 'abajo', '↔': 'vaiven', '↳': 'subitem', '↵': 'enter',
   '▾': 'desplegar', '▼': 'desplegar', '▲': 'plegar', '▴': 'plegar', '▸': 'abrir', '▶': 'abrir', '◀': 'volver', '⏮': 'anterior',
   // Comida
-  '🍝': 'pasta', '🍳': 'cocina', '🥫': 'frasco', '🥟': 'ravioles', '🥧': 'tarta', '🥮': 'tarta', '🎂': 'torta',
+  '🍝': 'pasta', '🍳': 'cocina', '🥫': 'frasco', '🥟': 'pasta', '🥧': 'tarta', '🥮': 'tarta', '🎂': 'torta',
   '🍰': 'postre', '🍕': 'pizza', '🥤': 'bebida', '🍷': 'vino', '🧴': 'botella', '🥖': 'pan', '🧀': 'queso',
   '🌶': 'picante', '🍅': 'tomate', '🥩': 'carne', '🍗': 'pollo', '🍤': 'camaron', '🥬': 'verdura', '🧂': 'sal',
   '🍽': 'cubiertos', '📏': 'regla',

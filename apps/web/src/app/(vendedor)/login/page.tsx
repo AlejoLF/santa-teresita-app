@@ -1,5 +1,6 @@
 'use client';
 
+import { Marca } from '@/components/Marca';
 import { useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { PinInput } from '@/components/ui/PinInput';
@@ -139,15 +140,7 @@ export default function VendedorLoginPage() {
     return (
       <div className="flex min-h-screen items-center justify-center px-6">
         <div className="flex flex-col items-center gap-10 w-full max-w-md">
-          <header className="text-center">
-            <div className="mx-auto mb-5 h-20 w-20 rounded-2xl bg-teresita-700 text-white text-2xl flex items-center justify-center shadow-lg">
-              🍝
-            </div>
-            <h1 className="marca text-2xl text-ink-900 leading-tight">
-              Santa Teresita
-            </h1>
-            <p className="text-base text-ink-500 mt-1">pastas & co</p>
-          </header>
+          <Marca variante="portada" detalle="pastas & co" />
 
           <div className="text-center">
             <div className="inline-block px-3 py-1 rounded-full bg-saffron-100 text-saffron-600 text-2xs font-semibold first-letter:uppercase mb-4">
@@ -205,15 +198,7 @@ export default function VendedorLoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center px-6">
       <div className="flex flex-col items-center gap-8 w-full max-w-sm">
-        <header className="text-center">
-          <div className="mx-auto mb-5 h-20 w-20 rounded-2xl bg-teresita-700 text-white text-2xl flex items-center justify-center shadow-lg">
-              🍝
-            </div>
-          <h1 className="marca text-2xl text-ink-900 leading-tight">
-            Santa Teresita
-          </h1>
-          <p className="text-base text-ink-500 mt-1">pastas & co</p>
-        </header>
+        <Marca variante="portada" detalle="pastas & co" />
 
         <div className="flex flex-col items-center gap-6 w-full">
           <div className="text-center">

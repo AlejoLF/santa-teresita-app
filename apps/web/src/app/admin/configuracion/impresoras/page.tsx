@@ -212,7 +212,7 @@ export default function ImpresorasConfigPage() {
         <div className="mt-3 text-xs text-ink-700 space-y-1.5">
           <p>
             Cada comandera imprime la comanda de los <strong>tipos de pedido que marques</strong>{' '}
-            abajo en su recuadro (Mostrador, Teléfono, WhatsApp, Rappi, Pedidos Ya, Deliverate…).
+            abajo en su recuadro (Local, Teléfono, WhatsApp, Rappi, Pedidos Ya, Deliverate…).
             Un mismo pedido puede salir en varias comanderas a la vez.
           </p>
           <ul className="ml-4 space-y-1 list-none">

@@ -32,7 +32,7 @@ interface CanalesData {
 }
 
 const CANAL_LABEL: Record<string, string> = {
-  MOSTRADOR: 'Mostrador',
+  MOSTRADOR: 'Local',
   TELEFONO: 'Teléfono',
   WHATSAPP: 'WhatsApp',
   WEB: 'Web',
@@ -93,7 +93,7 @@ export function TabCanales(props: TabProps) {
               <li><strong>Ticket promedio</strong>: si difiere mucho entre canales hay que entender por qué (ej. RAPPI suele tener tickets más altos por cobertura de minimum).</li>
               <li><strong>Tasa de anulación</strong>: si un canal supera 5% es señal de fricción operativa (ítems sin stock, demoras, errores).</li>
               <li><strong>Comisión</strong>: lo que se queda la plataforma. Pesa mucho en el resultado final — RAPPI a 25% sobre $1M = $250K menos.</li>
-              <li><strong>DSO</strong> (Days Sales Outstanding): días entre venta y cobro real en cuenta. Mostrador es 0; las plataformas pagan a 7-30d.</li>
+              <li><strong>DSO</strong> (Days Sales Outstanding): días entre venta y cobro real en cuenta. Local es 0; las plataformas pagan a 7-30d.</li>
             </ul>
           </InfoTooltip>
         }
