@@ -19,7 +19,7 @@ export function DemoBanner() {
     return (
       <button
         onClick={() => setCollapsed(false)}
-        className="fixed bottom-3 right-3 z-[60] bg-saffron-600 text-white text-2xs font-semibold uppercase tracking-widest rounded-full px-3 py-1.5 shadow-lg hover:bg-saffron-600/90"
+        className="fixed bottom-3 right-3 z-[60] bg-saffron-600 text-white text-2xs font-semibold first-letter:uppercase rounded-full px-3 py-1.5 shadow-lg hover:bg-saffron-600/90"
         title="Mostrar info de la demo"
       >
         ⓘ Demo
@@ -31,7 +31,7 @@ export function DemoBanner() {
     <div className="fixed top-0 inset-x-0 z-[60] bg-saffron-600 text-white shadow-md">
       <div className="max-w-6xl mx-auto px-3 py-1.5 flex items-center justify-between gap-3 text-2xs">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="font-bold uppercase tracking-widest whitespace-nowrap">Only demonstration</span>
+          <span className="font-bold first-letter:uppercase whitespace-nowrap">Only demonstration</span>
           <span className="opacity-80 hidden sm:inline truncate">
             Datos ficticios · sin backend · se reinician al cerrar pestaña
           </span>

@@ -141,11 +141,11 @@ export default function SenaEncargoPage({ params }: { params: Promise<{ id: stri
 
         <div className="grid grid-cols-2 gap-2 text-sm">
           <div className="rounded-md bg-wood-50 border border-wood-200 p-2.5">
-            <div className="text-2xs uppercase tracking-wider text-wood-700">Total del encargo</div>
+            <div className="text-2xs first-letter:uppercase text-wood-700">Total del encargo</div>
             <MoneyAmount value={total} className="text-lg font-semibold text-ink-900" />
           </div>
           <div className="rounded-md bg-wood-50 border border-wood-200 p-2.5">
-            <div className="text-2xs uppercase tracking-wider text-wood-700">{senaPrevia > 0 ? 'Resta' : 'A pagar'}</div>
+            <div className="text-2xs first-letter:uppercase text-wood-700">{senaPrevia > 0 ? 'Resta' : 'A pagar'}</div>
             <MoneyAmount value={restaAntes} className="text-lg font-semibold text-ink-900" />
           </div>
         </div>

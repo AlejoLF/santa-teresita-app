@@ -89,7 +89,7 @@ export function NotasDeVersion() {
             ✨
           </div>
           <div className="flex-1 pt-0.5">
-            <p className="text-xs font-semibold text-teresita-700 uppercase tracking-wide">
+            <p className="text-xs font-semibold text-teresita-700 first-letter:uppercase">
               El sistema se actualizó
             </p>
             <h2 className="font-display text-lg text-ink-900 leading-snug">

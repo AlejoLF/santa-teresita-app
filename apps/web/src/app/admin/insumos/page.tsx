@@ -241,7 +241,7 @@ function ProveedoresTab() {
             + Nuevo proveedor
           </button>
           <div className="text-right">
-            <div className="text-2xs text-ink-500 uppercase">Total adeudado</div>
+            <div className="text-2xs text-ink-500 first-letter:uppercase">Total adeudado</div>
             <MoneyAmount value={totalAdeudado.toFixed(2)} className="text-lg text-pomodoro-600" />
           </div>
         </div>
@@ -263,7 +263,7 @@ function ProveedoresTab() {
 
       <section className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Proveedor</th>
               <th className="text-left px-4 py-2">Categoría</th>
@@ -577,7 +577,7 @@ function ProveedorEditModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink-900/50 flex items-start justify-center p-4 pt-12"
+      className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center p-4 pt-12"
       onClick={onClose}
     >
       <div
@@ -773,7 +773,7 @@ function ProveedorEditModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <div className="text-2xs uppercase tracking-wider text-ink-500 mb-1">{label}</div>
+      <div className="text-2xs first-letter:uppercase text-ink-500 mb-1">{label}</div>
       {children}
     </label>
   );
@@ -854,7 +854,7 @@ function InsumosTab() {
 
       <section className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Insumo</th>
               <th className="text-left px-4 py-2">Categoría</th>
@@ -1020,7 +1020,7 @@ function FilaInsumo({
       {expanded && tieneVarios && (
         <tr>
           <td colSpan={7} className="px-4 py-3 bg-cream-100">
-            <div className="text-2xs uppercase tracking-wider text-ink-500 mb-2">
+            <div className="text-2xs first-letter:uppercase text-ink-500 mb-2">
               Proveedores que venden este insumo
             </div>
             <table className="w-full text-xs">
@@ -1163,7 +1163,7 @@ function TarjetaInsumo({
       )}
       {expanded && tieneVarios && (
         <div className="mt-2 bg-cream-100 rounded-md p-2 space-y-1">
-          <div className="text-2xs uppercase tracking-wider text-ink-500">
+          <div className="text-2xs first-letter:uppercase text-ink-500">
             Proveedores que venden este insumo
           </div>
           {i.proveedores.map((p) => {

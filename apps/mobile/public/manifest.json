@@ -5,7 +5,7 @@
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#fdfbf7",
+  "background_color": "#ffffff",
   "theme_color": "#1f4d3c",
   "lang": "es-AR",
   "dir": "ltr",

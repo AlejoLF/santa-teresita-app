@@ -279,7 +279,7 @@ function ModalCrearInsumo({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal">
         <h2 className="font-display text-md text-teresita-700 mb-3">Nuevo insumo en catálogo</h2>
         <p className="text-xs text-ink-500 mb-4">

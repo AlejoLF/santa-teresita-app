@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { SelectorTema } from './SelectorTema';
 
 export type AreaPrincipal = 'admin' | 'pedidos' | 'encargos' | 'aplicaciones';
 
 /**
- * Solapas superiores estilo navegador — la navegación principal entre las tres
- * áreas del programa. Cada una tiene su color (el mismo que su pantalla) para
+ * Barra de áreas — la navegación principal entre las áreas del programa. Cada una tiene su color (el mismo que su pantalla) para
  * que el personal sepa dónde está de un vistazo:
  *
  *   ADMIN (celeste acero) · PEDIDOS (verde teresita) · ENCARGOS (marrón madera)
@@ -34,36 +34,36 @@ const SOLAPAS: Array<{
 }> = [
   {
     area: 'admin',
-    label: 'ADMIN',
+    label: 'Admin',
     icono: '📊',
     href: '/admin',
     soloAdmin: true,
-    activa: 'bg-steel-700 text-white shadow-md',
-    inactiva: 'bg-steel-100 text-steel-700 hover:bg-steel-200',
+    activa: 'bg-steel-700 text-white',
+    inactiva: 'text-steel-600 hover:bg-steel-100',
   },
   {
     area: 'pedidos',
-    label: 'PEDIDOS',
+    label: 'Pedidos',
     icono: '🍝',
     href: '/cargar-pedido',
-    activa: 'bg-teresita-700 text-cream-50 shadow-md',
-    inactiva: 'bg-teresita-100 text-teresita-700 hover:bg-teresita-300/60',
+    activa: 'bg-teresita-700 text-white',
+    inactiva: 'text-teresita-700 hover:bg-teresita-50',
   },
   {
     area: 'encargos',
-    label: 'ENCARGOS',
+    label: 'Encargos',
     icono: '📦',
     href: '/encargos',
-    activa: 'bg-wood-700 text-wood-50 shadow-md',
-    inactiva: 'bg-wood-100 text-wood-700 hover:bg-wood-200',
+    activa: 'bg-wood-700 text-white',
+    inactiva: 'text-wood-600 hover:bg-wood-100',
   },
   {
     area: 'aplicaciones',
-    label: 'APPS',
+    label: 'Apps',
     icono: '📱',
     href: '/aplicaciones',
-    activa: 'bg-saffron-600 text-white shadow-md',
-    inactiva: 'bg-saffron-100 text-saffron-600 hover:bg-saffron-100/70',
+    activa: 'bg-saffron-600 text-white',
+    inactiva: 'text-saffron-600 hover:bg-saffron-50',
   },
 ];
 
@@ -94,7 +94,7 @@ export function SolapasPrincipales({ activa }: { activa: AreaPrincipal }) {
     <nav
       // h-solapas: los layouts a pantalla completa restan este alto (ver
       // --solapas-h en globals.css). No cambiar el alto sin ajustar esa var.
-      className="h-solapas shrink-0 sticky top-0 z-40 flex items-end gap-1 px-2 bg-cream-200 border-b border-cream-300"
+      className="h-solapas shrink-0 sticky top-0 z-40 flex items-center gap-1 px-2 lg:px-4 bg-white border-b border-cream-200"
       aria-label="Áreas del programa"
     >
       {solapas.map((s) => {
@@ -106,21 +106,21 @@ export function SolapasPrincipales({ activa }: { activa: AreaPrincipal }) {
             aria-current={esActiva ? 'page' : undefined}
             aria-label={s.label}
             className={cn(
-              'flex items-center justify-center gap-1.5 rounded-t-lg font-display tracking-wide',
-              'transition-colors select-none',
+              'h-10 flex items-center justify-center gap-2 rounded-full select-none transition-colors',
               esActiva
-                ? cn('px-5 lg:px-6 pt-1.5 pb-2 text-sm lg:text-md', s.activa)
-                : cn(
-                    'flex-1 md:flex-none px-1 md:px-3 lg:px-5 pt-1 pb-1.5 text-base md:text-xs lg:text-sm opacity-90',
-                    s.inactiva,
-                  ),
+                ? cn('px-4 text-sm font-semibold shadow-sm', s.activa)
+                : cn('flex-1 md:flex-none px-1 md:px-4 text-sm font-medium', s.inactiva),
             )}
           >
-            <span aria-hidden>{s.icono}</span>
+            <span aria-hidden className="text-md leading-none">{s.icono}</span>
             <span className={cn(!esActiva && 'hidden md:inline')}>{s.label}</span>
           </Link>
         );
       })}
+      {/* En el celular se elige desde «Más opciones»: acá no entra. */}
+      <div className="hidden md:block ml-auto">
+        <SelectorTema compacto />
+      </div>
     </nav>
   );
 }

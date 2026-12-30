@@ -1,5 +1,6 @@
 'use client';
 
+import { Marca } from '@/components/Marca';
 import { useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { PinInput } from '@/components/ui/PinInput';
@@ -90,9 +91,12 @@ export default function VendedorLoginPage() {
         router.push(res.usuario.rol === 'VENDEDOR' ? '/cargar-pedido' : '/admin');
       });
     } catch (e) {
-      const intentosNuevo = intentos + 1;
+      // Sólo es «PIN incorrecto» si el servidor miró el PIN y lo rechazó. Una falla
+      // del servidor no gasta intento ni le echa la culpa al código.
+      const rechazado = e instanceof ApiError && (e.status === 401 || e.status === 429);
+      const intentosNuevo = rechazado ? intentos + 1 : intentos;
       setIntentos(intentosNuevo);
-      if (e instanceof ApiError) {
+      if (rechazado) {
         if (e.body && (e.body as { code?: string }).code === 'USUARIO_BLOQUEADO') {
           setEstado('BLOQUEADO');
           setErrorMsg('Usuario bloqueado por intentos fallidos. Esperá 15 minutos.');
@@ -102,7 +106,11 @@ export default function VendedorLoginPage() {
         }
       } else {
         setEstado('ERROR');
-        setErrorMsg('No se pudo conectar al servidor. Intentá de nuevo.');
+        setErrorMsg(
+          e instanceof ApiError && e.codigo
+            ? `No se pudo entrar: falló el servidor, no tu PIN. (código ${e.codigo})`
+            : 'No se pudo conectar al servidor. Intentá de nuevo.',
+        );
       }
       setTimeout(() => {
         setPin('');
@@ -139,16 +147,10 @@ export default function VendedorLoginPage() {
     return (
       <div className="flex min-h-screen items-center justify-center px-6">
         <div className="flex flex-col items-center gap-10 w-full max-w-md">
-          <header className="text-center">
-            <div className="text-5xl mb-4">🍝</div>
-            <h1 className="font-display text-3xl text-teresita-700 leading-tight tracking-tight">
-              SANTA TERESITA
-            </h1>
-            <p className="font-display text-base text-teresita-500 italic mt-1">pastas & co</p>
-          </header>
+          <Marca version="completo" className="w-60" />
 
           <div className="text-center">
-            <div className="inline-block px-3 py-1 rounded-full bg-saffron-100 text-saffron-600 text-2xs font-semibold uppercase tracking-widest mb-4">
+            <div className="inline-block px-3 py-1 rounded-full bg-saffron-100 text-saffron-600 text-2xs font-semibold first-letter:uppercase mb-4">
               Only demonstration
             </div>
             <p className="text-sm text-ink-500 max-w-sm leading-relaxed">
@@ -174,7 +176,7 @@ export default function VendedorLoginPage() {
 
             <button
               onClick={() => entrarDemo('ADMIN')}
-              className="w-full bg-white border-2 border-teresita-700 hover:bg-teresita-50 text-teresita-700 rounded-lg py-4 px-6 transition-colors group"
+              className="w-full bg-white border border-cream-300 shadow-sm hover:bg-cream-100 text-ink-900 rounded-lg py-4 px-6 transition-colors group"
             >
               <div className="flex items-center justify-between">
                 <div className="text-left">
@@ -188,7 +190,7 @@ export default function VendedorLoginPage() {
             </button>
           </div>
 
-          <footer className="text-2xs text-ink-300 mt-2 text-center">
+          <footer className="text-2xs text-ink-400 mt-2 text-center">
             <div>Demo · {now}</div>
             <div className="mt-1">
               POS + cashflow + reportes para una pastería en La Plata
@@ -202,20 +204,14 @@ export default function VendedorLoginPage() {
   // ─── Modo normal con PIN ───────────────────────────────────────────
   return (
     <div className="flex min-h-screen items-center justify-center px-6">
-      <div className="flex flex-col items-center gap-12 w-full max-w-sm">
-        <header className="text-center">
-          <div className="text-5xl mb-4">🍝</div>
-          <h1 className="font-display text-3xl text-teresita-700 leading-tight tracking-tight">
-            SANTA TERESITA
-          </h1>
-          <p className="font-display text-base text-teresita-500 italic mt-1">pastas & co</p>
-        </header>
+      {/* Todo se ajusta al ALTO: en un celular chico el teclado tiene que entrar
+          entero sin deslizar. */}
+      <div className="flex flex-col items-center gap-4 [@media(min-height:760px)]:gap-8 w-full max-w-sm">
+        <Marca version="completo" className="h-[clamp(7.5rem,calc(55svh-14rem),12.9rem)]" />
 
-        <hr className="w-16 border-cream-300" />
-
-        <div className="flex flex-col items-center gap-6 w-full">
+        <div className="flex flex-col items-center gap-3 [@media(min-height:760px)]:gap-6 w-full">
           <div className="text-center">
-            <h2 className="text-lg font-medium text-ink-700">Bienvenido</h2>
+            <h2 className="text-lg font-medium text-ink-700 [@media(max-height:640px)]:hidden">Bienvenido</h2>
             <p className="text-base text-ink-500 mt-1">Ingresá tu PIN</p>
           </div>
 
@@ -248,7 +244,7 @@ export default function VendedorLoginPage() {
           className="w-full max-w-xs"
         />
 
-        <footer className="text-2xs text-ink-300 mt-2">
+        <footer className="text-2xs text-ink-400 [@media(max-height:640px)]:hidden">
           {pcOrigen} · {now}
         </footer>
       </div>

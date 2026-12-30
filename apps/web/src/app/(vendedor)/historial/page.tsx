@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal } from '@/lib/canal';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -99,7 +100,7 @@ function Section({
                       minute: '2-digit',
                     })}
                   </span>
-                  <span className="text-xs text-ink-500 ml-3">{v.canal.replace('_', ' ')}</span>
+                  <span className="text-xs text-ink-500 ml-3">{nombreCanal(v.canal)}</span>
                   {v.motivoAnulacion && (
                     <div className="text-xs italic text-pomodoro-600 mt-0.5">
                       {v.motivoAnulacion}

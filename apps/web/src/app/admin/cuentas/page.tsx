@@ -82,7 +82,7 @@ export default function AdminCuentasPage() {
           ya se ve en la tabla de abajo) */}
       <section className="max-w-sm">
         <KpiCard
-          label="Total disponible"
+          label="Total disponible" icono="billetera"
           value={data.totalSaldos}
           accent="success"
           hint={`${data.cuentas.length} cuenta${data.cuentas.length !== 1 ? 's' : ''} activa${data.cuentas.length !== 1 ? 's' : ''}`}
@@ -93,12 +93,12 @@ export default function AdminCuentasPage() {
       <section className="card overflow-hidden">
         <header className="px-5 py-3 border-b border-cream-300 bg-surface-sunken flex items-center justify-between">
           <h2 className="font-display text-md text-ink-900">Detalle por cuenta</h2>
-          <span className="text-2xs text-ink-500 uppercase tracking-wide">
+          <span className="text-2xs text-ink-500 first-letter:uppercase">
             mes en curso
           </span>
         </header>
         <table className="w-full text-sm hidden md:table">
-          <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+          <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
             <tr>
               <th className="text-left px-5 py-2">Cuenta</th>
               <th className="text-right px-3 py-2">Saldo actual</th>
@@ -121,7 +121,7 @@ export default function AdminCuentasPage() {
                       <span>{meta.icon}</span>
                       <div>
                         <div className="font-medium text-ink-900">{c.nombre}</div>
-                        <div className="text-2xs text-ink-500 uppercase tracking-wide">
+                        <div className="text-2xs text-ink-500 first-letter:uppercase">
                           {meta.label}
                         </div>
                       </div>
@@ -208,7 +208,7 @@ export default function AdminCuentasPage() {
                     <div className="font-medium text-ink-900 truncate">
                       <span>{meta.icon}</span> {c.nombre}
                     </div>
-                    <div className="text-2xs text-ink-500 uppercase tracking-wide">
+                    <div className="text-2xs text-ink-500 first-letter:uppercase">
                       {meta.label}
                     </div>
                     <div className="mt-1 flex items-center gap-1.5 flex-wrap text-2xs font-mono">

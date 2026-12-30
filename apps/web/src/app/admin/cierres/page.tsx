@@ -231,7 +231,7 @@ export default function AdminCierresPage() {
                 </Link>
                 <span
                   className={cn(
-                    'text-2xs font-medium px-2 py-0.5 rounded uppercase tracking-wider',
+                    'text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase',
                     s.estado === 'APROBADA' ? 'bg-basil-100 text-basil-600' : 'bg-saffron-100 text-saffron-600',
                   )}
                 >
@@ -242,19 +242,19 @@ export default function AdminCierresPage() {
               <Link href={`/admin/cierres/${s.id}`} className="block">
                 <div className="grid grid-cols-4 gap-2 sm:gap-3 text-sm">
                   <div className="min-w-0">
-                    <div className="text-2xs text-ink-500 uppercase">Inicial</div>
+                    <div className="text-2xs text-ink-500 first-letter:uppercase">Inicial</div>
                     <MoneyAmount value={s.existenciaInicial} fit />
                   </div>
                   <div className="min-w-0" title="Lo que el sistema calculó que debería haber en la caja física">
-                    <div className="text-2xs text-ink-500 uppercase">Esperado</div>
+                    <div className="text-2xs text-ink-500 first-letter:uppercase">Esperado</div>
                     <MoneyAmount value={s.recaudacionEsperada} fit />
                   </div>
                   <div className="min-w-0" title="Lo que la encargada contó físicamente al cerrar">
-                    <div className="text-2xs text-ink-500 uppercase">Contado</div>
+                    <div className="text-2xs text-ink-500 first-letter:uppercase">Contado</div>
                     <MoneyAmount value={s.existenciaFinal} fit className="text-teresita-700" />
                   </div>
                   <div className="min-w-0" title="Contado − Esperado">
-                    <div className="text-2xs text-ink-500 uppercase">Diferencia</div>
+                    <div className="text-2xs text-ink-500 first-letter:uppercase">Diferencia</div>
                     <MoneyAmount
                       value={s.diferencia}
                       fit

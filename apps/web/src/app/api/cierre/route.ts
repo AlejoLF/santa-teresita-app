@@ -111,7 +111,7 @@ function buildEmailHtml(p: CierrePayload): string {
         </div>
 
         ${seccionDesglose('💵 Cobrado en efectivo', [
-          ['🏪 Mostrador', fmtMoney(p.desgloseEfectivo.mostrador)],
+          ['🏪 Local', fmtMoney(p.desgloseEfectivo.mostrador)],
           ['🛵 Damián (delivery propio)', fmtMoney(p.desgloseEfectivo.damian)],
           ['📱 Plataformas (Pedidos YA)', fmtMoney(p.desgloseEfectivo.plataformas)],
           ['<strong>Subtotal efectivo</strong>', `<strong>${fmtMoney(totalEfectivo)}</strong>`],

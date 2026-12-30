@@ -211,7 +211,7 @@ export default function EmpleadoDetallePage({
 
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Sueldo base</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Sueldo base</div>
           {e.sueldoBase ? (
             <MoneyAmount value={e.sueldoBase} hero fit className="text-md text-ink-900" />
           ) : (
@@ -220,15 +220,15 @@ export default function EmpleadoDetallePage({
           <div className="text-2xs text-ink-500 mt-1">del legajo</div>
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Sueldos</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Sueldos</div>
           <MoneyAmount value={totales.sueldos} hero fit className="text-md text-basil-600" />
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Adelantos</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Adelantos</div>
           <MoneyAmount value={totales.adelantos} hero fit className="text-md text-saffron-600" />
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Comisiones</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Comisiones</div>
           <MoneyAmount value={totales.comisiones} hero fit className="text-md text-ocean-600" />
         </div>
       </section>
@@ -264,7 +264,7 @@ export default function EmpleadoDetallePage({
         ) : (
           <>
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2">Fecha</th>
                 <th className="text-left px-4 py-2">Concepto</th>
@@ -314,7 +314,7 @@ export default function EmpleadoDetallePage({
                     <td className="px-4 py-2 text-right">
                       <MoneyAmount value={m.monto} className="text-pomodoro-600" />
                     </td>
-                    <td className="px-4 py-2 text-center text-2xs uppercase tracking-wider">
+                    <td className="px-4 py-2 text-center text-2xs first-letter:uppercase">
                       {m.estado === 'CONFIRMADO' && (
                         <span className="text-basil-600">confirmado</span>
                       )}
@@ -369,7 +369,7 @@ export default function EmpleadoDetallePage({
                     </div>
                     <div className="shrink-0 text-right">
                       <MoneyAmount value={m.monto} className="text-pomodoro-600" />
-                      <div className="text-2xs uppercase tracking-wider mt-0.5">
+                      <div className="text-2xs first-letter:uppercase mt-0.5">
                         {m.estado === 'CONFIRMADO' && (
                           <span className="text-basil-600">confirmado</span>
                         )}
@@ -579,7 +579,7 @@ function ModalCargarPago({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-lg p-5 shadow-modal max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Cargar pago a empleado</h2>
 
@@ -870,7 +870,7 @@ function ModalEditarEmpleado({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-lg shadow-modal max-h-[90vh] flex flex-col">
         <header className="px-5 py-4 border-b border-cream-300 flex justify-between items-center">
           <h2 className="font-display text-lg text-teresita-700">Editar empleado</h2>
@@ -1102,7 +1102,7 @@ function ModalUnificar({
   const fecha = (iso: string) => new Date(iso).toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' });
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-lg shadow-modal max-h-[90vh] flex flex-col">
         <header className="px-5 py-4 border-b border-cream-300 flex justify-between items-center">
           <h2 className="font-display text-lg text-teresita-700">Unificar fichas</h2>

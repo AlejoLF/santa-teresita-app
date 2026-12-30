@@ -1,3 +1,6 @@
+// Versión de PRUEBA de Vercel (una URL distinta por rama), no producción ni el .exe.
+const ES_PRUEBA = process.env.VERCEL_ENV === 'preview';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Para el bundle desktop necesitamos el output standalone (Next sirve solo).
@@ -28,8 +31,9 @@ const nextConfig = {
     NEXT_PUBLIC_VERCEL_GIT_COMMIT_MESSAGE: (process.env.VERCEL_GIT_COMMIT_MESSAGE ?? '').slice(0, 100),
     // Versiones de PRUEBA de Vercel (una URL distinta por rama): el navegador no
     // puede hablarle directo al API porque CORS sólo acepta la web de producción.
-    // Ahí se va por `/api/v1` del mismo sitio y lo reenvía el rewrite de abajo.
-    NEXT_PUBLIC_API_MISMO_SITIO: process.env.VERCEL_ENV === 'preview' ? '1' : '',
+    // Ahí se va por `/api/v1` del mismo sitio y lo reenvía
+    // `app/api/v1/[...path]/route.ts`.
+    NEXT_PUBLIC_API_MISMO_SITIO: ES_PRUEBA ? '1' : '',
     NEXT_PUBLIC_VERCEL_DEPLOY_TIME: new Date().toISOString(),
   },
   // Headers de seguridad (mismo set que la PWA, que sí los tenía). X-Frame-Options
@@ -59,6 +63,9 @@ const nextConfig = {
   },
   async rewrites() {
     if (process.env.NEXT_PUBLIC_DEMO_MODE === 'true') return [];
+    // En las de prueba NO alcanza con un rewrite: reenvía el `Origin` del
+    // navegador y el API contesta 500 a todo lo que no sea GET (el login, por ej.).
+    if (ES_PRUEBA) return [];
     return [
       {
         source: '/api/v1/:path*',

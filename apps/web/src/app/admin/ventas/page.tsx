@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal } from '@/lib/canal';
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { api, ApiError } from '@/lib/api';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
@@ -140,7 +141,7 @@ const METODOS = [
 
 const CANALES = [
   { value: '', label: 'Todos los canales' },
-  { value: 'MOSTRADOR', label: '🏪 Mostrador' },
+  { value: 'MOSTRADOR', label: '🏪 Local' },
   { value: 'TELEFONO', label: '📞 Teléfono' },
   { value: 'WHATSAPP', label: '💬 WhatsApp' },
   { value: 'PEDIDOS_YA', label: '🛵 Pedidos YA' },
@@ -160,10 +161,10 @@ const REPARTIDORES = [
   { value: 'delivery_propio', label: '🛵 Damián (delivery propio)' },
   { value: 'deliverate', label: '🛵 DELIVERATE' },
   { value: 'plataforma', label: '🛵 Plataformas (Rappi/PYA/MELI)' },
-  { value: 'mostrador', label: '🏪 Mostrador (retira)' },
+  { value: 'mostrador', label: '🏪 Local (retira)' },
 ];
 const BUCKET_LABEL: Record<string, string> = {
-  mostrador: 'Mostrador',
+  mostrador: 'Local',
   delivery_propio: 'Delivery · Damián',
   deliverate: 'DELIVERATE',
   plataforma: 'Plataformas',
@@ -473,14 +474,14 @@ export default function VentasPage() {
       {/* KPIs */}
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
         <KpiCard
-          label="Total vendido"
+          label="Total vendido" icono="recibo"
           value={data.kpis.totalCobrado}
           accent="success"
           hint={`${data.kpis.cantidadVentas} ventas · tocá para ver`}
           onClick={() => abrirDetalle('Todas las ventas del período', () => true)}
         />
         <KpiCard
-          label="Ticket promedio"
+          label="Ticket promedio" icono="grafico"
           value={data.kpis.ticketPromedio}
           hint={
             data.kpis.cantidadVentas === 0
@@ -490,7 +491,7 @@ export default function VentasPage() {
           onClick={() => abrirDetalle('Ventas del período (ticket promedio)', () => true)}
         />
         <KpiCard
-          label="Descuentos aplicados"
+          label="Descuentos aplicados" icono="etiqueta"
           value={data.kpis.totalDescuentos}
           accent="warning"
           hint="ventas con descuento · tocá para ver"
@@ -499,7 +500,7 @@ export default function VentasPage() {
           }
         />
         <KpiCard
-          label="Anulaciones"
+          label="Anulaciones" icono="prohibido"
           value={String(data.kpis.anuladasCantidad)}
           format="count"
           accent={data.kpis.anuladasCantidad > 0 ? 'danger' : 'default'}
@@ -507,7 +508,7 @@ export default function VentasPage() {
           onClick={() => setVerAnuladas(true)}
         />
         <KpiCard
-          label="Cobrado / venta"
+          label="Cobrado / venta" icono="cobrar"
           value={data.kpis.cantidadVentas > 0 ? data.kpis.totalCobrado : '0'}
           hint={`${data.porCanal.length} canales activos`}
           onClick={() => abrirDetalle('Todas las ventas del período', () => true)}
@@ -520,7 +521,7 @@ export default function VentasPage() {
       {/* Jerarquía: Mostrador / Delivery / Plataformas */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <CategoriaBlock
-          titulo="Mostrador"
+          titulo="Local"
           icono="🏪"
           total={data.cierreCajas.mostrador.total}
           tone="teresita"
@@ -532,7 +533,7 @@ export default function VentasPage() {
               entry: data.cierreCajas.mostrador.creditoOtros,
             },
           ]}
-          onClick={() => abrirDetalle('Ventas · Mostrador', (v) => v.bucket === 'mostrador')}
+          onClick={() => abrirDetalle('Ventas · Local', (v) => v.bucket === 'mostrador')}
         />
         <CategoriaBlock
           titulo="Delivery"
@@ -759,7 +760,7 @@ export default function VentasPage() {
         ) : (
           <>
           <table className="w-full text-sm hidden md:table">
-            <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2">#</th>
                 <th className="text-left px-4 py-2">Comanda</th>
@@ -964,7 +965,7 @@ function EfectivoEnCajaBlock({
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
-        <DesgloseChip label="Mostrador" value={data.desgloseVentas.mostrador} sign="+" />
+        <DesgloseChip label="Local" value={data.desgloseVentas.mostrador} sign="+" />
         <DesgloseChip label="Damián (delivery)" value={data.desgloseVentas.damian} sign="+" />
         <DesgloseChip
           label="Pedidos YA / apps"
@@ -1001,7 +1002,7 @@ function DesgloseChip({
   const color = tone === 'danger' ? 'text-pomodoro-600' : 'text-basil-600';
   return (
     <div className="bg-white rounded-md px-3 py-2 border border-cream-300">
-      <div className="text-2xs text-ink-500 uppercase tracking-wide truncate">{label}</div>
+      <div className="text-2xs text-ink-500 first-letter:uppercase truncate">{label}</div>
       <div className={cn('text-sm font-mono font-medium tabular-nums', color)}>
         {sign} <MoneyAmount value={value} />
       </div>
@@ -1134,7 +1135,7 @@ function AnularVentaModal({
 
   return (
     <div
-      className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div
@@ -1170,7 +1171,7 @@ function AnularVentaModal({
             </div>
             <div className="flex justify-between">
               <span className="text-ink-500">Canal:</span>
-              <span className="text-ink-900">{venta.canal.replace(/_/g, ' ')}</span>
+              <span className="text-ink-900">{nombreCanal(venta.canal)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-ink-500">Total:</span>
@@ -1248,7 +1249,7 @@ function DetalleVentasModal({
   const total = ventas.reduce((a, v) => a + Number(v.total), 0);
   return (
     <div
-      className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div
@@ -1326,7 +1327,7 @@ function AnuladasModal({
 }) {
   return (
     <div
-      className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div

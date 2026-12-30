@@ -212,7 +212,7 @@ export function EncargoDetalleModal({
 
   return (
     <div
-      className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div
@@ -227,7 +227,7 @@ export function EncargoDetalleModal({
             {v && (
               <span
                 className={cn(
-                  'px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide',
+                  'px-2 py-0.5 rounded text-2xs font-bold first-letter:uppercase',
                   cobrado
                     ? 'bg-basil-100 text-basil-600'
                     : parcial
@@ -242,8 +242,8 @@ export function EncargoDetalleModal({
             )}
             {/* El retiro es independiente del cobro: puede estar retirado e impago. */}
             {v?.retiradoAt && (
-              <span className="px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide bg-basil-100 text-basil-600 whitespace-nowrap">
-                ✅ RETIRADO
+              <span className="px-2 py-0.5 rounded text-2xs font-bold first-letter:uppercase bg-basil-100 text-basil-600 whitespace-nowrap">
+                ✅ Retirado
               </span>
             )}
           </div>
@@ -278,13 +278,13 @@ export function EncargoDetalleModal({
               {/* Entrega */}
               <div className="bg-wood-100/60 rounded-md px-3 py-2.5 border border-wood-200 grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <div className="text-2xs uppercase text-wood-700/70">Día de entrega</div>
+                  <div className="text-2xs first-letter:uppercase text-wood-700/70">Día de entrega</div>
                   <div className="font-semibold text-wood-900">
                     {v.fechaEntregaPromesa ? fechaLargaDia(v.fechaEntregaPromesa.slice(0, 10)) : '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-2xs uppercase text-wood-700/70">Horario</div>
+                  <div className="text-2xs first-letter:uppercase text-wood-700/70">Horario</div>
                   <div className="font-semibold text-wood-900">
                     {cuandoLabel({
                       horaEntregaExacta: v.horaEntregaExacta,
@@ -293,13 +293,13 @@ export function EncargoDetalleModal({
                   </div>
                 </div>
                 <div>
-                  <div className="text-2xs uppercase text-wood-700/70">Modo</div>
+                  <div className="text-2xs first-letter:uppercase text-wood-700/70">Modo</div>
                   <div className="text-ink-900">
                     {v.tipoEntregaEncargo === 'ENVIO' ? '🛵 Envío a domicilio' : '🏪 Retira en local'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-2xs uppercase text-wood-700/70">Venta #</div>
+                  <div className="text-2xs first-letter:uppercase text-wood-700/70">Venta #</div>
                   <div className="font-mono text-ink-700">{v.numero}</div>
                 </div>
               </div>
@@ -308,14 +308,14 @@ export function EncargoDetalleModal({
               <div className="text-sm space-y-0.5">
                 {cliente && (
                   <div>
-                    <span className="text-2xs uppercase text-ink-500 mr-1">cliente:</span>
+                    <span className="text-2xs first-letter:uppercase text-ink-500 mr-1">cliente:</span>
                     <span className="text-ink-900">{cliente}</span>
                     {telefono && <span className="text-ink-500"> · {telefono}</span>}
                   </div>
                 )}
                 {direccion && (
                   <div>
-                    <span className="text-2xs uppercase text-ink-500 mr-1">dirección:</span>
+                    <span className="text-2xs first-letter:uppercase text-ink-500 mr-1">dirección:</span>
                     <span className="text-ink-700">{direccion}</span>
                   </div>
                 )}
@@ -375,12 +375,12 @@ export function EncargoDetalleModal({
               {adiciones.map((a, i) => (
                 <div key={a.id} className="card border border-wood-200">
                   <div className="px-4 py-1.5 bg-wood-100/60 flex items-center justify-between">
-                    <span className="text-2xs font-semibold uppercase tracking-wide text-wood-900">
+                    <span className="text-2xs font-semibold first-letter:uppercase text-wood-900">
                       ➕ Adición {i + 1} · #{String(a.numeroOrdenTurno).padStart(3, '0')}
                     </span>
                     <span
                       className={cn(
-                        'px-1.5 py-0.5 rounded text-2xs font-bold uppercase',
+                        'px-1.5 py-0.5 rounded text-2xs font-bold first-letter:uppercase',
                         a.estadoCobroEncargo === 'COBRADO'
                           ? 'bg-basil-100 text-basil-600'
                           : 'bg-saffron-100 text-saffron-600',
@@ -428,7 +428,7 @@ export function EncargoDetalleModal({
 
               {v.pagos.length > 0 && (
                 <div className="border-t border-cream-200 pt-3">
-                  <h3 className="text-2xs uppercase tracking-wider text-ink-500 mb-1">{v.pagos.length > 1 ? 'Pagos' : 'Pago'}</h3>
+                  <h3 className="text-2xs first-letter:uppercase text-ink-500 mb-1">{v.pagos.length > 1 ? 'Pagos' : 'Pago'}</h3>
                   {v.pagos
                     .filter((p) => (p.estado ?? 'CONFIRMADO') === 'CONFIRMADO')
                     .map((p) => (
@@ -655,7 +655,7 @@ function EncargoEditForm({
 
   return (
     <div className="space-y-2.5">
-      <div className="text-2xs uppercase tracking-wider text-wood-700 font-semibold">Editar encargo</div>
+      <div className="text-2xs first-letter:uppercase text-wood-700 font-semibold">Editar encargo</div>
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block text-2xs text-ink-500 mb-0.5">Día *</label>

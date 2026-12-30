@@ -81,9 +81,9 @@ export default function AdminEncargosPage() {
       </header>
 
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KpiCard label="Encargos próximos" value={String(proximos.length)} format="count" hint="de hoy en adelante" />
-        <KpiCard label="Pendientes de cobro" value={String(aPagar.length)} format="count" accent={aPagar.length > 0 ? 'warning' : 'default'} hint="cargados 'a pagar'" />
-        <KpiCard label="Por cobrar ($)" value={totalAPagar.toFixed(2)} accent="warning" hint="total de los 'a pagar'" />
+        <KpiCard label="Encargos próximos" icono="calendario" value={String(proximos.length)} format="count" hint="de hoy en adelante" />
+        <KpiCard label="Pendientes de cobro" icono="espera" value={String(aPagar.length)} format="count" accent={aPagar.length > 0 ? 'warning' : 'default'} hint="cargados 'a pagar'" />
+        <KpiCard label="Por cobrar ($)" icono="moneda" value={totalAPagar.toFixed(2)} accent="warning" hint="total de los 'a pagar'" />
       </section>
 
       <BuscadorFiltros
@@ -126,7 +126,7 @@ export default function AdminEncargosPage() {
         ) : (
           <>
             <table className="w-full text-sm hidden md:table">
-              <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+              <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                 <tr>
                   <th className="text-left px-4 py-2">Día</th>
                   <th className="text-left px-4 py-2">Comanda</th>
@@ -171,7 +171,7 @@ export default function AdminEncargosPage() {
                     <td className="px-4 py-2 text-center">
                       <span
                         className={cn(
-                          'px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide',
+                          'px-2 py-0.5 rounded text-2xs font-bold first-letter:uppercase',
                           e.estadoCobro === 'COBRADO'
                             ? 'bg-basil-100 text-basil-600'
                             : e.estadoCobro === 'SENADO'
@@ -215,7 +215,7 @@ export default function AdminEncargosPage() {
                       <MoneyAmount value={e.total} className="font-mono text-teresita-900" />
                       <div
                         className={cn(
-                          'text-2xs font-bold uppercase',
+                          'text-2xs font-bold first-letter:uppercase',
                           e.estadoCobro === 'COBRADO' ? 'text-basil-600' : 'text-saffron-600',
                         )}
                       >

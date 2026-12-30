@@ -156,7 +156,7 @@ export default function ConfigLocalPage() {
 
       {/* Preview del ticket */}
       <section className="card p-4 bg-cream-100">
-        <h3 className="text-2xs uppercase tracking-wider text-ink-500 mb-2">
+        <h3 className="text-2xs first-letter:uppercase text-ink-500 mb-2">
           Vista previa del footer del ticket
         </h3>
         <pre className="font-mono text-xs text-ink-700 whitespace-pre-wrap">

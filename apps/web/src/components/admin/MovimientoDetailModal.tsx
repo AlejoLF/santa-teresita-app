@@ -225,7 +225,7 @@ export function MovimientoDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink-900/50 flex items-start justify-center p-4 pt-12 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center p-4 pt-12 overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -253,23 +253,23 @@ export function MovimientoDetailModal({
             <>
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-2xs uppercase tracking-wider text-ink-500">Tipo</div>
+                  <div className="text-2xs first-letter:uppercase text-ink-500">Tipo</div>
                   <div className="font-medium text-ink-900">
                     {det.tipo.toLowerCase().replace('_', ' ')}
                     {det.anulado && (
                       <span className="ml-2 text-2xs px-2 py-0.5 bg-pomodoro-100 text-pomodoro-600 rounded">
-                        ANULADO
+                        Anulado
                       </span>
                     )}
                     {det.modificado && !det.anulado && (
                       <span className="ml-2 text-2xs px-2 py-0.5 bg-saffron-100 text-saffron-600 rounded">
-                        MODIFICADO
+                        Modificado
                       </span>
                     )}
                   </div>
                 </div>
                 <div>
-                  <div className="text-2xs uppercase tracking-wider text-ink-500">Categoría</div>
+                  <div className="text-2xs first-letter:uppercase text-ink-500">Categoría</div>
                   {editando ? (
                     <select
                       value={categoriaEdit}
@@ -293,7 +293,7 @@ export function MovimientoDetailModal({
                   )}
                 </div>
                 <div>
-                  <div className="text-2xs uppercase tracking-wider text-ink-500">Fecha</div>
+                  <div className="text-2xs first-letter:uppercase text-ink-500">Fecha</div>
                   {editando ? (
                     <input
                       type="datetime-local"
@@ -310,11 +310,11 @@ export function MovimientoDetailModal({
                   )}
                 </div>
                 <div>
-                  <div className="text-2xs uppercase tracking-wider text-ink-500">Cargado por</div>
+                  <div className="text-2xs first-letter:uppercase text-ink-500">Cargado por</div>
                   <div className="text-ink-700">{det.usuario.nombre}</div>
                 </div>
                 <div>
-                  <div className="text-2xs uppercase tracking-wider text-ink-500">
+                  <div className="text-2xs first-letter:uppercase text-ink-500">
                     {det.tipo === 'TRANSFERENCIA_INTERNA' ? 'Origen → Destino' : 'Cuenta'}
                   </div>
                   {editando ? (
@@ -359,7 +359,7 @@ export function MovimientoDetailModal({
                   )}
                 </div>
                 <div>
-                  <div className="text-2xs uppercase tracking-wider text-ink-500">Monto</div>
+                  <div className="text-2xs first-letter:uppercase text-ink-500">Monto</div>
                   {editando ? (
                     <>
                       <input
@@ -391,7 +391,7 @@ export function MovimientoDetailModal({
               {det.tipo !== 'TRANSFERENCIA_INTERNA' && (det.lineas.length > 0 || editando) && (
                 <div>
                   <div className="flex items-baseline justify-between mb-1">
-                    <div className="text-2xs uppercase tracking-wider text-ink-500">
+                    <div className="text-2xs first-letter:uppercase text-ink-500">
                       Repartido en
                     </div>
                     {editando && !lineasEdit && (
@@ -564,7 +564,7 @@ export function MovimientoDetailModal({
               )}
 
               <div>
-                <div className="text-2xs uppercase tracking-wider text-ink-500 mb-1">
+                <div className="text-2xs first-letter:uppercase text-ink-500 mb-1">
                   Observación
                 </div>
                 {editando ? (
@@ -586,7 +586,7 @@ export function MovimientoDetailModal({
 
               {det.audits.length > 0 && (
                 <div className="border-t border-cream-200 pt-3">
-                  <div className="text-2xs uppercase tracking-wider text-ink-500 mb-2">
+                  <div className="text-2xs first-letter:uppercase text-ink-500 mb-2">
                     Historial de cambios ({det.audits.length})
                   </div>
                   <ul className="space-y-2">

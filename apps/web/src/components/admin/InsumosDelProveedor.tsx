@@ -189,7 +189,7 @@ export function InsumosDelProveedor({ proveedorId }: { proveedorId: string }) {
         <div className="card overflow-hidden">
           {/* Tabla en escritorio */}
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-3 py-2">Producto</th>
                 <th className="text-left px-3 py-2">Presentación</th>

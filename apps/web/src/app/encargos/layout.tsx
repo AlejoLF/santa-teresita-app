@@ -31,16 +31,16 @@ export default function EncargosLayout({ children }: { children: ReactNode }) {
       <SolapasPrincipales activa="encargos" />
       {/* El header de área queda con el nombre del usuario y el logout; la
           navegación entre áreas ahora vive en las solapas de arriba. */}
-      <header className="bg-wood-700 text-wood-50 px-3 lg:px-6 py-2.5 flex items-center justify-between gap-3 sticky top-solapas z-30 shadow-md">
+      <header className="bg-white border-b border-cream-200 text-wood-700 px-3 lg:px-6 py-2.5 flex items-center justify-between gap-3 sticky top-solapas z-30">
         <Link href="/encargos" className="flex items-center gap-2 min-w-0">
           <span className="text-xl">📦</span>
-          <span className="font-display text-lg tracking-tight">ENCARGOS</span>
+          <span className="font-display text-lg text-wood-900">Encargos</span>
         </Link>
         <div className="flex items-center gap-4 text-sm">
           {rol === 'ADMIN' && (
             <button
               onClick={() => router.push('/admin')}
-              className="text-wood-100 hover:text-white transition-colors"
+              className="text-ink-500 hover:text-ink-900 transition-colors"
             >
               Panel admin
             </button>

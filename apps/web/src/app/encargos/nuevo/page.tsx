@@ -395,7 +395,7 @@ function NuevoEncargoInner() {
           )}
         >
           <div className="flex flex-wrap items-end gap-3">
-            <label className="text-2xs uppercase tracking-wider text-ink-500 flex-1 min-w-[180px]">
+            <label className="text-2xs first-letter:uppercase text-ink-500 flex-1 min-w-[180px]">
               Lista de precios
               <select
                 value={listaSel}
@@ -411,7 +411,7 @@ function NuevoEncargoInner() {
               </select>
             </label>
 
-            <label className="text-2xs uppercase tracking-wider text-ink-500 flex-1 min-w-[180px]">
+            <label className="text-2xs first-letter:uppercase text-ink-500 flex-1 min-w-[180px]">
               Cliente mayorista
               <select
                 value={mayoristaSel}
@@ -571,7 +571,7 @@ function NuevoEncargoInner() {
               </div>
             )}
             <div className="flex items-center justify-between border-t border-cream-300 mt-2 pt-2">
-              <span className="text-sm text-ink-500 uppercase tracking-wide">Total</span>
+              <span className="text-sm text-ink-500 first-letter:uppercase">Total</span>
               <MoneyAmount value={total.toFixed(2)} hero className="text-lg text-wood-700" />
             </div>
           </section>
@@ -593,7 +593,7 @@ function NuevoEncargoInner() {
 
             <div className={cn('space-y-3', adicionDe && 'hidden')}>
             <div>
-              <label className="block text-2xs font-semibold uppercase text-wood-700 mb-1">
+              <label className="block text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                 Día de entrega *
               </label>
               <input
@@ -606,7 +606,7 @@ function NuevoEncargoInner() {
             </div>
 
             <div>
-              <label className="block text-2xs font-semibold uppercase text-wood-700 mb-1">
+              <label className="block text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                 Horario *
               </label>
               <div className="flex gap-1 mb-1.5">
@@ -665,7 +665,7 @@ function NuevoEncargoInner() {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-2xs font-semibold uppercase text-wood-700 mb-1">
+                <label className="block text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                   Nombre *
                 </label>
                 <input
@@ -676,7 +676,7 @@ function NuevoEncargoInner() {
                 />
               </div>
               <div>
-                <label className="block text-2xs font-semibold uppercase text-wood-700 mb-1">
+                <label className="block text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                   Teléfono *
                 </label>
                 <input
@@ -689,7 +689,7 @@ function NuevoEncargoInner() {
             </div>
 
             <div>
-              <label className="block text-2xs font-semibold uppercase text-wood-700 mb-1">
+              <label className="block text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                 Entrega *
               </label>
               <div className="flex gap-1">
@@ -713,7 +713,7 @@ function NuevoEncargoInner() {
 
             {tipoEntrega === 'ENVIO' && (
               <div>
-                <label className="block text-2xs font-semibold uppercase text-wood-700 mb-1">
+                <label className="block text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                   Dirección *
                 </label>
                 <input
@@ -751,7 +751,7 @@ function NuevoEncargoInner() {
                 En una adición no se pregunta: sale por la del encargo original. */}
             {!adicionDe && (
               <div className="pt-1">
-                <label className="text-2xs uppercase tracking-wide text-wood-700 font-semibold">
+                <label className="text-2xs first-letter:uppercase text-wood-700 font-semibold">
                   Imprimir comanda en
                 </label>
                 <div className="grid grid-cols-3 gap-1.5 mt-1">
@@ -930,7 +930,7 @@ function ConfigProductoModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="card w-full max-w-md p-4 shadow-modal border-t-4 border-wood-700" onClick={(e) => e.stopPropagation()}>
         <h3 className="font-display text-md text-wood-900 mb-2">{producto.nombre}</h3>
         {cargando ? (
@@ -940,7 +940,7 @@ function ConfigProductoModal({
             {/* Sabor del producto (si tiene) */}
             {opciones.length > 0 && (
               <div>
-                <div className="text-2xs font-semibold uppercase tracking-wider text-wood-700 mb-1">
+                <div className="text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                   Sabor *
                 </div>
                 <div className="divide-y divide-cream-200 border border-cream-200 rounded-md">
@@ -965,7 +965,7 @@ function ConfigProductoModal({
             {/* Salsa incluida (porciones calientes) — igual que el cargar-pedido */}
             {producto.incluyeSalsa && (
               <div>
-                <div className="text-2xs font-semibold uppercase tracking-wider text-wood-700 mb-1">
+                <div className="text-2xs font-semibold first-letter:uppercase text-wood-700 mb-1">
                   Salsa {producto.incluyeSalsa === 'SIMPLE' ? 'simple' : 'especial'} (incluida)
                 </div>
                 <div className="divide-y divide-cream-200 border border-cream-200 rounded-md">

@@ -17,6 +17,7 @@ out/
 # en el repo para que CI pueda compilar el installer).
 !apps/desktop/build/
 apps/desktop/build/*
+!apps/desktop/build/icon.ico
 !apps/desktop/build/installer.nsh
 
 # Env

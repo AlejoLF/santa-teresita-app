@@ -184,7 +184,7 @@ export function ActividadProveedores({
                     </span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded uppercase tracking-wider', bc.cls)}>
+                        <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded first-letter:uppercase', bc.cls)}>
                           {bc.label}
                         </span>
                         {!proveedorId && <span className="text-sm font-medium text-ink-900 truncate">{f.proveedorNombre}</span>}
@@ -192,7 +192,7 @@ export function ActividadProveedores({
                           {f.descripcion}
                         </span>
                         {be && (
-                          <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded uppercase tracking-wider', be.cls)}>
+                          <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded first-letter:uppercase', be.cls)}>
                             {be.label}
                           </span>
                         )}

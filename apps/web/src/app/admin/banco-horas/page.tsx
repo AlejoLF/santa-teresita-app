@@ -122,7 +122,7 @@ export default function BancoHorasPage() {
 
       <section className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Empleado</th>
               <th className="text-left px-4 py-2">Categoría</th>
@@ -204,7 +204,7 @@ export default function BancoHorasPage() {
           {totales && (
             <tfoot className="bg-surface-sunken border-t border-cream-300">
               <tr className="font-medium">
-                <td colSpan={4} className="px-4 py-3 text-2xs uppercase tracking-wider text-ink-500">
+                <td colSpan={4} className="px-4 py-3 text-2xs first-letter:uppercase text-ink-500">
                   Total adeudado
                 </td>
                 <td className="px-4 py-3 text-right">
@@ -251,7 +251,7 @@ export default function BancoHorasPage() {
           ))}
           {totales && (
             <div className="p-3 bg-surface-sunken flex items-center justify-between">
-              <span className="text-2xs uppercase tracking-wider text-ink-500">Total</span>
+              <span className="text-2xs first-letter:uppercase text-ink-500">Total</span>
               <MoneyAmount value={totales.saldo} className="text-base font-medium" />
             </div>
           )}

@@ -68,7 +68,7 @@ export function ObservacionEditable({
     return (
       <div className="mt-1 px-2.5 py-1.5 bg-saffron-100 border-l-4 border-saffron-600 rounded-r">
         <div className="flex items-center justify-between mb-1">
-          <span className="text-2xs font-bold uppercase tracking-widest text-saffron-600">
+          <span className="text-2xs font-bold first-letter:uppercase text-saffron-600">
             Observación
           </span>
           <span className="text-2xs text-ink-500">Enter ↵ guarda · Esc cancela</span>
@@ -150,7 +150,7 @@ export function ObservacionEditable({
       title="Click para editar la observación"
     >
       <div className="flex items-center justify-between">
-        <span className="text-2xs font-bold uppercase tracking-widest text-saffron-600">
+        <span className="text-2xs font-bold first-letter:uppercase text-saffron-600">
           ⚠ Observación
         </span>
         <span className="text-2xs text-ink-500">✏️</span>

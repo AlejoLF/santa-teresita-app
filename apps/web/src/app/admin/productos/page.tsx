@@ -362,7 +362,7 @@ function ProductosTab() {
       {/* Tabla (desktop) */}
       <section className="card overflow-hidden hidden md:block">
         <table className="w-full text-sm">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Producto</th>
               <th className="text-left px-4 py-2">Categoría / Tipo</th>
@@ -426,7 +426,7 @@ function ProductosTab() {
                 <td className="px-4 py-3 text-center">
                   <span
                     className={cn(
-                      'text-2xs font-medium px-2 py-0.5 rounded uppercase tracking-wider',
+                      'text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase',
                       p.activo
                         ? 'bg-basil-100 text-basil-600'
                         : 'bg-cream-200 text-ink-500',
@@ -509,7 +509,7 @@ function ProductosTab() {
               </span>
               <span
                 className={cn(
-                  'text-2xs font-medium px-2 py-0.5 rounded uppercase tracking-wider shrink-0',
+                  'text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase shrink-0',
                   p.activo ? 'bg-basil-100 text-basil-600' : 'bg-cream-200 text-ink-500',
                 )}
               >
@@ -710,7 +710,7 @@ function ProductoEditModal({
   }, [tiposProducto]);
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col shadow-modal">
         <header className="px-5 py-4 border-b border-cream-300 flex justify-between items-start">
           <div>
@@ -1042,7 +1042,7 @@ function SaboresEditor({
 
   return (
     <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
-      <div className="text-2xs text-ink-500 uppercase tracking-wider">
+      <div className="text-2xs text-ink-500 first-letter:uppercase">
         {grupo
           ? `Grupo: ${grupo.nombre}${grupo.obligatorio ? ' · obligatorio' : ''}`
           : `Sin grupo de sabores · al agregar el primero se crea uno automático`}
@@ -1118,7 +1118,7 @@ function SaboresEditor({
       )}
 
       <div className="border-t border-cream-300 pt-3 mt-3">
-        <div className="text-2xs uppercase tracking-wider text-teresita-700 font-medium mb-2">
+        <div className="text-2xs first-letter:uppercase text-teresita-700 font-medium mb-2">
           Agregar sabor nuevo
         </div>
         <div className="flex gap-2">
@@ -1231,7 +1231,7 @@ function GrupoNuevoForm({
 
   return (
     <div className="p-3 border border-cream-300 rounded-md bg-cream-100/40 space-y-2">
-      <div className="text-2xs uppercase tracking-wider text-teresita-700 font-medium">
+      <div className="text-2xs first-letter:uppercase text-teresita-700 font-medium">
         Crear grupo de modificadores
       </div>
       <div className="flex gap-2">
@@ -1528,7 +1528,7 @@ function ModificadoresManager({ productoId }: { productoId: string }) {
                   <span className="text-sm font-medium text-ink-900">{a.grupo.nombre}</span>
                   <span
                     className={cn(
-                      'text-2xs px-1.5 py-0.5 rounded uppercase tracking-wide',
+                      'text-2xs px-1.5 py-0.5 rounded first-letter:uppercase',
                       a.origen === 'TIPO'
                         ? 'bg-cream-200 text-ink-500'
                         : 'bg-teresita-100 text-teresita-700',
@@ -1580,7 +1580,7 @@ function ModificadoresManager({ productoId }: { productoId: string }) {
           ))}
 
           <div className="border-t border-cream-200 pt-3 space-y-2">
-            <div className="text-2xs uppercase tracking-wider text-ink-500">Aplicar grupo existente</div>
+            <div className="text-2xs first-letter:uppercase text-ink-500">Aplicar grupo existente</div>
             <div className="flex gap-2">
               <select
                 value={grupoSel}
@@ -1933,7 +1933,7 @@ function ComboFormModal({
 
   return (
     <div
-      className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div
@@ -2086,7 +2086,7 @@ function ComboFormModal({
               🗓️ ¿Cuándo aparece esta promo en PEDIDOS?
             </div>
             <div>
-              <label className="block text-2xs uppercase tracking-wide text-ink-500 mb-1">
+              <label className="block text-2xs first-letter:uppercase text-ink-500 mb-1">
                 Días (ninguno = todos los días)
               </label>
               <div className="flex flex-wrap gap-1.5">
@@ -2115,7 +2115,7 @@ function ComboFormModal({
               </div>
             </div>
             <div>
-              <label className="block text-2xs uppercase tracking-wide text-ink-500 mb-1">
+              <label className="block text-2xs first-letter:uppercase text-ink-500 mb-1">
                 Turnos (ninguno = todos los turnos)
               </label>
               <div className="flex gap-1.5">
@@ -2214,7 +2214,7 @@ function CrearModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="card w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col shadow-modal">
         <header className="px-5 py-4 border-b border-cream-300 flex items-start justify-between">
           <div className="flex items-center gap-3">
@@ -2641,7 +2641,7 @@ function FormProducto({
           </select>
           {crearCatOpen && (
             <div className="mt-2 p-3 border border-cream-300 rounded-md bg-cream-100/40 space-y-2">
-              <div className="text-2xs uppercase tracking-wider text-teresita-700 font-medium">
+              <div className="text-2xs first-letter:uppercase text-teresita-700 font-medium">
                 Crear nueva categoría
               </div>
               <div className="flex gap-2">
@@ -2717,7 +2717,7 @@ function FormProducto({
           </select>
           {crearSubcatOpen && categoriaId && (
             <div className="mt-2 p-3 border border-cream-300 rounded-md bg-cream-100/40 space-y-2">
-              <div className="text-2xs uppercase tracking-wider text-teresita-700 font-medium">
+              <div className="text-2xs first-letter:uppercase text-teresita-700 font-medium">
                 Crear sub-categoría dentro de{' '}
                 <span className="text-ink-700">
                   {categoriasOrdenadas.find((c) => c.id === categoriaId)?.nombre}
@@ -3072,7 +3072,7 @@ function GestionarCategoriasModal({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[80vh] overflow-auto">
         <div className="flex items-center justify-between px-5 py-3 border-b border-cream-200">
           <h2 className="font-display text-md text-ink-900">Gestionar categorías</h2>

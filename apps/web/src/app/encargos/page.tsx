@@ -466,18 +466,18 @@ function EncargoCard({
         </span>
         <span className="flex items-center gap-1 flex-wrap justify-end">
           {retirado && (
-            <span className="px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide bg-basil-100 text-basil-600">
+            <span className="px-2 py-0.5 rounded text-2xs font-bold first-letter:uppercase bg-basil-100 text-basil-600">
               ✅ Retirado
             </span>
           )}
           {!retirado && atrasado && (
-            <span className="px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide bg-pomodoro-100 text-pomodoro-600">
+            <span className="px-2 py-0.5 rounded text-2xs font-bold first-letter:uppercase bg-pomodoro-100 text-pomodoro-600">
               ⚠️ Atrasado
             </span>
           )}
           <span
             className={cn(
-              'px-2 py-0.5 rounded text-2xs font-bold uppercase tracking-wide',
+              'px-2 py-0.5 rounded text-2xs font-bold first-letter:uppercase',
               e.estadoCobro === 'COBRADO'
                 ? 'bg-basil-100 text-basil-600'
                 : e.estadoCobro === 'SENADO'

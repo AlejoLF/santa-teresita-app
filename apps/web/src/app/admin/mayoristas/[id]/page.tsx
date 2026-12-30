@@ -1,5 +1,6 @@
 'use client';
 
+import { logoParaImprimir } from '@/components/Marca';
 import { use, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import {
@@ -129,8 +130,7 @@ function documentoHtml(o: {
     body{font-family:system-ui,sans-serif;padding:24px 28px 60px;color:#1a1a1a}
     /* Membrete de la fábrica — centrado a página */
     .membrete{text-align:center;margin-bottom:18px;padding-bottom:12px;border-bottom:2px solid #1a1a1a}
-    .membrete .nombre{font-size:20px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
-    .membrete .desc{font-size:12px;color:#555;margin-top:2px}
+    .membrete .desc{font-size:12px;color:#555;margin-top:8px}
     .membrete .dir{font-size:12px;color:#555;margin-top:1px}
     h1{font-size:16px;margin:0 0 4px} .sub{color:#666;font-size:12px;margin-bottom:14px}
     .remito{margin-bottom:14px;break-inside:avoid}
@@ -148,7 +148,7 @@ function documentoHtml(o: {
     </style></head>
     <body>
     <div class="membrete">
-      <div class="nombre">Santa Teresita Pastas</div>
+      ${logoParaImprimir(190)}
       <div class="desc">Fábrica de pastas artesanales</div>
       <div class="dir">Av. 44 e/ 12 y Plaza Paso · La Plata, Buenos Aires</div>
     </div>
@@ -315,7 +315,7 @@ export default function MayoristaDetallePage({
             <h1 className="font-display text-xl text-ink-900">
               {c.nombre}
               {!c.activo && (
-                <span className="ml-2 text-2xs text-ink-500 uppercase">(inactivo)</span>
+                <span className="ml-2 text-2xs text-ink-500 first-letter:uppercase">(inactivo)</span>
               )}
             </h1>
             <p className="text-sm text-ink-500">
@@ -341,7 +341,7 @@ export default function MayoristaDetallePage({
       {/* KPIs cuenta corriente */}
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Saldo adeudado</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Saldo adeudado</div>
           <MoneyAmount
             value={data.saldo}
             hero
@@ -350,11 +350,11 @@ export default function MayoristaDetallePage({
           />
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Total remitado</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Total remitado</div>
           <MoneyAmount value={data.totales.remitado} hero fit className="text-lg text-ink-900" />
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Total cobrado</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Total cobrado</div>
           <MoneyAmount value={data.totales.cobrado} hero fit className="text-lg text-basil-600" />
         </div>
       </section>
@@ -393,7 +393,7 @@ export default function MayoristaDetallePage({
         <h2 className="font-display text-md text-ink-900 mb-2">Resumen para facturar</h2>
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="block text-2xs uppercase text-ink-500 mb-1">Desde</label>
+            <label className="block text-2xs first-letter:uppercase text-ink-500 mb-1">Desde</label>
             <input
               type="date"
               value={desde}
@@ -402,7 +402,7 @@ export default function MayoristaDetallePage({
             />
           </div>
           <div>
-            <label className="block text-2xs uppercase text-ink-500 mb-1">Hasta</label>
+            <label className="block text-2xs first-letter:uppercase text-ink-500 mb-1">Hasta</label>
             <input
               type="date"
               value={hasta}
@@ -449,7 +449,7 @@ export default function MayoristaDetallePage({
         ) : (
           <>
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2">Remito</th>
                 <th className="text-left px-4 py-2">Fecha</th>
@@ -484,7 +484,7 @@ export default function MayoristaDetallePage({
                       className={cn(r.estado === 'ANULADO' && 'line-through')}
                     />
                   </td>
-                  <td className="px-4 py-2 text-center text-2xs uppercase tracking-wider">
+                  <td className="px-4 py-2 text-center text-2xs first-letter:uppercase">
                     <EstadoRemitoBadge remito={r} />
                   </td>
                   {/* Imprimir está SIEMPRE disponible, incluso anulado: el papel
@@ -542,7 +542,7 @@ export default function MayoristaDetallePage({
                       value={r.total}
                       className={cn(r.estado === 'ANULADO' && 'line-through')}
                     />
-                    <div className="text-2xs uppercase tracking-wider">
+                    <div className="text-2xs first-letter:uppercase">
                       <EstadoRemitoBadge remito={r} />
                     </div>
                     <div className="flex items-center justify-end gap-2 mt-0.5">
@@ -581,7 +581,7 @@ export default function MayoristaDetallePage({
         ) : (
           <>
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2">Fecha</th>
                 <th className="text-left px-4 py-2">Cuenta</th>
@@ -765,7 +765,7 @@ function ModalCobro({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Registrar cobro</h2>
 
@@ -955,7 +955,7 @@ function ModalEditar({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-lg p-5 shadow-modal max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Editar empresa</h2>
         <div className="space-y-3">
@@ -1094,7 +1094,7 @@ function ModalRemito({
   const editable = remito.estado === 'PENDIENTE';
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-2xl p-5 shadow-modal max-h-[90vh] flex flex-col">
         <header className="flex items-start justify-between gap-3 mb-3">
           <div>
@@ -1114,7 +1114,7 @@ function ModalRemito({
             </p>
           ) : (
             <table className="w-full text-sm">
-              <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+              <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                 <tr>
                   <th className="text-left py-2">Producto</th>
                   <th className="text-right py-2">Cant.</th>

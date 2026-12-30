@@ -27,7 +27,8 @@
 // respuestas JSON con datos de admin en el Cache Storage del navegador sin
 // ningún beneficio (en la nube el API no funciona offline), y ante cualquier
 // fallo de red servía datos viejos como si fueran actuales.
-const CACHE_VERSION = 'v3';
+// v4 (30/12): logo nuevo — que el manifest y los iconos viejos no queden guardados.
+const CACHE_VERSION = 'v4';
 const SHELL_CACHE = `sta-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `sta-static-${CACHE_VERSION}`;
 

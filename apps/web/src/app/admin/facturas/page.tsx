@@ -115,7 +115,7 @@ export default function FacturasInboxPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-ink-900 font-medium truncate">{f.proveedor.nombre}</span>
                         {esOcr && <span className="text-2xs" title="Cargada por OCR">🧾</span>}
-                        <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded uppercase tracking-wider', badge.cls)}>{badge.label}</span>
+                        <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded first-letter:uppercase', badge.cls)}>{badge.label}</span>
                       </div>
                       <div className="text-2xs text-ink-500 font-mono">
                         {f.tipoComprobante.replace('_', ' ')} {f.puntoVenta ? `${f.puntoVenta}-` : ''}

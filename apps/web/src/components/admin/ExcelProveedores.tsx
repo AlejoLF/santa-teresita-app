@@ -291,7 +291,7 @@ function PanelDeudas({ habilitado }: { habilitado: boolean }) {
           {r.celdas.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+                <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                   <tr>
                     <th className="text-left px-2 py-1.5">Proveedor (fila)</th>
                     <th className="text-left px-2 py-1.5">Celda</th>
@@ -543,7 +543,7 @@ function PanelCompras({ habilitado }: { habilitado: boolean }) {
             {cant.celdas.length > 0 && (
               <div className="overflow-x-auto max-h-80">
                 <table className="w-full text-sm">
-                  <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+                  <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                     <tr>
                       <th className="text-left px-2 py-1.5">Producto</th>
                       <th className="text-left px-2 py-1.5">Proveedor</th>

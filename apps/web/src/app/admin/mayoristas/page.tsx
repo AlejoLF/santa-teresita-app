@@ -66,7 +66,7 @@ export default function MayoristasPage() {
 
       {clientes.length > 0 && (
         <section className="card p-4 flex items-baseline justify-between">
-          <span className="text-sm text-ink-500 uppercase tracking-wide">Total adeudado</span>
+          <span className="text-sm text-ink-500 first-letter:uppercase">Total adeudado</span>
           <MoneyAmount
             value={totalAdeudado.toFixed(2)}
             className={cn('text-lg', totalAdeudado > 0 ? 'text-pomodoro-600' : 'text-basil-600')}
@@ -80,7 +80,7 @@ export default function MayoristasPage() {
 
       <section className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Empresa</th>
               <th className="text-left px-4 py-2">Lista de precios</th>
@@ -236,7 +236,7 @@ function ModalNuevoCliente({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-lg p-5 shadow-modal max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Nueva empresa (mayorista)</h2>
 

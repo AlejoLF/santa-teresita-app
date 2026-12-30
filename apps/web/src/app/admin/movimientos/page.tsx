@@ -337,15 +337,15 @@ export default function AdminMovimientosPage() {
       {data && (
         <section className="grid grid-cols-3 gap-2 sm:gap-4">
           <div className="card p-3 sm:p-4 min-w-0">
-            <div className="text-xs text-ink-500 uppercase tracking-wide">Ingresos</div>
+            <div className="text-xs text-ink-500 first-letter:uppercase">Ingresos</div>
             <MoneyAmount value={data.sumas.ingresos} fit className="text-lg text-basil-600" />
           </div>
           <div className="card p-3 sm:p-4 min-w-0">
-            <div className="text-xs text-ink-500 uppercase tracking-wide">Egresos</div>
+            <div className="text-xs text-ink-500 first-letter:uppercase">Egresos</div>
             <MoneyAmount value={data.sumas.egresos} fit className="text-lg text-pomodoro-600" />
           </div>
           <div className="card p-3 sm:p-4 min-w-0">
-            <div className="text-xs text-ink-500 uppercase tracking-wide">Neto</div>
+            <div className="text-xs text-ink-500 first-letter:uppercase">Neto</div>
             <MoneyAmount
               value={data.sumas.neto}
               fit
@@ -500,7 +500,7 @@ export default function AdminMovimientosPage() {
       {/* Tabla */}
       <section className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Fecha</th>
               <th className="text-left px-4 py-2">Tipo</th>
@@ -609,7 +609,7 @@ export default function AdminMovimientosPage() {
                   <td className="px-4 py-2 text-center">
                     <span
                       className={cn(
-                        'text-2xs font-medium uppercase tracking-wider',
+                        'text-2xs font-medium first-letter:uppercase',
                         m.estado === 'CONFIRMADO' && 'text-basil-600',
                         m.estado === 'ANULADO' && 'text-pomodoro-600',
                         m.estado === 'PENDIENTE' && 'text-saffron-600',
@@ -727,7 +727,7 @@ export default function AdminMovimientosPage() {
                     />
                     <div
                       className={cn(
-                        'text-2xs uppercase tracking-wider',
+                        'text-2xs first-letter:uppercase',
                         m.estado === 'CONFIRMADO' && 'text-basil-600',
                         m.estado === 'ANULADO' && 'text-pomodoro-600',
                         m.estado === 'PENDIENTE' && 'text-saffron-600',
@@ -1246,7 +1246,7 @@ function FormNuevoMovimiento({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-lg shadow-modal max-h-[90vh] flex flex-col">
         <header className="px-5 py-4 border-b border-cream-300 flex justify-between items-center">
           <h2 className="font-display text-lg text-teresita-700">Nuevo movimiento</h2>
@@ -1349,7 +1349,7 @@ function FormNuevoMovimiento({
               </>
             ) : (
               <div className="rounded-md border border-teresita-700/40 bg-teresita-50/50 p-3 space-y-2">
-                <div className="text-2xs uppercase tracking-wider text-teresita-700 font-semibold">
+                <div className="text-2xs first-letter:uppercase text-teresita-700 font-semibold">
                   Nueva categoría
                 </div>
                 <input
@@ -1394,7 +1394,7 @@ function FormNuevoMovimiento({
           {/* Sub-form para Insumos / Pago a proveedor */}
           {esCategoriaProveedor && (
             <div className="rounded-md border border-saffron-600/40 bg-saffron-100/40 p-3 space-y-3">
-              <div className="text-2xs uppercase tracking-wider text-saffron-600 font-semibold">
+              <div className="text-2xs first-letter:uppercase text-saffron-600 font-semibold">
                 Pago a proveedor
               </div>
               <div>
@@ -1486,7 +1486,7 @@ function FormNuevoMovimiento({
               {proveedorId && facturasProv.length > 0 && (
                 <div className="bg-white rounded-md border border-cream-300 p-2.5 space-y-2">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-2xs uppercase tracking-wider text-ink-500 font-semibold">
+                    <span className="text-2xs first-letter:uppercase text-ink-500 font-semibold">
                       ¿De qué facturas se descuenta?
                     </span>
                     <button
@@ -1622,7 +1622,7 @@ function FormNuevoMovimiento({
           {/* Sub-form para Sueldos / Adelanto a empleado */}
           {esCategoriaSueldo && (
             <div className="rounded-md border border-pomodoro-100 bg-pomodoro-50/40 p-3 space-y-3">
-              <div className="text-2xs uppercase tracking-wider text-pomodoro-600 font-semibold">
+              <div className="text-2xs first-letter:uppercase text-pomodoro-600 font-semibold">
                 Pago a empleado · desglose por concepto
               </div>
               <div>

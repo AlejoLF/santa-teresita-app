@@ -179,7 +179,7 @@ function ModalNuevaCategoria({ onClose, onHecho }: { onClose: () => void; onHech
   const [valor, setValor] = useState('');
   const [error, setError] = useState<string | null>(null);
   return (
-    <div className="fixed inset-0 bg-ink-900/40 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       <div className="card p-4 w-full max-w-sm space-y-3">
         <h2 className="font-display text-lg text-ink-900">Nueva categoría</h2>
         <label className="block text-2xs text-ink-500">
@@ -235,7 +235,7 @@ function ModalNuevoTipo({ onClose, onHecho }: { onClose: () => void; onHecho: ()
   const [valor, setValor] = useState('1.5');
   const [error, setError] = useState<string | null>(null);
   return (
-    <div className="fixed inset-0 bg-ink-900/40 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       <div className="card p-4 w-full max-w-sm space-y-3">
         <h2 className="font-display text-lg text-ink-900">Nuevo tipo de hora</h2>
         <label className="block text-2xs text-ink-500">
@@ -360,7 +360,7 @@ function ModalCambiarValor({
   const dif = impacto ? Number(impacto.diferencia) : 0;
 
   return (
-    <div className="fixed inset-0 bg-ink-900/40 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       <div className="card p-4 w-full max-w-sm space-y-3">
         <h2 className="font-display text-lg text-ink-900">{categoria.nombre}</h2>
         <label className="block text-2xs text-ink-500">

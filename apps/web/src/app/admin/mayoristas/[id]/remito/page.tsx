@@ -465,7 +465,7 @@ function EditorRemito({ clienteId: id }: { clienteId: string }) {
               placeholder="Observaciones del remito (opcional)"
             />
             <div className="flex items-center justify-between">
-              <span className="text-sm text-ink-500 uppercase tracking-wide">Total</span>
+              <span className="text-sm text-ink-500 first-letter:uppercase">Total</span>
               <MoneyAmount value={total.toFixed(2)} hero className="text-lg text-teresita-700" />
             </div>
             {/* Cobrar en el momento. Antes había que guardar el remito, volver
@@ -603,7 +603,7 @@ function ModalSabores({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink-900/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 z-50 bg-black/40 flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onCancel}
     >
       <div

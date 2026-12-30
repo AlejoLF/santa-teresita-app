@@ -1,5 +1,6 @@
 'use client';
 
+import { Marca } from '@/components/Marca';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 
@@ -44,22 +45,23 @@ export function AcercaDe() {
     <div className="card p-5 border-l-4 border-ink-500">
       <div className="flex items-start gap-3 mb-3">
         <span className="text-2xl">ℹ️</span>
-        <div>
+        <div className="flex-1">
           <h3 className="font-display text-md text-ink-900">Acerca de Santa Teresita</h3>
           <p className="text-xs text-ink-500">
             Información de versión instalada — útil para reportar bugs
           </p>
         </div>
+        <Marca version="completo" className="hidden sm:block w-44" />
       </div>
 
       <dl className="text-sm space-y-1 ml-9">
         <div className="grid grid-cols-[140px_1fr] gap-2">
-          <dt className="text-ink-500 text-xs uppercase tracking-wider">App (.exe)</dt>
+          <dt className="text-ink-500 text-xs first-letter:uppercase">App (.exe)</dt>
           <dd className="font-mono text-ink-900">{apiVersion}</dd>
         </div>
         {apiTime && (
           <div className="grid grid-cols-[140px_1fr] gap-2">
-            <dt className="text-ink-500 text-xs uppercase tracking-wider">API arranque</dt>
+            <dt className="text-ink-500 text-xs first-letter:uppercase">API arranque</dt>
             <dd className="font-mono text-ink-700 text-2xs">
               {new Date(apiTime).toLocaleString('es-AR', {
                 timeZone: 'America/Argentina/Buenos_Aires',
@@ -69,7 +71,7 @@ export function AcercaDe() {
         )}
         {sha && (
           <div className="grid grid-cols-[140px_1fr] gap-2">
-            <dt className="text-ink-500 text-xs uppercase tracking-wider">UI commit</dt>
+            <dt className="text-ink-500 text-xs first-letter:uppercase">UI commit</dt>
             <dd className="font-mono text-ink-900">
               <a
                 href={`https://github.com/AlejoLF/santa-teresita-app/commit/${process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA}`}
@@ -85,13 +87,13 @@ export function AcercaDe() {
         )}
         {message && (
           <div className="grid grid-cols-[140px_1fr] gap-2">
-            <dt className="text-ink-500 text-xs uppercase tracking-wider">UI mensaje</dt>
+            <dt className="text-ink-500 text-xs first-letter:uppercase">UI mensaje</dt>
             <dd className="text-ink-700 text-2xs italic">{message}</dd>
           </div>
         )}
         {deployTime && (
           <div className="grid grid-cols-[140px_1fr] gap-2">
-            <dt className="text-ink-500 text-xs uppercase tracking-wider">UI deploy</dt>
+            <dt className="text-ink-500 text-xs first-letter:uppercase">UI deploy</dt>
             <dd className="font-mono text-ink-700 text-2xs">
               {new Date(deployTime).toLocaleString('es-AR', {
                 timeZone: 'America/Argentina/Buenos_Aires',

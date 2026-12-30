@@ -113,7 +113,7 @@ export default function ExportacionPage() {
         {enDesktop === true && (
           <div className="space-y-3">
             <div className="rounded-lg border border-cream-300 bg-cream-50 px-4 py-3">
-              <p className="text-2xs uppercase tracking-wider text-ink-500 mb-1">Carpeta actual</p>
+              <p className="text-2xs first-letter:uppercase text-ink-500 mb-1">Carpeta actual</p>
               <p className="font-mono text-sm text-ink-900 break-all">
                 {carpeta ?? 'Descargas (la que trae Windows)'}
               </p>

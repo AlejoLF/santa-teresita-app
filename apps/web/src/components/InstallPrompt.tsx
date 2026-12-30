@@ -16,7 +16,7 @@ import { usePathname } from 'next/navigation';
  *     "Compartir → Agregar a inicio".
  *   - Se auto-abre UNA vez (se recuerda en localStorage). Se puede reabrir desde
  *     el header/sidebar despachando el evento `sta:install-open`.
- *   - Pill flotante "📱 Usar como app" solo en /login (ahí el fondo está libre);
+ *   - Botón flotante "📱" solo en /login, en una esquina (abajo taparía el teclado);
  *     dentro de la app se reabre desde el header/sidebar.
  *
  * Para reabrir desde cualquier botón:
@@ -30,7 +30,7 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 };
 
-function detectStandalone(): boolean {
+export function detectStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   // En el .exe de escritorio (Electron) la app YA está instalada → nunca tiene
   // sentido el cartel "Usar como app". Lo tratamos como standalone para ocultarlo.
@@ -135,9 +135,12 @@ export function InstallPrompt() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="fixed z-40 left-1/2 -translate-x-1/2 bottom-[calc(env(safe-area-inset-bottom)+1.25rem)] bg-white border border-cream-300 shadow-lg text-teresita-700 text-sm font-semibold px-4 py-2.5 rounded-full flex items-center gap-2 active:bg-cream-100"
+          aria-label="Usar como app"
+          title="Usar como app"
+          className="fixed z-40 right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] sm:top-auto sm:right-6 sm:bottom-6 bg-white border border-cream-300 shadow-lg text-teresita-700 text-sm font-semibold p-3 sm:px-4 sm:py-2.5 rounded-full flex items-center gap-2 active:bg-cream-100"
         >
-          <span aria-hidden>📱</span> Usar como app
+          <span aria-hidden>📱</span>
+          <span className="hidden sm:inline">Usar como app</span>
         </button>
       )}
 
@@ -154,9 +157,8 @@ export function InstallPrompt() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start gap-3 mb-3">
-              <div className="shrink-0 w-11 h-11 rounded-xl bg-teresita-50 flex items-center justify-center text-2xl">
-                📱
-              </div>
+              {/* Así se va a ver el icono en la pantalla de inicio. */}
+              <img src="/icon-192.png" alt="" className="shrink-0 w-12 h-12 rounded-xl border border-cream-200" />
               <h2 className="font-display text-lg text-ink-900 leading-snug flex-1 pt-0.5">
                 Usá esto como una app
               </h2>
@@ -204,6 +206,11 @@ export function InstallPrompt() {
                   Tocá el botón <span className="font-semibold">Compartir</span>{' '}
                   (el cuadradito con la flecha hacia arriba) y elegí{' '}
                   <span className="font-semibold">«Agregar a inicio»</span>.
+                </p>
+                <p className="text-xs text-ink-700 mt-1.5">
+                  ¿Ves una ✕ y la dirección web arriba? Entraste desde un link de otra app.
+                  Tocá primero la <span className="font-semibold">brújula</span> de abajo a la
+                  derecha para pasar a Safari, y ahí hacé lo de arriba.
                 </p>
               </div>
             </div>

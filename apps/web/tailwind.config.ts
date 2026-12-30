@@ -1,90 +1,27 @@
 import type { Config } from 'tailwindcss';
+import { coloresPara, variablesDeColor } from './src/tema/colores';
 
 /**
  * Design tokens de Santa Teresita Pastas.
- * Mapean a CSS variables (definidas en globals.css) para soportar dark mode futuro.
- * SPEC §7.2.
+ * Los colores (claro y oscuro) viven en src/tema/colores.ts. SPEC §7.2.
  */
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
+  darkMode: ['selector', '[data-tema="oscuro"]'],
   theme: {
     extend: {
-      colors: {
-        // Marca
-        teresita: {
-          50: 'var(--green-teresita-50)',
-          100: 'var(--green-teresita-100)',
-          300: 'var(--green-teresita-300)',
-          500: 'var(--green-teresita-500)',
-          700: 'var(--green-teresita-700)',
-          900: 'var(--green-teresita-900)',
-        },
-        cream: {
-          50: 'var(--cream-50)',
-          100: 'var(--cream-100)',
-          200: 'var(--cream-200)',
-          300: 'var(--cream-300)',
-        },
-        // Madera — identidad de la pestaña de ENCARGOS (marrón, no el verde
-        // teresita), para que los empleados no la confundan con el POS normal.
-        wood: {
-          50: 'var(--wood-50)',
-          100: 'var(--wood-100)',
-          200: 'var(--wood-200)',
-          300: 'var(--wood-300)',
-          500: 'var(--wood-500)',
-          600: 'var(--wood-600)',
-          700: 'var(--wood-700)',
-          900: 'var(--wood-900)',
-        },
-        // Acero — identidad del panel ADMIN (celeste opaco, sobrio).
-        steel: {
-          50: 'var(--steel-50)',
-          100: 'var(--steel-100)',
-          200: 'var(--steel-200)',
-          300: 'var(--steel-300)',
-          500: 'var(--steel-500)',
-          600: 'var(--steel-600)',
-          700: 'var(--steel-700)',
-          900: 'var(--steel-900)',
-        },
-        ink: {
-          900: 'var(--ink-900)',
-          700: 'var(--ink-700)',
-          500: 'var(--ink-500)',
-          300: 'var(--ink-300)',
-        },
-        pomodoro: {
-          100: 'var(--pomodoro-100)',
-          600: 'var(--pomodoro-600)',
-        },
-        basil: {
-          100: 'var(--basil-100)',
-          600: 'var(--basil-600)',
-        },
-        saffron: {
-          100: 'var(--saffron-100)',
-          600: 'var(--saffron-600)',
-        },
-        ocean: {
-          100: 'var(--ocean-100)',
-          600: 'var(--ocean-600)',
-        },
-        // Alias semánticos
-        surface: {
-          app: 'var(--surface-app)',
-          'app-vendedor': 'var(--surface-app-vendedor)',
-          'app-encargos': 'var(--surface-app-encargos)',
-          'app-admin': 'var(--surface-app-admin)',
-          card: 'var(--surface-card)',
-          elevated: 'var(--surface-elevated)',
-          sunken: 'var(--surface-sunken)',
-        },
-      },
+      colors: coloresPara('letra'),
+      backgroundColor: coloresPara('fondo'),
+      gradientColorStops: coloresPara('fondo'),
+      borderColor: coloresPara('borde'),
+      divideColor: coloresPara('borde'),
+      ringColor: coloresPara('borde'),
       fontFamily: {
         display: ['var(--font-display)', 'serif'],
         body: ['var(--font-body)', 'sans-serif'],
-        mono: ['var(--font-mono)', 'monospace'],
+        // Los números van con la misma letra que el resto (alineados en columna);
+        // la letra de máquina queda para <pre> y <code>. Ver globals.css.
+        mono: ['var(--font-num)', 'sans-serif'],
       },
       fontSize: {
         // Subido (antes 11px / 12px) — la encargada se quejaba de que cuesta leer.
@@ -116,10 +53,10 @@ const config: Config = {
         'pantalla-solapas': 'calc(100vh - var(--solapas-h))',
       },
       borderRadius: {
-        sm: '4px',
-        md: '8px',
-        lg: '12px',
-        xl: '16px',
+        sm: '6px',
+        md: '10px',
+        lg: '14px',
+        xl: '18px',
         '2xl': '24px',
       },
       boxShadow: {
@@ -142,7 +79,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [variablesDeColor],
 };
 
 export default config;

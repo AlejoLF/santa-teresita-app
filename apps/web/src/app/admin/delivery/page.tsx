@@ -128,7 +128,7 @@ function EmpresasSection() {
       ) : (
         <>
           <table className="w-full text-sm mt-2 hidden md:table">
-            <thead className="text-2xs uppercase text-ink-500 border-b border-cream-300">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
               <tr>
                 <th className="text-left py-1">Empresa</th>
                 <th className="text-right py-1">Comisión</th>
@@ -298,7 +298,7 @@ function EmpresaForm({
     <div className="rounded-md border border-teresita-700/40 bg-teresita-50/40 p-3 space-y-2 mb-2">
       <div className="grid grid-cols-2 gap-2">
         <label className="space-y-1">
-          <span className="text-2xs uppercase text-ink-500">Nombre</span>
+          <span className="text-2xs first-letter:uppercase text-ink-500">Nombre</span>
           <input
             type="text"
             value={nombre}
@@ -310,7 +310,7 @@ function EmpresaForm({
           />
         </label>
         <label className="space-y-1">
-          <span className="text-2xs uppercase text-ink-500">Comisión %</span>
+          <span className="text-2xs first-letter:uppercase text-ink-500">Comisión %</span>
           <input
             type="number"
             value={comision}
@@ -416,7 +416,7 @@ function EnviosSection() {
       ) : (
         <>
           <table className="w-full text-sm mt-2 hidden md:table">
-            <thead className="text-2xs uppercase text-ink-500 border-b border-cream-300">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
               <tr>
                 <th className="text-left py-1">Tipo de envío</th>
                 <th className="text-right py-1">Precio</th>
@@ -585,7 +585,7 @@ function EnvioForm({
     <div className="rounded-md border border-saffron-600/40 bg-saffron-100/40 p-3 space-y-2 mb-2">
       <div className="grid grid-cols-2 gap-2">
         <label className="space-y-1">
-          <span className="text-2xs uppercase text-ink-500">Nombre</span>
+          <span className="text-2xs first-letter:uppercase text-ink-500">Nombre</span>
           <input
             type="text"
             value={nombre}
@@ -597,7 +597,7 @@ function EnvioForm({
           />
         </label>
         <label className="space-y-1">
-          <span className="text-2xs uppercase text-ink-500">Precio ($)</span>
+          <span className="text-2xs first-letter:uppercase text-ink-500">Precio ($)</span>
           <input
             type="number"
             value={monto}
@@ -610,7 +610,7 @@ function EnvioForm({
         </label>
       </div>
       <div className="space-y-1">
-        <span className="text-2xs uppercase text-ink-500">
+        <span className="text-2xs first-letter:uppercase text-ink-500">
           Aparece al cobrar en estos pedidos
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-1">
@@ -626,7 +626,7 @@ function EnvioForm({
           ))}
         </div>
         <p className="text-2xs text-ink-500 italic">
-          En mostrador y take-away nunca aparece — el envío es solo para entregas a domicilio.
+          En ventas del local y take-away nunca aparece — el envío es solo para entregas a domicilio.
         </p>
       </div>
       {error && <p className="text-2xs text-pomodoro-600">{error}</p>}

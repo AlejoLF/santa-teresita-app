@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal } from '@/lib/canal';
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { api, ApiError } from '@/lib/api';
@@ -102,7 +103,7 @@ export function PedidosAbiertosList({ className }: { className?: string }) {
     <div className={cn('flex flex-col h-full', className)}>
       <header className="px-4 py-3 border-b border-cream-300 bg-surface-sunken">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-md text-teresita-700">PEDIDOS ABIERTOS</h2>
+          <h2 className="font-display text-md text-ink-900">Pedidos abiertos</h2>
           <span
             className={cn(
               'text-xs font-mono px-2 py-0.5 rounded-full',
@@ -161,7 +162,7 @@ export function PedidosAbiertosList({ className }: { className?: string }) {
                 </div>
                 <div className="flex items-center justify-between text-2xs">
                   <span className="text-ink-500">
-                    {p.canal.replace('_', ' ')}
+                    {nombreCanal(p.canal)}
                     {p.pcOrigen && ` · ${p.pcOrigen}`}
                   </span>
                   <span

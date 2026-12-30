@@ -28,17 +28,17 @@ export default function AplicacionesLayout({ children }: { children: ReactNode }
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-cream-100 text-ink-700">
+    <div className="min-h-screen bg-surface-app-vendedor text-ink-700">
       <SolapasPrincipales activa="aplicaciones" />
-      <header className="bg-saffron-600 text-white px-3 lg:px-6 py-2.5 flex items-center justify-between gap-3 sticky top-solapas z-30 shadow-md">
+      <header className="bg-white border-b border-cream-200 text-saffron-600 px-3 lg:px-6 py-2.5 flex items-center justify-between gap-3 sticky top-solapas z-30">
         <Link href="/aplicaciones" className="flex items-center gap-2 min-w-0">
           <span className="text-xl">📱</span>
-          <span className="font-display text-lg tracking-tight">APPS</span>
-          <span className="text-xs opacity-80 hidden sm:inline">pedidos de RAPPI y las otras aplicaciones</span>
+          <span className="font-display text-lg text-ink-900">Apps</span>
+          <span className="text-xs text-ink-500 hidden sm:inline">pedidos de RAPPI y las otras aplicaciones</span>
         </Link>
         <div className="flex items-center gap-4 text-sm">
           {rol === 'ADMIN' && (
-            <button onClick={() => router.push('/admin/configuracion/integraciones')} className="text-white/80 hover:text-white transition-colors">
+            <button onClick={() => router.push('/admin/configuracion/integraciones')} className="text-ink-500 hover:text-ink-900 transition-colors">
               Integraciones
             </button>
           )}

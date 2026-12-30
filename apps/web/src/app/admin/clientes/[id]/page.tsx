@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal } from '@/lib/canal';
 import { use, useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { api, ApiError } from '@/lib/api';
@@ -177,19 +178,19 @@ export default function ClienteDetallePage({
       {/* Stats */}
       <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Total comprado</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Total comprado</div>
           <MoneyAmount value={data.stats.totalComprado} hero fit className="text-md text-teresita-700" />
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Ventas finalizadas</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Ventas finalizadas</div>
           <span className="hero-number text-md text-ink-900">{data.stats.ventasFinalizadas}</span>
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase">Ticket promedio</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Ticket promedio</div>
           <MoneyAmount value={data.stats.ticketPromedio} hero fit className="text-md text-ink-900" />
         </div>
         <div className="card p-4">
-          <div className="text-2xs text-ink-500 uppercase">Última venta</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Última venta</div>
           <span className="text-sm text-ink-900 font-mono">
             {data.stats.ultimaVenta
               ? new Date(data.stats.ultimaVenta).toLocaleDateString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })
@@ -220,7 +221,7 @@ export default function ClienteDetallePage({
                   <div className="flex items-baseline gap-2">
                     <span className="font-medium text-ink-900">{d.etiqueta}</span>
                     {d.esDefault && (
-                      <span className="text-2xs text-basil-600 font-medium uppercase">
+                      <span className="text-2xs text-basil-600 font-medium first-letter:uppercase">
                         ★ default
                       </span>
                     )}
@@ -276,7 +277,7 @@ export default function ClienteDetallePage({
         ) : (
           <>
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2">Fecha</th>
                 <th className="text-left px-4 py-2">Pedido</th>
@@ -309,7 +310,7 @@ export default function ClienteDetallePage({
                     </Link>
                   </td>
                   <td className="px-4 py-2 text-ink-700 text-xs">
-                    {v.canal.replace('_', ' ')}
+                    {nombreCanal(v.canal)}
                   </td>
                   <td className="px-4 py-2 text-ink-500 text-xs">
                     {v.modalidad.replace('_', ' ').toLowerCase()}
@@ -317,7 +318,7 @@ export default function ClienteDetallePage({
                   <td className="px-4 py-2 text-right">
                     <MoneyAmount value={v.total} />
                   </td>
-                  <td className="px-4 py-2 text-center text-2xs uppercase">
+                  <td className="px-4 py-2 text-center text-2xs first-letter:uppercase">
                     {v.estado === 'PROCESADA' && (
                       <span className="text-saffron-600">abierto</span>
                     )}
@@ -353,13 +354,13 @@ export default function ClienteDetallePage({
                         month: '2-digit',
                         year: '2-digit',
                       })}{' '}
-                      · {v.canal.replace('_', ' ')} ·{' '}
+                      · {nombreCanal(v.canal)} ·{' '}
                       {v.modalidad.replace('_', ' ').toLowerCase()}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
                     <MoneyAmount value={v.total} />
-                    <div className="text-2xs uppercase mt-0.5">
+                    <div className="text-2xs first-letter:uppercase mt-0.5">
                       {v.estado === 'PROCESADA' && (
                         <span className="text-saffron-600">abierto</span>
                       )}
@@ -381,7 +382,7 @@ export default function ClienteDetallePage({
 
       {c.observaciones && (
         <section className="card p-4">
-          <h3 className="text-2xs font-medium uppercase text-ink-500 mb-1">Observaciones</h3>
+          <h3 className="text-2xs font-medium first-letter:uppercase text-ink-500 mb-1">Observaciones</h3>
           <p className="text-sm text-ink-700 italic">{c.observaciones}</p>
         </section>
       )}
@@ -473,7 +474,7 @@ function ModalEditarCliente({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Editar cliente</h2>
         <div className="space-y-3">
@@ -645,7 +646,7 @@ function ModalDireccion({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">
           {isEdit ? 'Editar dirección' : 'Nueva dirección'}

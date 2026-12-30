@@ -134,16 +134,16 @@ export function TabTendencias(props: TabProps) {
         <div className="h-64">
           <ResponsiveContainer>
             <BarChart data={yoyData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--borde-cream-300))" />
               <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => fmtPesos(v)} />
               <Tooltip
                 formatter={(v) => fmtPesos(Number(v))}
-                contentStyle={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6 }}
+                contentStyle={{ background: 'rgb(var(--fondo-surface-card))', border: '1px solid rgb(var(--borde-cream-300))', borderRadius: 6 }}
               />
               <Legend />
-              <Bar dataKey="anterior" fill="#9c9a93" name={`${anioActual - 1}`} />
-              <Bar dataKey="actual" fill="#1f4d3c" name={`${anioActual}`} />
+              <Bar dataKey="anterior" fill="rgb(var(--letra-ink-300))" name={`${anioActual - 1}`} />
+              <Bar dataKey="actual" fill="rgb(var(--letra-teresita-700))" name={`${anioActual}`} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -172,17 +172,17 @@ export function TabTendencias(props: TabProps) {
                 ma28: Number(r.ma28),
               }))}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--borde-cream-300))" />
               <XAxis dataKey="fecha" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => fmtPesos(v)} />
               <Tooltip
                 formatter={(v) => fmtPesos(Number(v))}
-                contentStyle={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6 }}
+                contentStyle={{ background: 'rgb(var(--fondo-surface-card))', border: '1px solid rgb(var(--borde-cream-300))', borderRadius: 6 }}
               />
               <Legend />
-              <Line type="monotone" dataKey="total" stroke="#9c9a93" strokeWidth={1} dot={false} name="Diario" />
-              <Line type="monotone" dataKey="ma7" stroke="#2e7053" strokeWidth={2} dot={false} name="MA 7d" />
-              <Line type="monotone" dataKey="ma28" stroke="#1f4d3c" strokeWidth={2} dot={false} name="MA 28d" />
+              <Line type="monotone" dataKey="total" stroke="rgb(var(--letra-ink-300))" strokeWidth={1} dot={false} name="Diario" />
+              <Line type="monotone" dataKey="ma7" stroke="rgb(var(--letra-teresita-500))" strokeWidth={2} dot={false} name="MA 7d" />
+              <Line type="monotone" dataKey="ma28" stroke="rgb(var(--letra-teresita-700))" strokeWidth={2} dot={false} name="MA 28d" />
             </LineChart>
           </ResponsiveContainer>
         </div>

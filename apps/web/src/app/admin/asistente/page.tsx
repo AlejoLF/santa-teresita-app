@@ -3,6 +3,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useCompartir, type ParaCompartir } from '@/components/admin/CompartirChat';
 import { cn } from '@/lib/cn';
+import { Icono } from '@/iconos/Icono';
 import {
   asistente,
   AsistenteError,
@@ -291,7 +292,7 @@ export default function AsistentePage() {
                 aria-label="Compartir toda la conversación"
                 title="Compartir toda la conversación"
               >
-                <IconoCompartir className="w-5 h-5" />
+                <Icono nombre="compartir" className="text-md" />
                 <span className="hidden lg:inline">Compartir</span>
               </button>
             )}
@@ -319,14 +320,6 @@ export default function AsistentePage() {
   );
 }
 
-/** El cuadradito con la flecha para arriba: el mismo dibujo que usa el teléfono. */
-function IconoCompartir({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 15V3.5M8 7l4-3.8L16 7M7 10.5H5.5v10h13v-10H17" />
-    </svg>
-  );
-}
 
 function Conversacion({
   hilo,
@@ -479,7 +472,7 @@ function Burbuja({
           aria-label="Compartir este mensaje"
           title="Compartir este mensaje"
         >
-          <IconoCompartir className="w-4 h-4" />
+          <Icono nombre="compartir" className="text-base" />
         </button>
       )}
     </div>
@@ -493,11 +486,11 @@ function TextoConFormato({ texto }: { texto: string }) {
     <>
       {partes.map((p, i) =>
         p.startsWith('**') && p.endsWith('**') ? (
-          <strong key={i}>{p.slice(2, -2)}</strong>
+          <strong key={i} data-emoji>{p.slice(2, -2)}</strong>
         ) : p.startsWith('`') && p.endsWith('`') ? (
-          <code key={i} className="font-mono text-xs">{p.slice(1, -1)}</code>
+          <code key={i} data-emoji className="font-mono text-xs">{p.slice(1, -1)}</code>
         ) : (
-          <span key={i}>{p}</span>
+          <span key={i} data-emoji>{p}</span>
         ),
       )}
     </>
@@ -731,9 +724,7 @@ function Composer({
               title="Enviar"
               className="shrink-0 h-10 w-10 flex items-center justify-center rounded-full bg-teresita-700 text-cream-50 disabled:opacity-40"
             >
-              <svg viewBox="0 0 24 24" aria-hidden className="w-5 h-5" fill="currentColor">
-                <path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.5L15 12 3.39 13.9z" />
-              </svg>
+              <Icono nombre="enviar" className="text-lg" />
             </button>
           ) : (
             <button

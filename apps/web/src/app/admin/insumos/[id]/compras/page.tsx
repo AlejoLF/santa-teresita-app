@@ -113,15 +113,15 @@ export default function ComprasProveedorPage({
       {/* KPIs */}
       <section className="grid grid-cols-3 gap-2 sm:gap-4">
         <div className="card p-3 sm:p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase tracking-wide">Total gastado</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Total gastado</div>
           <MoneyAmount value={data.totalGastadoPeriodo} hero fit className="text-2xl text-teresita-700" />
         </div>
         <div className="card p-3 sm:p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase tracking-wide">Insumos distintos</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Insumos distintos</div>
           <FitText className="hero-number text-2xl text-ink-900">{String(data.cantidadInsumos)}</FitText>
         </div>
         <div className="card p-3 sm:p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase tracking-wide">Facturas</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Facturas</div>
           <FitText className="hero-number text-2xl text-ink-900">{String(data.cantidadFacturas)}</FitText>
         </div>
       </section>
@@ -143,7 +143,7 @@ export default function ComprasProveedorPage({
           </div>
         ) : (
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2">Producto</th>
                 <th className="text-right px-4 py-2">Cantidad total</th>

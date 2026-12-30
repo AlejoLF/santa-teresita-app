@@ -334,7 +334,7 @@ function BuscarPorNombreModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink-900/50 flex items-start justify-center p-4 pt-16"
+      className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center p-4 pt-16"
       onClick={onCerrar}
     >
       <div
