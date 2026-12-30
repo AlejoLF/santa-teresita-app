@@ -22,6 +22,16 @@
     height: var(--alto-visible, 100dvh);
     overflow: hidden;
   }
+  /* La página de atrás no puede medir más que lo visible: con las barras del
+     navegador a la vista, 100vh es más alto que la pantalla, y ese sobrante dejaba
+     correr todo para arriba (menú tapado y un hueco en blanco abajo). */
+  html:has(.pantalla-app),
+  html:has(.pantalla-app) body {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
 }
 
 @layer utilities {

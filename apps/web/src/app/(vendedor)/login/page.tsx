@@ -145,7 +145,7 @@ export default function VendedorLoginPage() {
   // ─── DEMO MODE: pantalla simplificada con dos botones ──────────────
   if (DEMO_MODE) {
     return (
-      <div className="flex min-h-screen items-center justify-center px-6">
+      <div className="flex min-h-dvh items-center justify-center px-6">
         <div className="flex flex-col items-center gap-10 w-full max-w-md">
           <Marca version="completo" className="w-60" />
 
@@ -203,7 +203,7 @@ export default function VendedorLoginPage() {
 
   // ─── Modo normal con PIN ───────────────────────────────────────────
   return (
-    <div className="flex min-h-screen items-center justify-center px-6">
+    <div className="flex min-h-dvh items-center justify-center px-6">
       {/* Todo se ajusta al ALTO: en un celular chico el teclado tiene que entrar
           entero sin deslizar. */}
       <div className="flex flex-col items-center gap-4 [@media(min-height:760px)]:gap-8 w-full max-w-sm">

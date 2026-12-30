@@ -27,7 +27,7 @@ export default function EncargosLayout({ children }: { children: ReactNode }) {
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-surface-app-encargos text-ink-700">
+    <div className="min-h-dvh bg-surface-app-encargos text-ink-700">
       <SolapasPrincipales activa="encargos" />
       {/* El header de área queda con el nombre del usuario y el logout; la
           navegación entre áreas ahora vive en las solapas de arriba. */}
