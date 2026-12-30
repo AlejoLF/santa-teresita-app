@@ -40,7 +40,7 @@ export const NOVEDADES: Novedad[] = [
     cambios: [
       'El programa tiene diseño nuevo, con el logo oficial y dibujos propios. Los botones siguen en el mismo lugar y todo se usa igual que antes.',
       'Ahora hay modo claro y modo oscuro. Se elige arriba a la derecha (en el celular, en "Más opciones") y queda guardado en cada equipo. Los tickets salen igual que siempre.',
-      'Donde decía "Mostrador" ahora dice "Local". Es lo mismo.',
+      'Al cargar un pedido, la opción "Mostrador" ahora se llama "Local". Es lo mismo. La impresora se sigue llamando Mostrador.',
       'Nueva pantalla "Asistente" en el menú de Admin. Tiene dos pestañas: Pedidos (cambios o arreglos que quieras en el programa) y Dudas (preguntas de cómo se usa).',
       'Podés escribir, grabar un audio con el botón 🎙️ o adjuntar una captura con 📷. La respuesta aparece en la misma conversación, en un par de minutos.',
       'Es lo mismo que el bot de Telegram: lo que mandás por un lado aparece en el otro. Seguí usando el que te quede más cómodo.',
