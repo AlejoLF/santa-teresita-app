@@ -7,6 +7,7 @@ import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { SyncStatusBadge } from '@/components/admin/SyncStatusBadge';
 import { SolapasPrincipales } from '@/components/nav/SolapasPrincipales';
+import { useNovedadesAsistente } from '@/lib/asistente';
 
 interface NavItem {
   label: string;
@@ -25,6 +26,7 @@ const MOBILE_TABS = [
 
 const NAV: NavItem[] = [
   { group: 'Inicio', label: 'Dashboard', href: '/admin', icon: '📊' },
+  { group: 'Inicio', label: 'Asistente', href: '/admin/asistente', icon: '💬' },
   { group: 'Movimientos', label: 'Ventas', href: '/admin/ventas', icon: '🧾' },
   { group: 'Movimientos', label: 'Encargos', href: '/admin/encargos', icon: '🗓️' },
   { group: 'Movimientos', label: 'Aportes y egresos', href: '/admin/movimientos', icon: '💸' },
@@ -55,6 +57,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [appVersion, setAppVersion] = useState<string | null>(null);
   // Sheet: en mobile, sidebar oculta detrás de hamburger / "Más"
   const [sheetOpen, setSheetOpen] = useState(false);
+  // Respuestas del asistente sin leer (pedidos y dudas). Sólo con sesión de admin.
+  const novedadesAsistente = useNovedadesAsistente(!!usuario);
 
   // Versión del .exe — la trae /version del API local. Cacheamos el
   // resultado 1h porque la versión solo cambia al instalar update.
@@ -176,7 +180,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               )}
             >
               <span>{item.icon}</span>
-              <span>{item.label}</span>
+              <span className="flex-1">{item.label}</span>
+              {item.href === '/admin/asistente' && novedadesAsistente > 0 && (
+                <span className="bg-pomodoro-600 text-white text-2xs font-mono rounded-full min-w-4 h-4 px-1 flex items-center justify-center">
+                  {novedadesAsistente}
+                </span>
+              )}
             </Link>
           );
         })}

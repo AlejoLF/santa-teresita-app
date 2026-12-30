@@ -33,6 +33,26 @@ se lee el programa y se contesta.
 > otro, o Telegram responde 409). La separación está en el modo del chat, las
 > etiquetas, la tarea programada y este SOP.
 
+## La otra entrada: la pestaña Asistente del programa
+
+Además del bot, la encargada puede mandar pedidos y dudas desde **Admin →
+Asistente** (en la caja, la compu o el celu). Es la misma bandeja: el API de la
+nube (`apps/api/src/services/asistente.ts`) arma el issue con el **mismo
+formato** que n8n, las mismas etiquetas, y dispara la misma tarea con la misma
+espera. Se distingue por el bloque del cuerpo: `"origen":"programa"` y
+`"chatId":null`.
+
+- La respuesta `<!-- para-encargada -->` **no** le llega por Telegram (no hay
+  chat): la ve en la pantalla, que lee los comentarios del issue. n8n la saltea
+  sin error.
+- Si le hacés una pregunta, decile que conteste **en la misma conversación**
+  (no "respondiendo al mensaje", que es cosa de Telegram).
+- Lo que ella suma desde el programa es un comentario `**Nombre** · fecha` +
+  bloque (🎙️/💬/🖼️), igual que lo que suma n8n. Las capturas van a
+  `adjuntos/AAAA-MM/app-*.jpg`.
+- La pantalla muestra **negritas** y `código`; tablas no. Escribí igual que para
+  Telegram y sirve para los dos.
+
 ## Cada corrida (la sesión programada)
 
 0. Si la corrida trae un bloque `routine-fire-payload`, usá los números que
