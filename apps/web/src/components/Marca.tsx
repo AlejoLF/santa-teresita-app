@@ -41,7 +41,9 @@ export function Marca({
         </>
       )}
       {version === 'horizontal' && (
-        <path d={LOGO.paloCorto} transform="translate(-6 559.7) scale(.8)" />
+        // El aire hasta la «S» (62) es un poco mayor que el que hay entre las dos
+        // palabras (52): el palo se lee como símbolo y el nombre como un bloque.
+        <path d={LOGO.paloCorto} transform="translate(-15.1 559.7) scale(.8)" />
       )}
       {(version === 'horizontal' || version === 'nombre') && <path d={LOGO.nombre} />}
       {version === 'icono' && (
