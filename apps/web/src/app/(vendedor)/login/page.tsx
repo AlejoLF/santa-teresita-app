@@ -91,9 +91,12 @@ export default function VendedorLoginPage() {
         router.push(res.usuario.rol === 'VENDEDOR' ? '/cargar-pedido' : '/admin');
       });
     } catch (e) {
-      const intentosNuevo = intentos + 1;
+      // Sólo es «PIN incorrecto» si el servidor miró el PIN y lo rechazó. Una falla
+      // del servidor no gasta intento ni le echa la culpa al código.
+      const rechazado = e instanceof ApiError && (e.status === 401 || e.status === 429);
+      const intentosNuevo = rechazado ? intentos + 1 : intentos;
       setIntentos(intentosNuevo);
-      if (e instanceof ApiError) {
+      if (rechazado) {
         if (e.body && (e.body as { code?: string }).code === 'USUARIO_BLOQUEADO') {
           setEstado('BLOQUEADO');
           setErrorMsg('Usuario bloqueado por intentos fallidos. Esperá 15 minutos.');
@@ -103,7 +106,11 @@ export default function VendedorLoginPage() {
         }
       } else {
         setEstado('ERROR');
-        setErrorMsg('No se pudo conectar al servidor. Intentá de nuevo.');
+        setErrorMsg(
+          e instanceof ApiError && e.codigo
+            ? `No se pudo entrar: falló el servidor, no tu PIN. (código ${e.codigo})`
+            : 'No se pudo conectar al servidor. Intentá de nuevo.',
+        );
       }
       setTimeout(() => {
         setPin('');
