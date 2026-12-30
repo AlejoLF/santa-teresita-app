@@ -18,6 +18,10 @@ export type AreaPrincipal = 'admin' | 'pedidos' | 'encargos' | 'aplicaciones';
  *
  * La solapa ADMIN sólo aparece para usuarios ADMIN. En el login (401) no se
  * renderiza nada: `visible` queda en false y la barra no ocupa alto.
+ *
+ * Queda SIEMPRE fija arriba (sticky). En el celular la solapa activa muestra
+ * símbolo + nombre y las demás sólo el símbolo: con los cuatro nombres la barra
+ * medía más que la pantalla y toda la página se podía correr de costado.
  */
 const SOLAPAS: Array<{
   area: AreaPrincipal;
@@ -90,7 +94,7 @@ export function SolapasPrincipales({ activa }: { activa: AreaPrincipal }) {
     <nav
       // h-solapas: los layouts a pantalla completa restan este alto (ver
       // --solapas-h en globals.css). No cambiar el alto sin ajustar esa var.
-      className="h-solapas shrink-0 flex items-end gap-1 px-2 bg-cream-200 border-b border-cream-300"
+      className="h-solapas shrink-0 sticky top-0 z-40 flex items-end gap-1 px-2 bg-cream-200 border-b border-cream-300"
       aria-label="Áreas del programa"
     >
       {solapas.map((s) => {
@@ -100,16 +104,20 @@ export function SolapasPrincipales({ activa }: { activa: AreaPrincipal }) {
             key={s.area}
             href={s.href}
             aria-current={esActiva ? 'page' : undefined}
+            aria-label={s.label}
             className={cn(
-              'flex items-center gap-1.5 rounded-t-lg font-display tracking-wide',
+              'flex items-center justify-center gap-1.5 rounded-t-lg font-display tracking-wide',
               'transition-colors select-none',
               esActiva
-                ? cn('px-4 lg:px-6 pt-1.5 pb-2 text-sm lg:text-md', s.activa)
-                : cn('px-3 lg:px-5 pt-1 pb-1.5 text-xs lg:text-sm opacity-90', s.inactiva),
+                ? cn('px-5 lg:px-6 pt-1.5 pb-2 text-sm lg:text-md', s.activa)
+                : cn(
+                    'flex-1 md:flex-none px-1 md:px-3 lg:px-5 pt-1 pb-1.5 text-base md:text-xs lg:text-sm opacity-90',
+                    s.inactiva,
+                  ),
             )}
           >
             <span aria-hidden>{s.icono}</span>
-            <span>{s.label}</span>
+            <span className={cn(!esActiva && 'hidden md:inline')}>{s.label}</span>
           </Link>
         );
       })}

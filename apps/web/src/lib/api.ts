@@ -22,7 +22,8 @@
 
 // El módulo demo SOLO se carga cuando NEXT_PUBLIC_DEMO_MODE='true'.
 
-const RAW_API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
+const RAW_API_URL =
+  process.env.NEXT_PUBLIC_API_MISMO_SITIO === '1' ? '' : (process.env.NEXT_PUBLIC_API_URL ?? '');
 const BASE_URL = RAW_API_URL ? `${RAW_API_URL.replace(/\/$/, '')}/api/v1` : '/api/v1';
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 

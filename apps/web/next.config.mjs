@@ -26,6 +26,10 @@ const nextConfig = {
     NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA: process.env.VERCEL_GIT_COMMIT_SHA ?? '',
     NEXT_PUBLIC_VERCEL_GIT_COMMIT_REF: process.env.VERCEL_GIT_COMMIT_REF ?? '',
     NEXT_PUBLIC_VERCEL_GIT_COMMIT_MESSAGE: (process.env.VERCEL_GIT_COMMIT_MESSAGE ?? '').slice(0, 100),
+    // Versiones de PRUEBA de Vercel (una URL distinta por rama): el navegador no
+    // puede hablarle directo al API porque CORS sólo acepta la web de producción.
+    // Ahí se va por `/api/v1` del mismo sitio y lo reenvía el rewrite de abajo.
+    NEXT_PUBLIC_API_MISMO_SITIO: process.env.VERCEL_ENV === 'preview' ? '1' : '',
     NEXT_PUBLIC_VERCEL_DEPLOY_TIME: new Date().toISOString(),
   },
   // Headers de seguridad (mismo set que la PWA, que sí los tenía). X-Frame-Options
