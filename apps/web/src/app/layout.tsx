@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { DemoBanner } from '@/components/DemoBanner';
 import { ServiceWorkerRegister } from '@/components/ServiceWorkerRegister';
+import { SinZoom } from '@/components/SinZoom';
 import { InstallPrompt } from '@/components/InstallPrompt';
 import { NotasDeVersion } from '@/components/NotasDeVersion';
 import { SCRIPT_TEMA } from '@/tema/tema';
@@ -28,12 +29,19 @@ export const metadata: Metadata = {
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
   formatDetection: { telephone: false },
+  // Next 15 sólo emite `mobile-web-app-capable`; el iPhone usa el nombre con `apple-`
+  // cuando no puede leer el manifest, y sin él el icono abre con la barra de Safari.
+  other: { 'apple-mobile-web-app-capable': 'yes' },
 };
 
 export const viewport: Viewport = {
   themeColor: '#ffffff',
   width: 'device-width',
   initialScale: 1,
+  // Sin zoom (pedido del dueño): se agrandaba solo con un doble toque. En iPhone lo
+  // completan globals.css (touch-action) y SinZoom (pellizco).
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: 'cover',
 };
 
@@ -61,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh antialiased">
         <DemoBanner />
         <ServiceWorkerRegister />
+        <SinZoom />
         <InstallPrompt />
         <NotasDeVersion />
         {children}

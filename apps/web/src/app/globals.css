@@ -46,6 +46,11 @@
   }
 }
 
+/* Sólo deslizar: ni doble toque ni pellizco para agrandar. */
+html {
+  touch-action: pan-x pan-y;
+}
+
 @media (display-mode: standalone) {
   html {
     -webkit-tap-highlight-color: transparent;

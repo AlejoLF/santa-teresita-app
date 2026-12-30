@@ -12,8 +12,8 @@ import { usePathname } from 'next/navigation';
  *   - Si ya corre instalada (standalone) → no muestra nada.
  *   - Android / desktop Chromium: captura `beforeinstallprompt` y ofrece un
  *     botón "Instalar app" de 1 toque (prompt nativo).
- *   - iPhone/iPad (Safari): no hay prompt nativo → muestra el instructivo
- *     "Compartir → Agregar a inicio".
+ *   - iPhone/iPad (Safari): no hay prompt nativo → manda a /instalar, que
+ *     baja el perfil con el icono a pantalla completa.
  *   - Se auto-abre UNA vez (se recuerda en localStorage). Se puede reabrir desde
  *     el header/sidebar despachando el evento `sta:install-open`.
  *   - Botón flotante "📱" solo en /login, en una esquina (abajo taparía el teclado);
@@ -78,7 +78,8 @@ export function InstallPrompt() {
 
   // Auto-abrir una sola vez.
   useEffect(() => {
-    if (standalone) return;
+    // En /instalar ya está el instructivo completo.
+    if (standalone || window.location.pathname === '/instalar') return;
     let dismissed = false;
     try {
       dismissed = localStorage.getItem(DISMISS_KEY) === '1';
@@ -203,15 +204,14 @@ export function InstallPrompt() {
                   🍎 iPhone / iPad (Safari)
                 </p>
                 <p className="text-xs text-ink-700">
-                  Tocá el botón <span className="font-semibold">Compartir</span>{' '}
-                  (el cuadradito con la flecha hacia arriba) y elegí{' '}
-                  <span className="font-semibold">«Agregar a inicio»</span>.
+                  Se instala desde un link, en un minuto y a pantalla completa.
                 </p>
-                <p className="text-xs text-ink-700 mt-1.5">
-                  ¿Ves una ✕ y la dirección web arriba? Entraste desde un link de otra app.
-                  Tocá primero la <span className="font-semibold">brújula</span> de abajo a la
-                  derecha para pasar a Safari, y ahí hacé lo de arriba.
-                </p>
+                <a
+                  href="/instalar"
+                  className="mt-2 block text-center bg-white border border-cream-300 rounded-md py-2 text-sm font-semibold text-teresita-700"
+                >
+                  Ver cómo instalarla
+                </a>
               </div>
             </div>
 
