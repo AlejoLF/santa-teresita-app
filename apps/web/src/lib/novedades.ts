@@ -34,6 +34,17 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.0.0-alpha.87',
+    fecha: '30 de diciembre',
+    titulo: 'Asistente: pedidos y dudas desde el programa',
+    cambios: [
+      'Nueva pantalla "Asistente" en el menú de Admin. Tiene dos pestañas: Pedidos (cambios o arreglos que quieras en el programa) y Dudas (preguntas de cómo se usa).',
+      'Podés escribir, grabar un audio con el botón 🎙️ Audio o adjuntar una captura con 📷. La respuesta aparece en la misma conversación, en un par de minutos.',
+      'Es lo mismo que el bot de Telegram: lo que mandás por un lado aparece en el otro. Seguí usando el que te quede más cómodo.',
+      'Cuando llega una respuesta nueva, en el menú aparece un número rojo al lado de "Asistente".',
+    ],
+  },
+  {
     version: '2.0.0-alpha.86',
     fecha: '28 de diciembre',
     titulo: 'Mejora de seguridad',
