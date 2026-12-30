@@ -109,6 +109,9 @@ const config: Config = {
         // del vendedor (cargar pedido, cobro), que no scrollean.
         'pantalla-solapas': 'calc(100vh - var(--solapas-h))',
       },
+      inset: {
+        solapas: 'var(--solapas-h)',
+      },
       minHeight: {
         'pantalla-solapas': 'calc(100vh - var(--solapas-h))',
       },

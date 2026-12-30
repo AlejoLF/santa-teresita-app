@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api, ApiError } from '@/lib/api';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
 import { KpiCard } from '@/components/admin/KpiCard';
+import { SelectorPeriodo, type PeriodoTipo } from '@/components/admin/SelectorPeriodo';
 import { cn } from '@/lib/cn';
 
 interface DesgloseEntry {
@@ -90,8 +91,6 @@ interface VentasPorHora {
   diaAnteriorLabel?: string;
 }
 
-type PeriodoTipo = 'sesion_actual' | 'sesion_anterior' | 'dia' | 'semana' | 'custom';
-
 export default function AdminDashboard() {
   const [data, setData] = useState<Dashboard | null>(null);
   const [grafico, setGrafico] = useState<VentasPorHora | null>(null);
@@ -147,7 +146,37 @@ export default function AdminDashboard() {
     data.pendientes.avisosPrecio;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-3 lg:space-y-6">
+      {/* Título, día y filtro: en el celular quedan fijos arriba del contenido.
+          Van sobre el fondo celeste (no en una tarjeta blanca) para que no se
+          confundan con los números de abajo. Los márgenes negativos tapan el
+          padding del layout, así lo que scrollea no asoma por los costados. */}
+      <header className="sticky top-0 z-20 -mx-3 -mt-3 px-3 py-2 sm:-mx-4 sm:-mt-4 sm:px-4 lg:static lg:m-0 lg:p-0 bg-surface-app-admin border-b border-steel-200 lg:border-0 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="font-display text-md lg:text-xl leading-tight text-ink-900">Inicio</h1>
+          <div className="text-xs lg:text-sm text-ink-500 truncate">
+            {new Date().toLocaleDateString('es-AR', {
+              timeZone: 'America/Argentina/Buenos_Aires',
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+          </div>
+        </div>
+        <SelectorPeriodo
+          periodo={periodo}
+          desde={customDesde}
+          hasta={customHasta}
+          onElegir={(p, desde, hasta) => {
+            if (desde && hasta) {
+              setCustomDesde(desde);
+              setCustomHasta(hasta);
+            }
+            setPeriodo(p);
+          }}
+        />
+      </header>
+
       {/* Alerta roja prominente: caja anterior sin cerrar/aprobar */}
       {(data.pendientes.sesionesAbiertasViejas > 0 ||
         data.pendientes.sesionesSinAprobar > 0) && (
@@ -195,70 +224,9 @@ export default function AdminDashboard() {
         </Link>
       )}
 
-      <header className="flex items-baseline justify-between">
-        <h1 className="font-display text-xl text-ink-900">Inicio</h1>
-        <span className="text-sm text-ink-500">
-          {new Date().toLocaleDateString('es-AR', {
-            timeZone: 'America/Argentina/Buenos_Aires',
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}
-        </span>
-      </header>
-
       {/* Cumpleaños: el pedido es enterarse el día ANTES, para llegar a
           prepararle algo. Los de hoy van también, por si ayer nadie miró. */}
       <AvisoCumpleanos cumpleanos={data.cumpleanos} />
-
-      {/* Filtro de período para los KPIs de ventas/cobros/movimientos */}
-      <section className="card p-3 flex flex-wrap items-center gap-2">
-        <span className="text-2xs uppercase tracking-wider text-ink-500 mr-1">Ver:</span>
-        {(
-          [
-            { v: 'sesion_actual', label: 'Sesión actual' },
-            { v: 'sesion_anterior', label: 'Sesión anterior' },
-            { v: 'dia', label: 'Hoy' },
-            { v: 'semana', label: 'Semana' },
-            { v: 'custom', label: 'Personalizado' },
-          ] as Array<{ v: PeriodoTipo; label: string }>
-        ).map((opt) => (
-          <button
-            key={opt.v}
-            onClick={() => setPeriodo(opt.v)}
-            className={cn(
-              'px-3 py-1 rounded text-sm font-medium border transition-colors',
-              periodo === opt.v
-                ? 'bg-teresita-700 text-cream-50 border-teresita-700'
-                : 'bg-white border-cream-300 text-ink-700 hover:bg-cream-50',
-            )}
-          >
-            {opt.label}
-          </button>
-        ))}
-        {periodo === 'custom' && (
-          <div className="flex flex-wrap items-center gap-2 ml-2">
-            <input
-              type="datetime-local"
-              value={customDesde}
-              onChange={(e) => setCustomDesde(e.target.value)}
-              className="input text-xs py-1"
-            />
-            <span className="text-ink-500 text-xs">a</span>
-            <input
-              type="datetime-local"
-              value={customHasta}
-              onChange={(e) => setCustomHasta(e.target.value)}
-              className="input text-xs py-1"
-            />
-          </div>
-        )}
-        {data.periodo && (
-          <span className="ml-auto text-2xs text-ink-500">
-            Mostrando: <strong className="text-ink-700">{data.periodo.label}</strong>
-          </span>
-        )}
-      </section>
 
       {/* KPIs */}
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">

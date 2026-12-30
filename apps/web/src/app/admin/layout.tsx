@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn';
 import { SyncStatusBadge } from '@/components/admin/SyncStatusBadge';
 import { SolapasPrincipales } from '@/components/nav/SolapasPrincipales';
 import { useNovedadesAsistente } from '@/lib/asistente';
+import { useAltoVisible } from '@/lib/useAltoVisible';
 
 interface NavItem {
   label: string;
@@ -21,7 +22,7 @@ interface NavItem {
 const MOBILE_TABS = [
   { label: 'Inicio', href: '/admin', icon: '🏠' },
   { label: 'Ventas', href: '/admin/ventas', icon: '🧾' },
-  { label: 'Movim.', href: '/admin/movimientos', icon: '💸' },
+  { label: 'Movimientos', href: '/admin/movimientos', icon: '💸' },
 ];
 
 const NAV: NavItem[] = [
@@ -59,6 +60,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [sheetOpen, setSheetOpen] = useState(false);
   // Respuestas del asistente sin leer (pedidos y dudas). Sólo con sesión de admin.
   const novedadesAsistente = useNovedadesAsistente(!!usuario);
+  // Celular: la app ocupa exactamente lo que se ve y sólo scrollea el contenido.
+  const tecladoAbierto = useAltoVisible();
+  // El chat ocupa todo el alto y maneja su propio scroll.
+  const pantallaCompleta = pathname.startsWith('/admin/asistente');
 
   // Versión del .exe — la trae /version del API local. Cacheamos el
   // resultado 1h porque la versión solo cambia al instalar update.
@@ -195,9 +200,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     // Identidad ADMIN: celeste acero (steel). Convive con el verde de PEDIDOS
     // y el marrón de ENCARGOS — misma saturación baja, distinto tono.
-    <div className="min-h-screen flex flex-col bg-surface-app-admin">
+    //
+    // En el celular es una "cáscara" de alto fijo (.pantalla-app): solapas,
+    // encabezado y menú de abajo quedan quietos y lo ÚNICO que scrollea es
+    // <main>. En la compu sigue scrolleando la página, como siempre.
+    <div className="pantalla-app lg:min-h-screen flex flex-col bg-surface-app-admin">
       <SolapasPrincipales activa="admin" />
-      <div className="flex-1 min-h-0 lg:grid lg:grid-cols-[240px_1fr]">
+      <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[240px_1fr]">
       {/* Sidebar — solo desktop */}
       <aside className="hidden lg:flex bg-white border-r border-steel-200 flex-col">
         <div className="px-5 py-4 border-b border-steel-200">
@@ -220,7 +229,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main */}
-      <div className="flex flex-col min-w-0">
+      <div className="flex-1 min-h-0 flex flex-col min-w-0">
         {/* Header — desktop */}
         <header className="hidden lg:flex bg-white border-b border-steel-200 px-6 py-3 items-center justify-between">
           <div className="text-sm text-ink-500">
@@ -261,7 +270,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Header — mobile (Wireframe 09) */}
-        <header className="lg:hidden bg-steel-700 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <header className="lg:hidden shrink-0 bg-steel-700 text-white px-4 py-2 flex items-center justify-between z-30">
           <button
             onClick={() => setSheetOpen(true)}
             className="text-white text-xl leading-none"
@@ -297,12 +306,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6 pb-20 lg:pb-6">
-          {children}
+        {/* El padding va en el div de adentro y no en <main>: así lo que quede
+            `sticky top-0` se pega al borde de arriba, sin una franja en el medio. */}
+        <main
+          className={cn(
+            'flex-1 min-h-0 overflow-x-hidden lg:overflow-x-auto overscroll-contain',
+            pantallaCompleta ? 'overflow-y-hidden lg:overflow-y-auto' : 'overflow-y-auto',
+          )}
+        >
+          <div className={pantallaCompleta ? 'h-full lg:h-auto lg:p-6' : 'p-3 sm:p-4 lg:p-6'}>{children}</div>
         </main>
 
-        {/* Bottom tabs — solo mobile */}
-        <nav className="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-steel-200 grid grid-cols-4 z-30">
+        {/* Bottom tabs — solo mobile. Sólo símbolos (el nombre va en aria-label).
+            El padding de abajo los despega de la barra de gestos del celular. */}
+        <nav
+          className={cn(
+            'lg:hidden shrink-0 bg-white border-t border-steel-200 grid grid-cols-4 z-30 pt-1',
+            'pb-[max(0.5rem,env(safe-area-inset-bottom))]',
+            tecladoAbierto && 'hidden',
+          )}
+          aria-label="Menú principal"
+        >
           {MOBILE_TABS.map((tab) => {
             const active =
               pathname === tab.href ||
@@ -311,22 +335,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={cn(
-                  'flex flex-col items-center gap-0.5 py-2 text-2xs',
-                  active ? 'text-steel-700 font-medium' : 'text-ink-500',
-                )}
+                aria-label={tab.label}
+                aria-current={active ? 'page' : undefined}
+                className="flex items-center justify-center"
               >
-                <span className="text-lg">{tab.icon}</span>
-                {tab.label}
+                <span
+                  className={cn(
+                    'h-10 w-14 flex items-center justify-center rounded-full text-lg',
+                    active && 'bg-steel-100',
+                  )}
+                >
+                  {tab.icon}
+                </span>
               </Link>
             );
           })}
           <button
             onClick={() => setSheetOpen(true)}
-            className="flex flex-col items-center gap-0.5 py-2 text-2xs text-ink-500 hover:text-steel-700"
+            aria-label="Más opciones"
+            className="flex items-center justify-center text-ink-700"
           >
-            <span className="text-lg">☰</span>
-            Más
+            <span className="relative h-10 w-14 flex items-center justify-center rounded-full text-lg">
+              ☰
+              {novedadesAsistente > 0 && (
+                <span className="absolute top-1.5 right-3 w-2.5 h-2.5 rounded-full bg-pomodoro-600 border-2 border-white" />
+              )}
+            </span>
           </button>
         </nav>
 
@@ -354,7 +388,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </button>
               </header>
               <nav className="flex-1 overflow-y-auto py-3">{renderNavGroups()}</nav>
-              <footer className="px-5 py-3 border-t border-steel-200">
+              <footer className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-steel-200">
                 <button
                   onClick={async () => {
                     await api.post('/auth/logout', {});

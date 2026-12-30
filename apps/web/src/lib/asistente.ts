@@ -16,7 +16,9 @@ import { useEffect as _useEffect, useState as _useState } from 'react';
 import { getAuthToken } from './api';
 
 const RAW =
-  process.env.NEXT_PUBLIC_ASISTENTE_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '';
+  process.env.NEXT_PUBLIC_API_MISMO_SITIO === '1'
+    ? ''
+    : (process.env.NEXT_PUBLIC_ASISTENTE_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '');
 const BASE = RAW ? `${RAW.replace(/\/$/, '')}/api/v1` : '/api/v1';
 
 export type Canal = 'pedido' | 'duda';

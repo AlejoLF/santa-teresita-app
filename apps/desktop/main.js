@@ -1063,6 +1063,7 @@ function createMainWindow() {
     'mercadopago.com.ar',               // panel MP
     'wa.me',                            // chats WhatsApp
     'api.whatsapp.com',
+    't.me',                             // compartir por Telegram (Asistente)
   ];
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -1073,6 +1074,11 @@ function createMainWindow() {
       return { action: 'deny' };
     }
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return { action: 'deny' };
+    }
+    // Compartir por mail (Asistente): abre el programa de correo, nada más.
+    if (parsed.protocol === 'mailto:') {
+      void shell.openExternal(url);
       return { action: 'deny' };
     }
     // Bloquear loopback explícitamente — no debería intentar abrirse

@@ -13,6 +13,17 @@
   }
 }
 
+/* Celular: la pantalla del admin mide EXACTAMENTE lo que se ve. Los menús quedan
+   quietos y scrollea sólo el contenido. --alto-visible lo pone useAltoVisible
+   cuando se abre el teclado (en iOS el teclado no achica 100dvh). */
+@media (max-width: 1023px) {
+  .pantalla-app {
+    height: 100vh;
+    height: var(--alto-visible, 100dvh);
+    overflow: hidden;
+  }
+}
+
 @media (display-mode: standalone) {
   html {
     -webkit-tap-highlight-color: transparent;

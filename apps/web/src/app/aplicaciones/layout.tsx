@@ -30,7 +30,7 @@ export default function AplicacionesLayout({ children }: { children: ReactNode }
   return (
     <div className="min-h-screen bg-cream-100 text-ink-700">
       <SolapasPrincipales activa="aplicaciones" />
-      <header className="bg-saffron-600 text-white px-3 lg:px-6 py-2.5 flex items-center justify-between gap-3 sticky top-0 z-30 shadow-md">
+      <header className="bg-saffron-600 text-white px-3 lg:px-6 py-2.5 flex items-center justify-between gap-3 sticky top-solapas z-30 shadow-md">
         <Link href="/aplicaciones" className="flex items-center gap-2 min-w-0">
           <span className="text-xl">📱</span>
           <span className="font-display text-lg tracking-tight">APPS</span>
