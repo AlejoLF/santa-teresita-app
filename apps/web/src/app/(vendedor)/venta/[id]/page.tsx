@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal, nombreModalidad } from '@/lib/canal';
 import { use, useEffect, useRef, useState, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
@@ -1424,9 +1425,9 @@ function TipoPedidoEditor({
     return (
       <span className="flex items-baseline gap-1">
         <span className="text-ink-700">
-          {canalActual.replace('_', ' ')}
+          {nombreCanal(canalActual)}
           {modalidadActual !== 'TAKE_AWAY' && (
-            <span className="text-ink-500"> · {modalidadActual.replace(/_/g, ' ')}</span>
+            <span className="text-ink-500"> · {nombreModalidad(modalidadActual)}</span>
           )}
         </span>
         {editable && (
@@ -1452,7 +1453,7 @@ function TipoPedidoEditor({
       >
         {CANALES.map((c) => (
           <option key={c} value={c}>
-            {c}
+            {nombreCanal(c)}
           </option>
         ))}
       </select>
@@ -1464,7 +1465,7 @@ function TipoPedidoEditor({
       >
         {MODALIDADES.map((m) => (
           <option key={m} value={m}>
-            {m.replace(/_/g, ' ')}
+            {nombreModalidad(m)}
           </option>
         ))}
       </select>

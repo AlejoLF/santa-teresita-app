@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal, nombreModalidad } from '@/lib/canal';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -415,8 +416,8 @@ export default function CierreDetallePage() {
                   <tr key={v.id} className="border-b border-cream-200">
                     <td className="py-1">#{v.numeroOrdenTurno}</td>
                     <td className="py-1 text-ink-500">{fmtTime(v.fechaFinalizacion)}</td>
-                    <td className="py-1">{v.canal}</td>
-                    <td className="py-1 text-ink-500">{v.modalidad}</td>
+                    <td className="py-1">{nombreCanal(v.canal)}</td>
+                    <td className="py-1 text-ink-500">{nombreModalidad(v.modalidad)}</td>
                     <td className="py-1 text-right">
                       <MoneyAmount value={v.total} />
                     </td>
