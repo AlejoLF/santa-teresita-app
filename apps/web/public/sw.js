@@ -11,7 +11,7 @@
  *     publique un cambio, los clientes lo vean al próximo refresh.
  *   - /_next/static/ (JS/CSS hasheados): cache-first. Inmutables — el
  *     hash en el nombre garantiza unicidad por versión.
- *   - /favicon.ico, /manifest.json, /icons/*: cache-first.
+ *   - /favicon.ico, /icons/*: cache-first. /manifest.json: network-first.
  *   - 127.0.0.1:3001 (API local): pass-through, no cache.
  *   - Cualquier otro origen externo: pass-through.
  *
@@ -28,14 +28,16 @@
 // ningún beneficio (en la nube el API no funciona offline), y ante cualquier
 // fallo de red servía datos viejos como si fueran actuales.
 // v4 (30/12): logo nuevo — que el manifest y los iconos viejos no queden guardados.
-const CACHE_VERSION = 'v4';
+// v5 (30/12): el manifest pasa a red primero (quedaba congelado en cada equipo), el
+// instalador del iPhone no pasa por acá, y '/' sale del shell: redirige a /login y
+// el navegador rechaza una redirección servida desde el cache.
+const CACHE_VERSION = 'v5';
 const SHELL_CACHE = `sta-shell-${CACHE_VERSION}`;
 const STATIC_CACHE = `sta-static-${CACHE_VERSION}`;
 
 // El shell mínimo: la URL raíz y rutas críticas. Las precacheamos al
 // instalar para que el primer offline arranque "instantáneo".
 const SHELL_URLS = [
-  '/',
   '/login',
   '/cargar-pedido',
   '/admin',
@@ -93,15 +95,17 @@ self.addEventListener('fetch', (event) => {
   // El API (reenviado por Vercel a Railway): siempre red, nunca cache.
   if (url.pathname.startsWith('/api/')) return;
 
+  // Instalador del iPhone: que lo baje Safari directo.
+  if (url.pathname.startsWith('/instalar/')) return;
+
   // Static assets: cache-first
   if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/icons/')) {
     event.respondWith(cacheFirst(req, STATIC_CACHE));
     return;
   }
 
-  // Manifest / favicon: cache-first
+  // Iconos: cache-first. (El manifest cae abajo, en red primero.)
   if (
-    url.pathname === '/manifest.json' ||
     url.pathname === '/favicon.ico' ||
     url.pathname.match(/\.(png|svg|webmanifest)$/)
   ) {
@@ -147,9 +151,9 @@ async function networkFirst(req, cacheName) {
     // Fallback al cache
     const hit = await cache.match(req);
     if (hit) return hit;
-    // Última chance: si pidió HTML, devolver el shell de '/'
+    // Última chance: si pidió HTML, devolver el ingreso
     if (req.mode === 'navigate') {
-      const root = await cache.match('/');
+      const root = await cache.match('/login');
       if (root) return root;
     }
     return Response.error();

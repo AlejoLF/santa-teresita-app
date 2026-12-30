@@ -16,7 +16,8 @@ import {
  * Cuándo aparece:
  *   - La versión de la última entrada de `novedades.ts` no coincide con la
  *     guardada en localStorage → se muestra y se guarda al cerrar.
- *   - Nunca en /login: primero que entren, después les contamos.
+ *   - Nunca en /login: primero que entren, después les contamos. Tampoco en
+ *     /instalar: taparía el botón de instalar.
  *   - Si localStorage está bloqueado, se muestra igual (mejor repetirlo que
  *     que no se entere nadie), pero no rompe.
  *
@@ -33,7 +34,7 @@ export function NotasDeVersion() {
   // Auto-abrir si la versión cambió desde la última vez que la leyeron.
   useEffect(() => {
     if (!novedad || !VERSION_NOVEDADES) return;
-    if (pathname === '/login') return;
+    if (pathname === '/login' || pathname === '/instalar') return;
     let vista: string | null = null;
     try {
       vista = localStorage.getItem(NOVEDADES_STORAGE_KEY);

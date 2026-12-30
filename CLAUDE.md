@@ -302,6 +302,11 @@ Ver SPEC §1.5. Punteo:
   de tarjeta". Para tapar la pantalla detrás de un modal, `bg-black/NN`. El tema se
   guarda por equipo (`localStorage` `sta:tema`) y lo impreso sale siempre claro.
 
+- **Instalar en el celular: `/instalar`** es el link para pasarle a la gente (sin tiendas).
+  En iPhone baja un perfil de Apple (`app/instalar/iphone/route.ts`) que pone el icono a
+  pantalla completa; en Android lo instala Chrome. Dentro de ese archivo están fijas la
+  dirección de la app y una copia del icono: si cambia cualquiera de las dos, actualizarlo.
+  Los UUID no se tocan (con otros, iOS suma un segundo icono en vez de reemplazarlo).
 - **Repartidor en tickets: se infiere del canal** (`repartidorPorCanal()` en
   `services/impresion.ts`). RAPPI/PYA/MELI/DELIVERATE no requieren asignación
   manual. Prioridad: empleado interno asignado > empresa explícita > inferido
