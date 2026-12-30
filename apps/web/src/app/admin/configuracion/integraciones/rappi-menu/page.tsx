@@ -217,7 +217,7 @@ function Fila({ t, grupos, ocupado, onDecidir, onDisponibilidad }: { t: Traducci
     <div className={cn('card p-3 sm:p-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] items-start', t.estado === 'PENDIENTE' && 'border-pomodoro-600/30')}>
       {/* Lo de RAPPI */}
       <div>
-        <div className="text-2xs uppercase tracking-wide text-ink-500">{t.tipo === 'PRODUCTO' ? 'Producto de RAPPI' : `Extra de RAPPI${t.categoriaExterna ? ` · ${t.categoriaExterna}` : ''}`}</div>
+        <div className="text-2xs first-letter:uppercase text-ink-500">{t.tipo === 'PRODUCTO' ? 'Producto de RAPPI' : `Extra de RAPPI${t.categoriaExterna ? ` · ${t.categoriaExterna}` : ''}`}</div>
         <div className="font-medium text-ink-900">{t.nombreExterno}</div>
         <div className="text-xs text-ink-500 flex flex-wrap gap-x-3">
           {t.precioExterno && <span><MoneyAmount value={t.precioExterno} /> en RAPPI</span>}

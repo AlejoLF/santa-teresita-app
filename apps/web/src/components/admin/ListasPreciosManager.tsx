@@ -139,7 +139,7 @@ export function ListasPreciosManager() {
 
       <div className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Lista</th>
               <th className="text-left px-4 py-2">Tipo</th>
@@ -480,7 +480,7 @@ function DetalleLista({ listaId, onBack }: { listaId: string; onBack: () => void
         <div className="card p-3 flex flex-wrap items-end gap-3 bg-surface-sunken">
           {lista.tipo === 'CANAL' ? (
             <div>
-              <label className="block text-2xs uppercase text-ink-500 mb-1">% sobre el público</label>
+              <label className="block text-2xs first-letter:uppercase text-ink-500 mb-1">% sobre el público</label>
               <input
                 type="number"
                 step="0.01"
@@ -492,7 +492,7 @@ function DetalleLista({ listaId, onBack }: { listaId: string; onBack: () => void
           ) : (
             <>
               <div>
-                <label className="block text-2xs uppercase text-ink-500 mb-1">Aumento global %</label>
+                <label className="block text-2xs first-letter:uppercase text-ink-500 mb-1">Aumento global %</label>
                 <input
                   type="number"
                   step="0.01"
@@ -744,7 +744,7 @@ function ModalNuevaLista({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Nueva lista de precios</h2>
         <div className="space-y-3">

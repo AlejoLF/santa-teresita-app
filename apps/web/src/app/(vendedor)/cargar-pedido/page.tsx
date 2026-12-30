@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal } from '@/lib/canal';
 import { useEffect, useState, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -19,6 +20,7 @@ import {
   type BorradorPedido,
 } from '@/stores/cart';
 import { cn } from '@/lib/cn';
+import { Icono } from '@/iconos/Icono';
 
 interface Categoria {
   id: string;
@@ -902,36 +904,38 @@ export default function CargarPedidoPage() {
     // h-pantalla-solapas = 100vh menos la barra de solapas del layout.
     <div className="flex flex-col min-h-pantalla-solapas lg:grid lg:grid-rows-[56px_1fr_48px] lg:h-pantalla-solapas">
       {/* Header */}
-      <header className="bg-teresita-700 text-cream-50 px-3 lg:px-6 py-2 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
+      <header className="bg-white border-b border-cream-200 px-3 lg:px-6 py-2 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
         <div className="flex items-center gap-4">
           {usuario?.rol === 'ADMIN' && (
             <button
               onClick={() => router.push('/admin')}
-              className="bg-teresita-900 hover:bg-ink-900/30 text-cream-50 px-3 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5"
+              className="hidden lg:flex btn-secondary px-3 py-1.5 rounded-full text-sm font-medium transition-colors items-center gap-1.5"
               title="Volver al panel admin"
             >
               <span>←</span>
               <span>Panel admin</span>
             </button>
           )}
-          <span className="text-2xl">🍝</span>
-          <span className="font-display text-md tracking-tight">SANTA TERESITA</span>
-          <span className="text-xs text-cream-100 ml-4">
+          <span className="flex items-center gap-2">
+            <span className="text-xl leading-none text-teresita-700">🍝</span>
+            <span className="marca text-md text-ink-900 whitespace-nowrap">Santa Teresita</span>
+          </span>
+          <span className="text-xs text-ink-500">
             {usuario?.rol === 'ADMIN' ? (
-              <>Modo Admin · <span className="text-cream-50 font-medium">{usuario?.nombre}</span></>
+              <>Modo Admin · <span className="text-ink-700 font-medium">{usuario?.nombre}</span></>
             ) : (
               <>Sesión: TARDE · Vendedor: {usuario?.nombre ?? '—'}</>
             )}
           </span>
           {ventaAbiertaId && (
-            <span className="bg-saffron-100 text-saffron-600 px-2 py-0.5 rounded text-2xs font-medium uppercase tracking-wide">
+            <span className="bg-saffron-100 text-saffron-600 px-2 py-0.5 rounded text-2xs font-medium first-letter:uppercase">
               Agregando a pedido abierto
             </span>
           )}
           {printerErrors > 0 && (
             <a
               href="/admin/configuracion/impresoras"
-              className="bg-pomodoro-600 text-cream-50 px-2 py-0.5 rounded text-2xs font-medium uppercase tracking-wide hover:bg-pomodoro-700 transition-colors"
+              className="bg-pomodoro-600 text-cream-50 px-2 py-0.5 rounded text-2xs font-medium first-letter:uppercase hover:bg-pomodoro-700 transition-colors"
               title="Hay trabajos de impresión que fallaron — click para ver"
             >
               ⚠ {printerErrors} impresión{printerErrors !== 1 ? 'es' : ''} fallida{printerErrors !== 1 ? 's' : ''}
@@ -962,8 +966,8 @@ export default function CargarPedidoPage() {
               } else cart.setModalidad('DELIVERY_PLATAFORMA');
             }}
             className={cn(
-              'px-3 py-1 rounded text-sm font-medium border-2',
-              cart.canal === 'MOSTRADOR' && 'bg-teresita-900 text-cream-50 border-transparent',
+              'px-4 py-1.5 rounded-full text-sm font-medium border',
+              cart.canal === 'MOSTRADOR' && 'bg-white text-ink-900 border-cream-300',
               (cart.canal === 'TELEFONO' || cart.canal === 'WHATSAPP') && 'bg-saffron-600 text-white border-saffron-700',
               cart.canal === 'PEDIDOS_YA' && 'bg-pomodoro-600 text-white border-pomodoro-700',
               cart.canal === 'RAPPI' && 'bg-pomodoro-700 text-white border-pomodoro-700',
@@ -989,9 +993,10 @@ export default function CargarPedidoPage() {
                 searchInputRef.current?.focus();
               }
             }}
-            className="text-cream-50"
+            className="rounded-full text-teresita-700"
           >
-            Pedido nuevo +
+            <Icono nombre="mas" />
+            Pedido nuevo
           </Button>
         </div>
       </header>
@@ -1011,7 +1016,7 @@ export default function CargarPedidoPage() {
               if (!e.defaultPrevented) void onSearchKeyDown(e);
             }}
             autoFocus
-            className="input mb-4 font-mono"
+            className="input mb-4"
           />
           {!search && (
             <>
@@ -1024,10 +1029,10 @@ export default function CargarPedidoPage() {
                     onClick={() => setCategoriaActiva(c.id)}
                     onKeyDown={(e) => onKeyDownCategoria(idx, e)}
                     className={cn(
-                      'px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-fast focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
+                      'px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors duration-fast focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
                       categoriaActiva === c.id
-                        ? 'bg-teresita-700 text-cream-50'
-                        : 'bg-cream-200 text-ink-700 hover:bg-cream-300',
+                        ? 'bg-teresita-700 text-white border border-transparent'
+                        : 'bg-white text-ink-700 border border-cream-300 hover:bg-cream-100',
                     )}
                   >
                     {c.icono} {c.nombre}
@@ -1039,7 +1044,7 @@ export default function CargarPedidoPage() {
                   <button
                     onClick={() => setCategoriaActiva(PROMOS_CAT)}
                     className={cn(
-                      'px-3 py-1.5 rounded-md text-sm font-semibold transition-colors duration-fast focus:ring-2 focus:ring-saffron-600/40 focus:outline-none',
+                      'px-3.5 py-1.5 rounded-full text-sm font-semibold transition-colors duration-fast focus:ring-2 focus:ring-saffron-600/40 focus:outline-none',
                       categoriaActiva === PROMOS_CAT
                         ? 'bg-saffron-600 text-white'
                         : 'bg-saffron-100 text-saffron-700 hover:bg-saffron-200',
@@ -1054,7 +1059,7 @@ export default function CargarPedidoPage() {
                   Aparece entre la fila de categorías y la fila de marcas. */}
               {mostrarPanelSubcategorias && (
                 <nav className="flex gap-1.5 flex-wrap mb-3">
-                  <span className="text-2xs uppercase tracking-wider text-ink-500 mr-1 self-center">
+                  <span className="text-2xs first-letter:uppercase text-ink-500 mr-1 self-center">
                     Sub-categoría:
                   </span>
                   <button
@@ -1063,7 +1068,7 @@ export default function CargarPedidoPage() {
                     onClick={() => setTipoActivo(null)}
                     onKeyDown={(e) => onKeyDownSubCat(0, e)}
                     className={cn(
-                      'px-2.5 py-1 rounded text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
+                      'px-2.5 py-1 rounded-full text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
                       tipoActivo === null
                         ? 'bg-saffron-100 text-saffron-600 border border-saffron-600'
                         : 'bg-white text-ink-700 border border-cream-300 hover:bg-cream-100',
@@ -1079,7 +1084,7 @@ export default function CargarPedidoPage() {
                       onClick={() => setTipoActivo(t.id)}
                       onKeyDown={(e) => onKeyDownSubCat(idx + 1, e)}
                       className={cn(
-                        'px-2.5 py-1 rounded text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
+                        'px-2.5 py-1 rounded-full text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
                         tipoActivo === t.id
                           ? 'bg-saffron-100 text-saffron-600 border border-saffron-600'
                           : 'bg-white text-ink-700 border border-cream-300 hover:bg-cream-100',
@@ -1095,7 +1100,7 @@ export default function CargarPedidoPage() {
                   Se muestran cuando la categoría activa tiene 3+ marcas distintas. */}
               {mostrarPanelMarcas && (
                 <nav className="flex gap-1.5 flex-wrap mb-4 pb-3 border-b border-cream-300">
-                  <span className="text-2xs uppercase tracking-wider text-ink-500 mr-1 self-center">
+                  <span className="text-2xs first-letter:uppercase text-ink-500 mr-1 self-center">
                     Marca:
                   </span>
                   <button
@@ -1104,7 +1109,7 @@ export default function CargarPedidoPage() {
                     onClick={() => setMarcaActiva(null)}
                     onKeyDown={(e) => onKeyDownMarca(0, e)}
                     className={cn(
-                      'px-2.5 py-1 rounded text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
+                      'px-2.5 py-1 rounded-full text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
                       marcaActiva === null
                         ? 'bg-teresita-50 text-teresita-700 border border-teresita-700'
                         : 'bg-white text-ink-700 border border-cream-300 hover:bg-cream-100',
@@ -1124,7 +1129,7 @@ export default function CargarPedidoPage() {
                         onClick={() => setMarcaActiva(m)}
                         onKeyDown={(e) => onKeyDownMarca(idx + 1, e)}
                         className={cn(
-                          'px-2.5 py-1 rounded text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
+                          'px-2.5 py-1 rounded-full text-xs font-medium transition-colors focus:ring-2 focus:ring-teresita-700/40 focus:outline-none',
                           marcaActiva === m
                             ? 'bg-teresita-50 text-teresita-700 border border-teresita-700'
                             : 'bg-white text-ink-700 border border-cream-300 hover:bg-cream-100',
@@ -1272,10 +1277,10 @@ export default function CargarPedidoPage() {
           <aside id="pedido-mobile" className="card flex flex-col lg:overflow-hidden scroll-mt-4">
             <header className="px-4 py-3 border-b border-cream-300 bg-surface-sunken flex items-center justify-between">
               <div>
-                <h2 className="font-display text-md text-teresita-700">
+                <h2 className="font-display text-md text-ink-900">
                   {ventaAbiertaId
-                    ? 'AGREGANDO AL PEDIDO'
-                    : `PEDIDO ${cart.numeroOrden ? `#${String(cart.numeroOrden).padStart(3, '0')}` : 'NUEVO'}`}
+                    ? 'Agregando al pedido'
+                    : `Pedido ${cart.numeroOrden ? `#${String(cart.numeroOrden).padStart(3, '0')}` : 'nuevo'}`}
                 </h2>
                 <div className="text-xs text-ink-500 flex justify-between gap-3">
                   <span>
@@ -1285,7 +1290,7 @@ export default function CargarPedidoPage() {
                       minute: '2-digit',
                     })}
                   </span>
-                  <span>{cart.canal.replace('_', ' ')}</span>
+                  <span>{nombreCanal(cart.canal)}</span>
                 </div>
               </div>
               <button
@@ -1381,12 +1386,12 @@ export default function CargarPedidoPage() {
                       <div className="flex items-baseline gap-2">
                         <span
                           className={cn(
-                            'text-2xs uppercase tracking-wider font-medium',
+                            'text-2xs first-letter:uppercase font-medium',
                             esPlataforma ? 'text-pomodoro-600' : 'text-saffron-600',
                           )}
                         >
                           {esPlataforma
-                            ? `📱 ${cart.canal.replace('_', ' ')}`
+                            ? `📱 ${nombreCanal(cart.canal)}`
                             : '🛵 Datos del cliente'}
                         </span>
                         <span className="text-2xs text-ink-500">· Lista: {listaPrecios}</span>
@@ -1467,7 +1472,7 @@ export default function CargarPedidoPage() {
                   </div>
                   <hr className="border-cream-300 my-1" />
                   <div className="flex justify-between items-baseline gap-2">
-                    <span className="text-base text-ink-900 font-medium shrink-0">NUEVO TOTAL:</span>
+                    <span className="text-base text-ink-900 font-medium shrink-0">Nuevo total:</span>
                     <MoneyAmount
                       value={(Number(totalPrevioVenta) + Number(subtotal)).toFixed(2)}
                       hero
@@ -1484,7 +1489,7 @@ export default function CargarPedidoPage() {
                     <MoneyAmount value={subtotal} />
                   </div>
                   <div className="flex justify-between items-baseline gap-2">
-                    <span className="text-base text-ink-700 shrink-0">TOTAL:</span>
+                    <span className="text-base text-ink-700 shrink-0">Total</span>
                     <MoneyAmount
                       value={subtotal}
                       hero
@@ -1506,7 +1511,7 @@ export default function CargarPedidoPage() {
                     onClick={() => procesarPedido('enviar')}
                     className="text-lg py-4 mt-3"
                   >
-                    {enviando ? 'Agregando...' : 'AGREGAR AL PEDIDO →'}
+                    {enviando ? 'Agregando...' : 'Agregar al pedido →'}
                   </Button>
                   <button
                     onClick={() => {
@@ -1528,7 +1533,7 @@ export default function CargarPedidoPage() {
                     onClick={() => procesarPedido('cobrar')}
                     className="w-full bg-teresita-700 hover:bg-teresita-900 text-cream-50 font-semibold text-lg py-4 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {enviando ? 'Procesando...' : '💚 COBRAR'}
+                    {enviando ? 'Procesando...' : '💚 Cobrar'}
                   </button>
                   <div className="grid grid-cols-2 gap-2">
                     {/* ENVIAR PEDIDO — amarillo (manda a cocina, queda pendiente) */}
@@ -1671,7 +1676,7 @@ export default function CargarPedidoPage() {
 
       {/* Modal: ¿qué hacer con el carrito en curso al iniciar un pedido nuevo? */}
       {confirmarNuevo && (
-        <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
           <div className="card w-full max-w-md p-6 shadow-modal">
             <div className="text-3xl mb-2 text-center">📋</div>
             <h2 className="font-display text-lg text-teresita-700 mb-2 text-center">
@@ -1871,7 +1876,7 @@ function CartItemRow({ item, esParteDePaquete, esPrimeroDelPaquete }: {
                 ))}
             </span>
             {item.categoriaNombre?.toLowerCase().includes('pasta fresca') && (
-              <span className="text-2xs uppercase tracking-wider text-teresita-700 bg-teresita-50 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
+              <span className="text-2xs first-letter:uppercase text-teresita-700 bg-teresita-50 px-1.5 py-0.5 rounded font-medium flex-shrink-0">
                 pasta fresca
               </span>
             )}
@@ -2091,7 +2096,7 @@ function PedidosAbiertosDrawer({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-40 flex">
-      <div className="flex-1 bg-ink-900/40" onClick={onClose} />
+      <div className="flex-1 bg-black/40" onClick={onClose} />
       <aside className="w-[420px] bg-white shadow-modal h-full flex flex-col overflow-hidden">
         <header className="px-4 py-3 border-b border-cream-300 bg-surface-sunken flex items-center justify-between">
           <h2 className="font-display text-md text-teresita-700">PEDIDOS</h2>
@@ -2553,7 +2558,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
   const salsaPorcionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className={cn(
         'card w-full max-h-[90vh] overflow-hidden flex flex-col shadow-modal',
         isPorcionMode ? 'max-w-4xl' : 'max-w-lg',
@@ -2588,11 +2593,11 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
             {/* COLUMNA 1: Porción + cantidad de paquetes */}
             <div>
               <div className="flex items-center justify-between mb-2 gap-2">
-                <div className="text-2xs font-medium uppercase tracking-wider text-ink-500">
+                <div className="text-2xs font-medium first-letter:uppercase text-ink-500">
                   {esProductoFantasma ? 'Porción' : 'Elegí sabor de la porción'}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-2xs uppercase tracking-wider text-ink-500">Cant:</span>
+                  <span className="text-2xs first-letter:uppercase text-ink-500">Cant:</span>
                   <input
                     ref={cantidadInputRef}
                     type="number"
@@ -2631,7 +2636,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
                   return (
                     <div key={s.id} className="contents">
                     {tituloGrupo && (
-                      <div className="text-2xs font-medium uppercase tracking-wider text-teresita-700 mt-1">
+                      <div className="text-2xs font-medium first-letter:uppercase text-teresita-700 mt-1">
                         {tituloGrupo}
                       </div>
                     )}
@@ -2702,7 +2707,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
 
             {/* COLUMNA 2: Salsa */}
             <div>
-              <div className="text-2xs font-medium uppercase tracking-wider text-ink-500 mb-2">
+              <div className="text-2xs font-medium first-letter:uppercase text-ink-500 mb-2">
                 Elegí salsa {producto.incluyeSalsa?.toLowerCase()} (incluida)
               </div>
               {salsasParaPorcion.length === 0 ? (
@@ -2769,7 +2774,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
 
             {/* Observaciones (full width abajo) */}
             <div className="md:col-span-2 mt-2 pt-4 border-t border-cream-200">
-              <label className="block text-2xs font-medium uppercase tracking-wider text-ink-500 mb-1">
+              <label className="block text-2xs font-medium first-letter:uppercase text-ink-500 mb-1">
                 Observaciones (opcional)
               </label>
               <input
@@ -2806,12 +2811,12 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
           {/* Sección principal: sabores o cantidad del producto */}
           <div className="grid gap-1.5">
             {isPorcionMode && !esProductoFantasma && (
-              <div className="text-2xs font-medium uppercase tracking-wider text-ink-500 mb-1">
+              <div className="text-2xs font-medium first-letter:uppercase text-ink-500 mb-1">
                 Elegí UN sabor (1 porción) · ↑↓ navega · Enter confirma
               </div>
             )}
             {!isPorcionMode && esProductoFantasma && (
-              <div className="text-2xs font-medium uppercase tracking-wider text-ink-500 mb-1">
+              <div className="text-2xs font-medium first-letter:uppercase text-ink-500 mb-1">
                 Cantidad
               </div>
             )}
@@ -2823,7 +2828,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
                 return (
                   <div key={s.id} className="contents">
                   {tituloGrupo && (
-                    <div className="text-2xs font-medium uppercase tracking-wider text-teresita-700 mt-1">
+                    <div className="text-2xs font-medium first-letter:uppercase text-teresita-700 mt-1">
                       {tituloGrupo}
                     </div>
                   )}
@@ -2868,7 +2873,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
               return (
                 <div key={s.id} className="contents">
                 {tituloGrupo && (
-                  <div className="text-2xs font-medium uppercase tracking-wider text-teresita-700 mt-1">
+                  <div className="text-2xs font-medium first-letter:uppercase text-teresita-700 mt-1">
                     {tituloGrupo}
                   </div>
                 )}
@@ -2923,7 +2928,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
 
           {/* Observaciones */}
           <div className="mt-5 pt-4 border-t border-cream-200">
-            <label className="block text-2xs font-medium uppercase tracking-wider text-ink-500 mb-1">
+            <label className="block text-2xs font-medium first-letter:uppercase text-ink-500 mb-1">
               Observaciones (opcional)
             </label>
             <input
@@ -2963,7 +2968,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
                 <div className="mt-3 grid gap-1.5 bg-cream-50 p-3 rounded-md border border-cream-300">
                   {salsasData.simple && (
                     <>
-                      <div className="text-2xs font-medium uppercase tracking-wider text-ink-500 mt-1 mb-1">
+                      <div className="text-2xs font-medium first-letter:uppercase text-ink-500 mt-1 mb-1">
                         Salsa simple · <MoneyAmount value={salsasData.simple.producto.precioBase} />/u
                       </div>
                       {salsasData.simple.sabores.map((s, idx) => {
@@ -2996,7 +3001,7 @@ function ModalModificadores({ producto, focoOpcionId, onClose, onConfirmMulti }:
                   )}
                   {salsasData.especial && (
                     <>
-                      <div className="text-2xs font-medium uppercase tracking-wider text-ink-500 mt-3 mb-1">
+                      <div className="text-2xs font-medium first-letter:uppercase text-ink-500 mt-3 mb-1">
                         Salsa especial · <MoneyAmount value={salsasData.especial.producto.precioBase} />/u
                       </div>
                       {salsasData.especial.sabores.map((s, idx) => {
@@ -3314,7 +3319,7 @@ function SalsaModal({ tipo, porcionesIncluidas, nombrePasta, onClose, onConfirm 
 
   if (loading) {
     return (
-      <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-50 p-4">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
         <div className="card p-8 text-ink-500">Cargando salsas...</div>
       </div>
     );
@@ -3325,12 +3330,12 @@ function SalsaModal({ tipo, porcionesIncluidas, nombrePasta, onClose, onConfirm 
   const extra = calcExtraCharge();
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="card w-full max-w-lg max-h-[90vh] overflow-hidden flex flex-col shadow-modal">
         <header className="px-5 py-4 border-b border-cream-300">
           <div className="flex justify-between items-start">
             <div>
-              <div className="text-2xs font-mono text-ink-300 uppercase tracking-wider">
+              <div className="text-2xs font-mono text-ink-300 first-letter:uppercase">
                 Salsa para {nombrePasta}
               </div>
               <h2 className="font-display text-lg text-teresita-700">
@@ -3421,7 +3426,7 @@ function CartPromoRow({ promo }: { promo: CartPromo }) {
         <div className="min-w-0">
           <div className="text-sm font-semibold text-ink-900 flex items-center gap-1">
             🎁 {promo.nombre}
-            <span className="text-2xs font-bold text-saffron-700 uppercase">(promo)</span>
+            <span className="text-2xs font-bold text-saffron-700 first-letter:uppercase">(promo)</span>
           </div>
           <div className="text-2xs text-ink-500 leading-snug">
             {promo.componentes.map((c) => `${Number(c.cantidad)}× ${c.nombre}`).join(' · ')}
@@ -3477,7 +3482,7 @@ function PromoModal({
   const [cantidad, setCantidad] = useState(1);
   const [observacion, setObservacion] = useState('');
   return (
-    <div className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div className="card w-full max-w-md shadow-modal" onClick={(e) => e.stopPropagation()}>
         <header className="px-5 py-4 border-b border-cream-300 flex items-center justify-between">
           <h2 className="font-display text-md text-ink-900 flex items-center gap-1.5">
@@ -3508,7 +3513,7 @@ function PromoModal({
           </div>
 
           <div>
-            <label className="text-2xs uppercase tracking-wide text-ink-500">Cantidad</label>
+            <label className="text-2xs first-letter:uppercase text-ink-500">Cantidad</label>
             <div className="flex items-center gap-3 mt-1">
               <button
                 onClick={() => setCantidad((c) => Math.max(1, c - 1))}
@@ -3530,7 +3535,7 @@ function PromoModal({
           </div>
 
           <div>
-            <label className="text-2xs uppercase tracking-wide text-ink-500">
+            <label className="text-2xs first-letter:uppercase text-ink-500">
               Aclaración (opcional)
             </label>
             <textarea

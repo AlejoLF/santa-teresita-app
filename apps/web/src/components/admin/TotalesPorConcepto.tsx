@@ -73,7 +73,7 @@ export function TotalesPorConcepto({
   return (
     <section className="card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="text-2xs uppercase tracking-wider text-ink-500">{titulo}</span>
+        <span className="text-2xs first-letter:uppercase text-ink-500">{titulo}</span>
         {cargando && <span className="text-2xs text-ink-500">actualizando…</span>}
       </div>
 
@@ -109,7 +109,7 @@ export function TotalesPorConcepto({
               className="min-w-0 text-left rounded-lg border border-cream-300 bg-white px-3 py-2 hover:border-teresita-300 hover:bg-teresita-50 transition-colors"
               title={`Ver los ${c.cantidad} pagos de ${c.concepto}`}
             >
-              <div className="text-2xs uppercase tracking-wider text-ink-500 truncate">
+              <div className="text-2xs first-letter:uppercase text-ink-500 truncate">
                 {c.concepto}
               </div>
               <MoneyAmount value={c.monto} fit className="text-md text-ink-900" />
@@ -264,7 +264,7 @@ function ModalPagos({
 
   return (
     <div
-      className="fixed inset-0 bg-ink-900/50 flex items-start sm:items-center justify-center z-40 p-2 sm:p-4"
+      className="fixed inset-0 bg-black/50 flex items-start sm:items-center justify-center z-40 p-2 sm:p-4"
       onClick={onClose}
     >
       <div

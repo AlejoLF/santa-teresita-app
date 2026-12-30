@@ -7,6 +7,8 @@ import { api, ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { SyncStatusBadge } from '@/components/admin/SyncStatusBadge';
 import { SolapasPrincipales } from '@/components/nav/SolapasPrincipales';
+import { SelectorTema } from '@/components/nav/SelectorTema';
+import { Icono } from '@/iconos/Icono';
 import { useNovedadesAsistente } from '@/lib/asistente';
 import { useAltoVisible } from '@/lib/useAltoVisible';
 
@@ -151,7 +153,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <div key={group} className="mb-4">
         <div
           className={cn(
-            'px-5 py-1 text-2xs font-semibold uppercase tracking-wider text-ink-300',
+            'px-6 py-1 text-2xs font-medium text-ink-400',
             compact && 'px-4',
           )}
         >
@@ -178,13 +180,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               key={item.href}
               href={item.href}
               className={cn(
-                'px-5 py-2 flex items-center gap-2 text-sm transition-colors',
+                'mx-3 px-3 py-2 rounded-md flex items-center gap-3 text-sm transition-colors',
                 active
-                  ? 'bg-steel-50 text-steel-700 font-medium border-r-2 border-steel-700'
-                  : 'text-ink-700 hover:bg-steel-50',
+                  ? 'bg-steel-100 text-steel-700 font-semibold'
+                  : 'text-ink-600 hover:bg-steel-50 hover:text-ink-900',
               )}
             >
-              <span>{item.icon}</span>
+              <span className="text-md leading-none">{item.icon}</span>
               <span className="flex-1">{item.label}</span>
               {item.href === '/admin/asistente' && novedadesAsistente > 0 && (
                 <span className="bg-pomodoro-600 text-white text-2xs font-mono rounded-full min-w-4 h-4 px-1 flex items-center justify-center">
@@ -208,12 +210,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <SolapasPrincipales activa="admin" />
       <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-[240px_1fr]">
       {/* Sidebar — solo desktop */}
-      <aside className="hidden lg:flex bg-white border-r border-steel-200 flex-col">
-        <div className="px-5 py-4 border-b border-steel-200">
+      <aside className="hidden lg:flex bg-white border-r border-cream-200 flex-col">
+        <div className="px-5 py-4 border-b border-cream-200">
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="text-2xl">🍝</span>
+            <span className="text-xl leading-none text-teresita-700">🍝</span>
             <div>
-              <div className="font-display text-md text-steel-700 leading-tight">
+              <div className="marca text-md text-ink-900 leading-tight">
                 Santa Teresita
               </div>
               <div className="text-2xs text-ink-500">panel admin</div>
@@ -223,7 +225,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         <nav className="flex-1 overflow-y-auto py-3">{renderNavGroups()}</nav>
 
-        <div className="px-5 py-3 border-t border-steel-200 text-xs text-ink-500">
+        <div className="px-5 py-3 border-t border-cream-200 text-xs text-ink-500">
           {appVersion ? `v${appVersion}` : 'v?'} · {usuario?.nombre}
         </div>
       </aside>
@@ -231,7 +233,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Main */}
       <div className="flex-1 min-h-0 flex flex-col min-w-0">
         {/* Header — desktop */}
-        <header className="hidden lg:flex bg-white border-b border-steel-200 px-6 py-3 items-center justify-between">
+        <header className="hidden lg:flex bg-white border-b border-cream-200 px-6 py-3 items-center justify-between">
           <div className="text-sm text-ink-500">
             Sesión Admin · <span className="text-ink-700 font-medium">{usuario?.nombre}</span>
           </div>
@@ -239,20 +241,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <SyncStatusBadge />
             <button
               onClick={() => router.push('/cargar-pedido')}
-              className="bg-teresita-700 text-cream-50 hover:bg-teresita-900 px-4 py-1.5 rounded-md text-sm font-medium transition-colors flex items-center gap-1.5"
+              className="bg-teresita-700 text-white hover:bg-teresita-800 shadow-sm px-4 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5"
               title="Cargar un pedido como vendedor"
             >
-              <span>+</span>
+              <Icono nombre="mas" />
               <span>Cargar pedido</span>
             </button>
             <button
               onClick={() => router.push('/admin')}
-              className="relative text-ink-700 hover:text-steel-700"
+              className="relative text-ink-600 hover:text-ink-900 text-md leading-none"
               title="Notificaciones"
             >
               🔔
               {pendientes > 0 && (
-                <span className="absolute -top-1 -right-1 bg-pomodoro-600 text-white text-2xs font-mono rounded-full w-4 h-4 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-pomodoro-600 text-white text-[10px] leading-none font-semibold rounded-full w-4 h-4 flex items-center justify-center">
                   {pendientes}
                 </span>
               )}
@@ -270,35 +272,35 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Header — mobile (Wireframe 09) */}
-        <header className="lg:hidden shrink-0 bg-steel-700 text-white px-4 py-2 flex items-center justify-between z-30">
+        <header className="lg:hidden shrink-0 bg-white border-b border-cream-200 text-ink-700 px-3 py-1.5 flex items-center justify-between z-30">
           <button
             onClick={() => setSheetOpen(true)}
-            className="text-white text-xl leading-none"
+            className="p-1.5 text-lg leading-none"
             aria-label="Abrir menú"
           >
             ☰
           </button>
           <Link href="/admin" className="flex items-center gap-2">
-            <span className="text-xl">🍝</span>
-            <span className="font-display text-md leading-tight">Santa Teresita</span>
+            <span className="text-lg leading-none text-teresita-700">🍝</span>
+            <span className="marca text-md leading-tight text-ink-900">Santa Teresita</span>
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => router.push('/cargar-pedido')}
-              className="text-white text-xl leading-none"
+              className="p-1.5 text-lg leading-none"
               aria-label="Cargar pedido"
               title="Cargar pedido"
             >
-              +
+              <Icono nombre="mas" />
             </button>
             <button
               onClick={() => router.push('/admin')}
-              className="relative text-white"
+              className="relative p-1.5 text-lg leading-none"
               aria-label="Notificaciones"
             >
               🔔
               {pendientes > 0 && (
-                <span className="absolute -top-1 -right-1 bg-pomodoro-600 text-white text-2xs font-mono rounded-full w-4 h-4 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-pomodoro-600 text-white text-[10px] leading-none font-semibold rounded-full w-4 h-4 flex items-center justify-center">
                   {pendientes}
                 </span>
               )}
@@ -321,7 +323,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             El padding de abajo los despega de la barra de gestos del celular. */}
         <nav
           className={cn(
-            'lg:hidden shrink-0 bg-white border-t border-steel-200 grid grid-cols-4 z-30 pt-1',
+            'lg:hidden shrink-0 bg-white border-t border-cream-200 grid grid-cols-4 z-30 pt-1',
             'pb-[max(0.5rem,env(safe-area-inset-bottom))]',
             tecladoAbierto && 'hidden',
           )}
@@ -341,8 +343,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               >
                 <span
                   className={cn(
-                    'h-10 w-14 flex items-center justify-center rounded-full text-lg',
-                    active && 'bg-steel-100',
+                    'h-10 w-14 flex items-center justify-center rounded-full text-lg transition-colors',
+                    active ? 'bg-steel-100 text-steel-700' : 'text-ink-500',
                   )}
                 >
                   {tab.icon}
@@ -353,7 +355,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <button
             onClick={() => setSheetOpen(true)}
             aria-label="Más opciones"
-            className="flex items-center justify-center text-ink-700"
+            className="flex items-center justify-center text-ink-500"
           >
             <span className="relative h-10 w-14 flex items-center justify-center rounded-full text-lg">
               ☰
@@ -367,16 +369,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         {/* Sheet de navegación secundaria — mobile */}
         {sheetOpen && (
           <div
-            className="lg:hidden fixed inset-0 bg-ink-900/50 z-40"
+            className="lg:hidden fixed inset-0 bg-black/50 z-40"
             onClick={() => setSheetOpen(false)}
           >
             <aside
               className="absolute bottom-0 inset-x-0 bg-white rounded-t-xl shadow-modal max-h-[85vh] flex flex-col"
               onClick={(e) => e.stopPropagation()}
             >
-              <header className="px-5 py-4 border-b border-steel-200 flex items-center justify-between">
+              <header className="px-5 py-4 border-b border-cream-200 flex items-center justify-between">
                 <div>
-                  <div className="font-display text-md text-steel-700">Más opciones</div>
+                  <div className="font-display text-md text-ink-900">Más opciones</div>
                   <div className="text-2xs text-ink-500">{usuario?.nombre}</div>
                 </div>
                 <button
@@ -388,14 +390,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 </button>
               </header>
               <nav className="flex-1 overflow-y-auto py-3">{renderNavGroups()}</nav>
-              <footer className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-steel-200">
+              <footer className="px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-cream-200 flex items-center justify-between gap-3">
+                <SelectorTema compacto />
                 <button
                   onClick={async () => {
                     await api.post('/auth/logout', {});
                     router.push('/login');
                   }}
-                  className="text-sm text-pomodoro-600 hover:underline"
+                  className="flex items-center gap-1.5 text-sm text-pomodoro-600 hover:underline"
                 >
+                  <Icono nombre="salir" />
                   Cerrar sesión
                 </button>
               </footer>

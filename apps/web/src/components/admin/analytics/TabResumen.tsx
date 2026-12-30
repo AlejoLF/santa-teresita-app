@@ -162,7 +162,7 @@ export function TabResumen(props: TabProps) {
                   cantidad: h.cantidad,
                 }))}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--borde-cream-300))" />
                 <XAxis dataKey="hora" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => fmtPesos(v)} />
                 <Tooltip
@@ -170,12 +170,12 @@ export function TabResumen(props: TabProps) {
                     name === 'monto' ? fmtPesos(Number(v)) : `${fmtNum(Number(v))} ventas`
                   }
                   contentStyle={{
-                    background: '#fff',
-                    border: '1px solid #e5e7eb',
+                    background: 'rgb(var(--fondo-surface-card))',
+                    border: '1px solid rgb(var(--borde-cream-300))',
                     borderRadius: 6,
                   }}
                 />
-                <Bar dataKey="monto" fill="#1f4d3c" radius={[3, 3, 0, 0]} name="monto" />
+                <Bar dataKey="monto" fill="rgb(var(--letra-teresita-700))" radius={[3, 3, 0, 0]} name="monto" />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -187,15 +187,15 @@ export function TabResumen(props: TabProps) {
         <div className="h-64">
           <ResponsiveContainer>
             <LineChart data={data.sparklines.map((s) => ({ fecha: s.fecha, ventas: Number(s.ventas), egresos: Number(s.egresos) }))}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--borde-cream-300))" />
               <XAxis dataKey="fecha" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} tickFormatter={(v: number) => fmtPesos(v)} />
               <Tooltip
                 formatter={(v) => fmtPesos(Number(v))}
-                contentStyle={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6 }}
+                contentStyle={{ background: 'rgb(var(--fondo-surface-card))', border: '1px solid rgb(var(--borde-cream-300))', borderRadius: 6 }}
               />
-              <Line type="monotone" dataKey="ventas" stroke="#1f4d3c" strokeWidth={2} dot={false} name="Ventas" />
-              <Line type="monotone" dataKey="egresos" stroke="#b91c1c" strokeWidth={2} dot={false} name="Egresos" />
+              <Line type="monotone" dataKey="ventas" stroke="rgb(var(--letra-teresita-700))" strokeWidth={2} dot={false} name="Ventas" />
+              <Line type="monotone" dataKey="egresos" stroke="rgb(var(--letra-pomodoro-600))" strokeWidth={2} dot={false} name="Egresos" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -226,7 +226,7 @@ function KPIBox({
   return (
     <div className="card p-3 min-w-0">
       <div className="flex items-center mb-1">
-        <p className="text-xs text-ink-500 uppercase tracking-wide font-medium">{titulo}</p>
+        <p className="text-xs text-ink-500 first-letter:uppercase font-medium">{titulo}</p>
         {tooltip && <InfoTooltip>{tooltip}</InfoTooltip>}
       </div>
       <FitText className={`text-xl font-semibold ${colorClass}`}>{valor}</FitText>
@@ -247,7 +247,7 @@ function KPIBox({
         <div className="h-8 mt-1">
           <ResponsiveContainer>
             <LineChart data={spark}>
-              <Line type="monotone" dataKey="v" stroke="#1f4d3c" strokeWidth={1.5} dot={false} />
+              <Line type="monotone" dataKey="v" stroke="rgb(var(--letra-teresita-700))" strokeWidth={1.5} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>

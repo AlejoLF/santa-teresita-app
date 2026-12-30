@@ -142,7 +142,7 @@ export default function ConfigCuentasPage() {
 
         <div className="card overflow-hidden">
           <table className="w-full text-sm hidden md:table">
-            <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+            <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
               <tr>
                 <th className="text-left px-4 py-2">Cuenta</th>
                 <th className="text-left px-4 py-2">Tipo</th>
@@ -187,7 +187,7 @@ export default function ConfigCuentasPage() {
                   <td className="px-4 py-3 text-right">
                     <MoneyAmount value={c.saldoActual} />
                   </td>
-                  <td className="px-4 py-3 text-center text-2xs uppercase tracking-wider">
+                  <td className="px-4 py-3 text-center text-2xs first-letter:uppercase">
                     {c.activa ? (
                       <span className="text-basil-600">activa</span>
                     ) : (
@@ -244,7 +244,7 @@ export default function ConfigCuentasPage() {
                   </div>
                   <div className="shrink-0 text-right">
                     <MoneyAmount value={c.saldoActual} />
-                    <div className="text-2xs uppercase tracking-wider">
+                    <div className="text-2xs first-letter:uppercase">
                       {c.activa ? (
                         <span className="text-basil-600">activa</span>
                       ) : (
@@ -295,7 +295,7 @@ export default function ConfigCuentasPage() {
 
         <div className="card overflow-hidden">
           <table className="w-full text-sm hidden md:table">
-            <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+            <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
               <tr>
                 <th className="text-left px-4 py-2">Posnet</th>
                 <th className="text-left px-4 py-2">Adquirente</th>
@@ -335,7 +335,7 @@ export default function ConfigCuentasPage() {
                       <span className="text-ink-500">manual</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center text-2xs uppercase tracking-wider">
+                  <td className="px-4 py-3 text-center text-2xs first-letter:uppercase">
                     {p.activo ? (
                       <span className="text-basil-600">activo</span>
                     ) : (
@@ -393,7 +393,7 @@ export default function ConfigCuentasPage() {
                         <span className="text-ink-500">manual</span>
                       )}
                     </div>
-                    <div className="uppercase tracking-wider">
+                    <div className="first-letter:uppercase">
                       {p.activo ? (
                         <span className="text-basil-600">activo</span>
                       ) : (
@@ -520,7 +520,7 @@ function ModalCuenta({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal">
         <h2 className="font-display text-lg text-teresita-700 mb-3">
           {isEdit ? 'Editar cuenta' : 'Nueva cuenta'}
@@ -723,7 +723,7 @@ function ModalPosnet({
   );
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-lg p-5 shadow-modal max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">
           {isEdit ? 'Editar posnet' : 'Nuevo posnet'}

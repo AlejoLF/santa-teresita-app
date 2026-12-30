@@ -58,11 +58,11 @@ export function TabCanales(props: TabProps) {
     <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div className="card p-3 min-w-0">
-          <p className="text-xs text-ink-500 uppercase tracking-wide font-medium">Bruto facturado</p>
+          <p className="text-xs text-ink-500 first-letter:uppercase font-medium">Bruto facturado</p>
           <FitText className="text-xl font-semibold text-ink-900">{fmtPesos(totalBruto)}</FitText>
         </div>
         <div className="card p-3 min-w-0">
-          <div className="text-xs text-ink-500 uppercase tracking-wide font-medium flex items-center">
+          <div className="text-xs text-ink-500 first-letter:uppercase font-medium flex items-center">
             Total comisiones de plataformas
             <InfoTooltip>
               <strong>Comisiones</strong> que cobran las plataformas externas
@@ -78,7 +78,7 @@ export function TabCanales(props: TabProps) {
           <FitText className="text-xl font-semibold text-pomodoro-600">{`−${fmtPesos(totalComisiones)}`}</FitText>
         </div>
         <div className="card p-3 bg-basil-100 min-w-0">
-          <p className="text-xs text-basil-600 uppercase tracking-wide font-medium">Neto post-comisión</p>
+          <p className="text-xs text-basil-600 first-letter:uppercase font-medium">Neto post-comisión</p>
           <FitText className="text-xl font-semibold text-basil-600">{fmtPesos(totalNeto)}</FitText>
         </div>
       </div>

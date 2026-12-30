@@ -119,7 +119,7 @@ export default function FacturaDetallePage({ params }: { params: Promise<{ id: s
               {new Date(factura.fechaEmision).toLocaleDateString('es-AR', { timeZone: 'UTC' })}
             </p>
           </div>
-          <span className={cn('text-2xs font-medium px-2 py-0.5 rounded uppercase tracking-wider', estadoBadge.cls)}>
+          <span className={cn('text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase', estadoBadge.cls)}>
             {estadoBadge.label}
           </span>
         </div>
@@ -385,7 +385,7 @@ function ValidacionForm({
         <h2 className="font-display text-md text-ink-900">Datos del comprobante</h2>
         <SelectorProveedor factura={factura} onReload={onReload} />
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <label className="text-2xs uppercase tracking-wider text-ink-500">
+          <label className="text-2xs first-letter:uppercase text-ink-500">
             Tipo
             <select className={inputSm} value={tipo} onChange={(e) => setTipo(e.target.value)}>
               {TIPOS.map((t) => (
@@ -395,19 +395,19 @@ function ValidacionForm({
               ))}
             </select>
           </label>
-          <label className="text-2xs uppercase tracking-wider text-ink-500">
+          <label className="text-2xs first-letter:uppercase text-ink-500">
             Pto. venta
             <input className={inputSm} value={puntoVenta} onChange={(e) => setPuntoVenta(e.target.value)} />
           </label>
-          <label className="text-2xs uppercase tracking-wider text-ink-500">
+          <label className="text-2xs first-letter:uppercase text-ink-500">
             Número
             <input className={inputSm} value={numero} onChange={(e) => setNumero(e.target.value)} />
           </label>
-          <label className="text-2xs uppercase tracking-wider text-ink-500">
+          <label className="text-2xs first-letter:uppercase text-ink-500">
             Emisión
             <input type="date" className={inputSm} value={fechaEmision} onChange={(e) => setFechaEmision(e.target.value)} />
           </label>
-          <label className="text-2xs uppercase tracking-wider text-ink-500">
+          <label className="text-2xs first-letter:uppercase text-ink-500">
             Vencimiento
             <input type="date" className={inputSm} value={fechaVto} onChange={(e) => setFechaVto(e.target.value)} />
           </label>
@@ -424,7 +424,7 @@ function ValidacionForm({
         </header>
         <div className="overflow-x-auto hidden md:block">
           <table className="w-full text-sm">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-3 py-2">Descripción</th>
                 <th className="text-right px-2 py-2 w-20">Cant.</th>
@@ -500,7 +500,7 @@ function ValidacionForm({
                 </button>
               </div>
               <div className="grid grid-cols-4 gap-2">
-                <label className="text-2xs uppercase tracking-wider text-ink-500">
+                <label className="text-2xs first-letter:uppercase text-ink-500">
                   Cant.
                   <input
                     className={cn(inputSm, 'text-right font-mono')}
@@ -508,7 +508,7 @@ function ValidacionForm({
                     onChange={(e) => setItem(idx, { cantidad: e.target.value })}
                   />
                 </label>
-                <label className="text-2xs uppercase tracking-wider text-ink-500">
+                <label className="text-2xs first-letter:uppercase text-ink-500">
                   Un.
                   <input
                     className={inputSm}
@@ -516,7 +516,7 @@ function ValidacionForm({
                     onChange={(e) => setItem(idx, { unidad: e.target.value })}
                   />
                 </label>
-                <label className="text-2xs uppercase tracking-wider text-ink-500">
+                <label className="text-2xs first-letter:uppercase text-ink-500">
                   Precio u.
                   <input
                     className={cn(inputSm, 'text-right font-mono')}
@@ -524,7 +524,7 @@ function ValidacionForm({
                     onChange={(e) => setItem(idx, { precioUnitario: e.target.value })}
                   />
                 </label>
-                <label className="text-2xs uppercase tracking-wider text-ink-500">
+                <label className="text-2xs first-letter:uppercase text-ink-500">
                   IVA%
                   <input
                     className={cn(inputSm, 'text-right font-mono')}
@@ -533,7 +533,7 @@ function ValidacionForm({
                   />
                 </label>
               </div>
-              <label className="block text-2xs uppercase tracking-wider text-ink-500">
+              <label className="block text-2xs first-letter:uppercase text-ink-500">
                 Subtotal
                 <input
                   className={cn(inputSm, 'text-right font-mono')}
@@ -565,7 +565,7 @@ function ValidacionForm({
 
       {/* Observaciones */}
       <section className="card p-5">
-        <label className="text-2xs uppercase tracking-wider text-ink-500">
+        <label className="text-2xs first-letter:uppercase text-ink-500">
           Observaciones
           <textarea className="input text-sm" rows={2} value={observaciones} onChange={(e) => setObservaciones(e.target.value)} />
         </label>
@@ -827,7 +827,7 @@ function ReadOnlyView({
             <h2 className="font-display text-md text-ink-900">Productos ({factura.items.length})</h2>
           </header>
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2">Producto</th>
                 <th className="text-right px-4 py-2">Cantidad</th>

@@ -78,11 +78,11 @@ export function Numpad({
             disabled={disabled}
             onClick={b.onClick}
             className={cn(
-              'h-16 rounded-lg text-2xl font-medium transition-colors duration-instant ease-out',
+              'h-16 rounded-xl text-xl font-medium active:scale-95 transition-all duration-instant ease-out',
               'disabled:cursor-not-allowed disabled:opacity-50',
               b.variant === 'action'
-                ? 'bg-cream-200 text-ink-700 hover:bg-cream-300 active:bg-cream-300'
-                : 'bg-white text-ink-900 shadow-sm border border-cream-300 hover:bg-cream-50 active:bg-cream-100',
+                ? 'text-ink-500 hover:bg-cream-200 active:bg-cream-200'
+                : 'bg-white text-ink-900 shadow-sm border border-cream-200 hover:bg-cream-50 active:bg-cream-100',
             )}
             aria-label={b.label === '⌫' ? 'Borrar' : b.label === 'C' ? 'Limpiar' : `Tecla ${b.label}`}
           >

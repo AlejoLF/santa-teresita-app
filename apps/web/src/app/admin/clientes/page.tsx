@@ -143,7 +143,7 @@ export default function ClientesListPage() {
       {/* Tabla */}
       <section className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Cliente</th>
               <th className="text-left px-4 py-2">Tipo</th>
@@ -402,7 +402,7 @@ function FormNuevoCliente({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Nuevo cliente</h2>
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { nombreCanal } from '@/lib/canal';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
@@ -109,7 +110,7 @@ export function VentaDetalleModal({
 
   return (
     <div
-      className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div
@@ -125,7 +126,7 @@ export function VentaDetalleModal({
             {badge && (
               <span
                 className={cn(
-                  'px-2 py-0.5 rounded text-2xs font-medium uppercase tracking-wide',
+                  'px-2 py-0.5 rounded text-2xs font-medium first-letter:uppercase',
                   badge.cls,
                 )}
               >
@@ -153,7 +154,7 @@ export function VentaDetalleModal({
               {/* Meta */}
               <div className="text-xs text-ink-500 flex flex-wrap gap-x-3 gap-y-1">
                 <span className="font-mono">venta #{venta.numero}</span>
-                <span>· {venta.canal.replace(/_/g, ' ')}</span>
+                <span>· {nombreCanal(venta.canal)}</span>
                 {venta.modalidad !== 'TAKE_AWAY' && (
                   <span>· {venta.modalidad.replace(/_/g, ' ').toLowerCase()}</span>
                 )}
@@ -174,14 +175,14 @@ export function VentaDetalleModal({
                 <div className="bg-cream-100 rounded-md px-3 py-2 text-sm space-y-0.5 border border-cream-300">
                   {clienteNombre && (
                     <div>
-                      <span className="text-2xs uppercase text-ink-500 mr-1">cliente:</span>
+                      <span className="text-2xs first-letter:uppercase text-ink-500 mr-1">cliente:</span>
                       <span className="text-ink-900">{clienteNombre}</span>
                       {clienteTelefono && <span className="text-ink-500"> · {clienteTelefono}</span>}
                     </div>
                   )}
                   {direccion && (
                     <div>
-                      <span className="text-2xs uppercase text-ink-500 mr-1">dirección:</span>
+                      <span className="text-2xs first-letter:uppercase text-ink-500 mr-1">dirección:</span>
                       <span className="text-ink-700">{direccion}</span>
                     </div>
                   )}
@@ -190,7 +191,7 @@ export function VentaDetalleModal({
                   )}
                   {repartidor && (
                     <div>
-                      <span className="text-2xs uppercase text-ink-500 mr-1">reparte:</span>
+                      <span className="text-2xs first-letter:uppercase text-ink-500 mr-1">reparte:</span>
                       <span className="text-ink-700">🛵 {repartidor}</span>
                     </div>
                   )}
@@ -266,7 +267,7 @@ export function VentaDetalleModal({
               {/* Pagos */}
               {venta.pagos.length > 0 && (
                 <div className="border-t border-cream-200 pt-3">
-                  <h3 className="text-2xs uppercase tracking-wider text-ink-500 mb-1">
+                  <h3 className="text-2xs first-letter:uppercase text-ink-500 mb-1">
                     Pago{venta.pagos.length > 1 ? 's' : ''}
                   </h3>
                   {venta.pagos.map((p) => (

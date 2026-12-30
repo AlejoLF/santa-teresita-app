@@ -24,6 +24,18 @@
   }
 }
 
+@layer utilities {
+  /* Le hace lugar a la flechita sin importar el px-* que tenga cada uno. */
+  select:not([multiple], [size]) {
+    padding-right: 2em;
+  }
+  /* Tarjeta con estado: un contorno fino del color, en vez de una barra gruesa. */
+  .card.border-l-4,
+  .card.border-t-4 {
+    border-width: 1px;
+  }
+}
+
 @media (display-mode: standalone) {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -45,100 +57,32 @@
 }
 
 /* ════════════════════════════════════════════════════════════════════
-   Santa Teresita — Design tokens (SPEC §7.2)
-   "Trattoria refinada" — verde Teresita + cremoso + serif Fraunces.
+   Santa Teresita — base visual (SPEC §7.2)
+   Los colores, en claro y en oscuro, están en src/tema/colores.ts.
+   Los iconos, en src/iconos/.
    ════════════════════════════════════════════════════════════════════ */
 
 @layer base {
   :root {
-    /* Marca */
-    --green-teresita-50: #f0f7f2;
-    --green-teresita-100: #dceae0;
-    --green-teresita-300: #6fa086;
-    --green-teresita-500: #2e7053;
-    --green-teresita-700: #1f4d3c;
-    --green-teresita-900: #0f2d22;
+    /* Alto de la barra de áreas (Admin / Pedidos / Encargos / Apps). Las
+       pantallas que ocupan todo el alto lo restan (h-pantalla-solapas). */
+    --solapas-h: 54px;
 
-    /* Madera — pestaña de Encargos (marrón cálido, distinto del verde) */
-    --wood-50: #f7f1ea;
-    --wood-100: #ecdfd0;
-    --wood-200: #d9bfa3;
-    --wood-300: #c2a081;
-    --wood-500: #8a5a3b;
-    --wood-600: #74452b;
-    --wood-700: #5c3620;
-    --wood-900: #3a2114;
-
-    /* Alto de la barra de solapas ADMIN/PEDIDOS/ENCARGOS. Las pantallas que
-       ocupan el viewport completo restan este valor (h-pantalla-solapas). */
-    --solapas-h: 44px;
-
-    /* Acero — identidad del PANEL ADMIN (celeste opaco, sobrio). Desaturado a
-       propósito para convivir con el verde teresita y el marrón de encargos:
-       misma "temperatura" apagada, distinto tono. */
-    --steel-50: #eef3f6;
-    --steel-100: #dde7ed;
-    --steel-200: #c2d3dd;
-    --steel-300: #9db4c3;
-    --steel-500: #5b7d92;
-    --steel-600: #486577;
-    --steel-700: #37505f;
-    --steel-900: #22323c;
-
-    /* Crema */
-    --cream-50: #fdfbf7;
-    --cream-100: #faf6ee;
-    --cream-200: #f0e9dc;
-    --cream-300: #e2ddd0;
-
-    /* Tinta */
-    --ink-900: #0f0f0e;
-    --ink-700: #2a2a28;
-    --ink-500: #5c5c58;
-    --ink-300: #9c9a93;
-
-    /* Acentos funcionales */
-    --pomodoro-600: #b91c1c;
-    --pomodoro-100: #fee2e2;
-    --basil-600: #15803d;
-    --basil-100: #dcfce7;
-    --saffron-600: #c2410c;
-    --saffron-100: #ffedd5;
-    --ocean-600: #0369a1;
-    --ocean-100: #dbeafe;
-
-    /* Surfaces (alias) */
-    --surface-app: var(--cream-50);
-    --surface-app-vendedor: var(--cream-100);
-    --surface-app-encargos: var(--wood-50);
-    --surface-app-admin: var(--steel-50);
-    --surface-card: #ffffff;
-    --surface-elevated: #ffffff;
-    --surface-sunken: var(--cream-100);
-
-    /* Texto (alias) */
-    --text-default: var(--ink-700);
-    --text-strong: var(--ink-900);
-    --text-muted: var(--ink-500);
-    --text-disabled: var(--ink-300);
-
-    /* Bordes */
-    --border-default: var(--cream-300);
-    --border-strong: var(--ink-300);
-    --border-focus: var(--green-teresita-500);
-
-    /* Tipografía */
-    --font-display: 'Fraunces', 'Newsreader', Georgia, serif;
-    --font-body: 'Geist', 'General Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: 'JetBrains Mono', 'IBM Plex Mono', Menlo, monospace;
+    /* Tipografía: una sola familia, limpia, para todo. Fraunces (la serif de la
+       marca) queda sólo para el nombre «Santa Teresita» (.marca). */
+    --font-marca: 'Fraunces', Georgia, serif;
+    --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: var(--font-body);
+    --font-num: var(--font-body);
+    --font-mono: 'Geist Mono', 'JetBrains Mono', Menlo, monospace;
 
     /* Sombras */
-    --shadow-sm: 0 1px 2px 0 rgba(15, 15, 14, 0.05);
-    --shadow-md: 0 2px 4px -1px rgba(15, 15, 14, 0.06), 0 4px 8px -2px rgba(15, 15, 14, 0.05);
-    --shadow-lg: 0 4px 8px -2px rgba(15, 15, 14, 0.08), 0 12px 24px -4px rgba(15, 15, 14, 0.08);
-    --shadow-xl: 0 8px 16px -4px rgba(15, 15, 14, 0.1), 0 24px 48px -8px rgba(15, 15, 14, 0.1);
-    --shadow-modal: 0 24px 64px -12px rgba(15, 15, 14, 0.25);
-    --shadow-focus-ring: 0 0 0 3px rgba(31, 77, 60, 0.25);
+    --shadow-sm: 0 1px 2px rgb(20 24 26 / 0.04), 0 1px 3px rgb(20 24 26 / 0.04);
+    --shadow-md: 0 2px 4px rgb(20 24 26 / 0.04), 0 6px 16px -4px rgb(20 24 26 / 0.08);
+    --shadow-lg: 0 4px 8px rgb(20 24 26 / 0.04), 0 16px 32px -8px rgb(20 24 26 / 0.12);
+    --shadow-xl: 0 8px 16px rgb(20 24 26 / 0.05), 0 28px 56px -12px rgb(20 24 26 / 0.16);
+    --shadow-modal: 0 32px 72px -16px rgb(20 24 26 / 0.32);
+    --shadow-focus-ring: 0 0 0 3px rgb(43 143 101 / 0.3);
 
     /* Motion */
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -146,10 +90,18 @@
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
+  :root[data-tema='oscuro'] {
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+    --shadow-md: 0 4px 14px -2px rgb(0 0 0 / 0.45);
+    --shadow-lg: 0 14px 32px -8px rgb(0 0 0 / 0.55);
+    --shadow-xl: 0 24px 56px -12px rgb(0 0 0 / 0.65);
+    --shadow-modal: 0 32px 80px -12px rgb(0 0 0 / 0.8);
+    --shadow-focus-ring: 0 0 0 3px rgb(88 199 149 / 0.35);
+  }
+
   html,
   body {
-    background: var(--surface-app);
-    color: var(--text-default);
+    @apply bg-surface-app text-ink-700;
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -159,52 +111,99 @@
     font-feature-settings: 'tnum' 0, 'lnum' 1;
   }
 
-  /* Tabular figures para mono y .num */
+  /* Los números se alinean en columna sin necesitar una letra de máquina. */
   .font-mono,
   .num {
+    font-family: var(--font-body);
     font-feature-settings: 'tnum' 1, 'lnum' 1;
-  }
-
-  /* Hero number en serif con personalidad */
-  .hero-number {
-    font-family: var(--font-display);
-    font-feature-settings: 'tnum' 1, 'lnum' 1, 'ss01' 1;
-    font-weight: 500;
     letter-spacing: -0.01em;
   }
+  pre,
+  code {
+    --font-num: var(--font-mono);
+    font-family: var(--font-mono);
+    letter-spacing: 0;
+  }
 
-  /* Focus ring custom */
+  /* Campos: mismo fondo que una tarjeta (sin esto el navegador los pone gris en
+     oscuro) y la flechita de los desplegables dibujada como los demás iconos. */
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select,
+  textarea {
+    @apply bg-white;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: rgb(var(--fondo-teresita-700));
+  }
+  select:not([multiple], [size]) {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b959b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.6em center;
+    background-size: 1em;
+    text-overflow: ellipsis;
+  }
+
+  /* Títulos */
+  .font-display {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .marca {
+    font-family: var(--font-marca);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .hero-number {
+    font-family: var(--font-display);
+    font-feature-settings: 'tnum' 1, 'lnum' 1;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
   :focus-visible {
     outline: none;
     box-shadow: var(--shadow-focus-ring);
-    border-radius: 4px;
+    border-radius: 6px;
   }
 }
 
 @layer components {
+  /* Icono del paquete: del tamaño del texto que acompaña, centrado con él. */
+  .icono {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1.2em;
+    height: 1.2em;
+    vertical-align: -0.24em;
+  }
+
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 font-medium
-           transition-colors duration-fast ease-out
-           disabled:cursor-not-allowed disabled:opacity-50;
+           transition-all duration-fast ease-out active:scale-[0.98]
+           disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply bg-teresita-700 text-cream-50 hover:bg-teresita-900 active:bg-teresita-900;
+    @apply bg-teresita-700 text-white shadow-sm hover:bg-teresita-800;
   }
   .btn-secondary {
-    @apply bg-cream-200 text-ink-900 hover:bg-cream-300;
+    @apply bg-white text-ink-900 border border-cream-300 shadow-sm hover:bg-cream-100;
   }
   .btn-destructive {
-    @apply bg-pomodoro-600 text-white hover:opacity-90;
+    @apply bg-pomodoro-600 text-white shadow-sm hover:bg-pomodoro-700;
   }
   .btn-ghost {
     @apply text-ink-700 hover:bg-cream-200;
   }
   .card {
-    @apply rounded-lg bg-surface-card shadow-sm border border-cream-300;
+    @apply rounded-lg bg-surface-card shadow-sm border border-cream-200;
   }
   .input {
     @apply w-full rounded-md border border-cream-300 bg-surface-sunken px-3 py-2
-           text-base text-ink-900 placeholder:text-ink-300
+           text-base text-ink-900 placeholder:text-ink-400 transition-colors
            focus:border-teresita-500 focus:bg-white;
   }
 }

@@ -282,7 +282,7 @@ export default function SesionActualPage() {
         <div className="flex items-center gap-3 mt-1 text-sm">
           <span
             className={cn(
-              'text-2xs font-medium px-2 py-0.5 rounded uppercase tracking-wider',
+              'text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase',
               abierta && 'bg-saffron-100 text-saffron-600',
               cerrada && 'bg-ocean-100 text-ocean-600',
               aprobada && 'bg-basil-100 text-basil-600',
@@ -305,7 +305,7 @@ export default function SesionActualPage() {
 
       <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase tracking-wide">Ventas finalizadas</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Ventas finalizadas</div>
           <div className="hero-number text-2xl text-ink-900">{data.ventasCount}</div>
           {data.ventasAbiertas > 0 && (
             <div className="text-xs text-saffron-600 mt-1">
@@ -321,11 +321,11 @@ export default function SesionActualPage() {
           )}
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase tracking-wide">Cobrado total</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Cobrado total</div>
           <MoneyAmount value={totalCobrado.toFixed(2)} hero fit className="text-2xl text-teresita-700" />
         </div>
         <div className="card p-4 min-w-0">
-          <div className="text-2xs text-ink-500 uppercase tracking-wide">Egresos turno</div>
+          <div className="text-2xs text-ink-500 first-letter:uppercase">Egresos turno</div>
           <MoneyAmount value={data.totalEgresos} hero fit className="text-2xl text-pomodoro-600" />
         </div>
       </section>
@@ -624,7 +624,7 @@ function ModalCerrarSesion({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal max-h-[88vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">
           {esAnticipado ? '⏱ Cierre anticipado de turno' : 'Contar caja física'}

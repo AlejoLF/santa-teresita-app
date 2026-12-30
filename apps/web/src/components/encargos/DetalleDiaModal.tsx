@@ -79,7 +79,7 @@ export function DetalleDiaModal({ fecha, onClose }: { fecha: string; onClose: ()
   let seccion = '';
 
   return (
-    <div className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" onClick={onClose}>
       <div
         className="card w-full max-w-xl max-h-[88vh] flex flex-col shadow-modal border-t-4 border-wood-700"
         onClick={(e) => e.stopPropagation()}
@@ -128,7 +128,7 @@ export function DetalleDiaModal({ fecha, onClose }: { fecha: string; onClose: ()
           {vacio && <p className="text-sm text-ink-500">Ese día no tiene encargos para preparar.</p>}
           {detalle && !vacio && (
             <>
-              <p className="text-2xs uppercase tracking-wider text-ink-500 mb-1">
+              <p className="text-2xs first-letter:uppercase text-ink-500 mb-1">
                 Ticket 1 · Producción — {detalle.encargos.length} encargo{detalle.encargos.length === 1 ? '' : 's'}
               </p>
               <ul className="divide-y divide-cream-200">
@@ -139,7 +139,7 @@ export function DetalleDiaModal({ fecha, onClose }: { fecha: string; onClose: ()
                   return (
                     <li key={i} className="py-1.5">
                       {mostrarTitulo && (
-                        <div className="text-2xs font-bold uppercase tracking-wider text-wood-700 pt-1 pb-1">{titulo}</div>
+                        <div className="text-2xs font-bold first-letter:uppercase text-wood-700 pt-1 pb-1">{titulo}</div>
                       )}
                       <div className="flex items-baseline gap-3">
                         <span className="font-mono font-bold text-wood-900 w-20 text-right shrink-0 tabular-nums">

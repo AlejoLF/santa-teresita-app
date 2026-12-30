@@ -149,7 +149,7 @@ export function ReimprimirModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink-900/50 flex items-start justify-center p-4 pt-12 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center p-4 pt-12 overflow-y-auto"
       onClick={onClose}
     >
       <div
@@ -259,7 +259,7 @@ export function ReimprimirModal({
 
               {/* Selectores de destino */}
               <div>
-                <div className="text-2xs uppercase tracking-wider text-ink-500 mb-1">
+                <div className="text-2xs first-letter:uppercase text-ink-500 mb-1">
                   Re-imprimir en:
                 </div>
                 <div className="space-y-1">

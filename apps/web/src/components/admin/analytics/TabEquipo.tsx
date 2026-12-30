@@ -91,7 +91,7 @@ export function TabEquipo(props: TabProps) {
               </FitText>
             </div>
             <div className="bg-cream-200 p-4 rounded-md text-center min-w-0">
-              <p className="text-xs text-ink-500 uppercase font-medium">Sin cocina</p>
+              <p className="text-xs text-ink-500 first-letter:uppercase font-medium">Sin cocina</p>
               <FitText align="center" className="text-2xl font-bold text-ink-700">
                 {fmtNum(data.cocina.pedidos_sin_cocina)}
               </FitText>
@@ -117,7 +117,7 @@ export function TabEquipo(props: TabProps) {
             </InfoTooltip>
           }
         >
-          <p className="text-xs text-ink-500 uppercase tracking-wide font-medium">Total regalado</p>
+          <p className="text-xs text-ink-500 first-letter:uppercase font-medium">Total regalado</p>
           <FitText className="text-2xl font-bold text-pomodoro-600 mb-2 block">
             {`−${fmtPesos(data.descuentoEfectivo.monto_total)}`}
           </FitText>

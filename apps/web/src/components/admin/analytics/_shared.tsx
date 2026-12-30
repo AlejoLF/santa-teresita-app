@@ -105,7 +105,7 @@ export function TablaSimple({
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-cream-300 text-ink-500 text-xs uppercase tracking-wide">
+          <tr className="border-b border-cream-300 text-ink-500 text-xs first-letter:uppercase">
             {columnas.map((c) => (
               <th
                 key={c.key}

@@ -33,11 +33,11 @@ interface ClientesData {
 }
 
 const SEGMENTO_COLOR: Record<string, string> = {
-  VIP: '#1f4d3c',
-  Fiel: '#2e7053',
-  Activo: '#6fa086',
-  'En riesgo': '#c2410c',
-  Perdido: '#b91c1c',
+  VIP: 'rgb(var(--letra-teresita-700))',
+  Fiel: 'rgb(var(--letra-teresita-500))',
+  Activo: 'rgb(var(--letra-teresita-300))',
+  'En riesgo': 'rgb(var(--letra-saffron-600))',
+  Perdido: 'rgb(var(--letra-pomodoro-600))',
 };
 
 export function TabClientes(props: TabProps) {
@@ -96,9 +96,9 @@ export function TabClientes(props: TabProps) {
             <div
               key={s.segmento}
               className="rounded-md p-3 text-cream-50"
-              style={{ backgroundColor: SEGMENTO_COLOR[s.segmento] || '#5c5c58' }}
+              style={{ backgroundColor: SEGMENTO_COLOR[s.segmento] || 'rgb(var(--letra-ink-500))' }}
             >
-              <p className="text-xs uppercase tracking-wide opacity-90">{s.segmento}</p>
+              <p className="text-xs first-letter:uppercase opacity-90">{s.segmento}</p>
               <p className="text-lg font-bold">{fmtNum(s.cantidad)}</p>
               <p className="text-xs opacity-90">{fmtPesos(s.monto)}</p>
             </div>
@@ -111,7 +111,7 @@ export function TabClientes(props: TabProps) {
         <div className="h-72">
           <ResponsiveContainer>
             <ScatterChart>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--borde-cream-300))" />
               <XAxis
                 type="number"
                 dataKey="recency_dias"
@@ -208,7 +208,7 @@ export function TabClientes(props: TabProps) {
                           className="text-center py-2 px-2"
                           style={{
                             backgroundColor: pct > 0 ? `rgba(31, 77, 60, ${0.1 + (pct / 100) * 0.7})` : 'transparent',
-                            color: pct > 50 ? 'white' : '#0f0f0e',
+                            color: pct > 50 ? 'white' : 'rgb(var(--letra-ink-900))',
                           }}
                         >
                           {v ? `${pct.toFixed(0)}%` : ''}
@@ -237,13 +237,13 @@ export function TabClientes(props: TabProps) {
         <div className="h-64">
           <ResponsiveContainer>
             <BarChart data={data.nuevosVsRecurrentes}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--borde-cream-300))" />
               <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} />
               <Tooltip />
               <Legend />
-              <Bar dataKey="nuevos" stackId="a" fill="#2e7053" name="Nuevos" />
-              <Bar dataKey="recurrentes" stackId="a" fill="#1f4d3c" name="Recurrentes" />
+              <Bar dataKey="nuevos" stackId="a" fill="rgb(var(--letra-teresita-500))" name="Nuevos" />
+              <Bar dataKey="recurrentes" stackId="a" fill="rgb(var(--letra-teresita-700))" name="Recurrentes" />
             </BarChart>
           </ResponsiveContainer>
         </div>

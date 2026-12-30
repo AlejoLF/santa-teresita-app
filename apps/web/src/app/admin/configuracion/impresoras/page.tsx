@@ -532,7 +532,7 @@ export default function ImpresorasConfigPage() {
         ) : (
           <>
             <table className="w-full text-xs hidden md:table">
-              <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+              <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                 <tr>
                   <th className="text-left px-4 py-2">Hora</th>
                   <th className="text-left px-4 py-2">Tipo</th>
@@ -556,7 +556,7 @@ export default function ImpresorasConfigPage() {
                       <td className="px-4 py-2 text-center">
                         <span
                           className={cn(
-                            'px-2 py-0.5 rounded font-medium uppercase tracking-wider text-2xs',
+                            'px-2 py-0.5 rounded font-medium first-letter:uppercase text-2xs',
                             j.estado === 'IMPRESO' && 'bg-basil-100 text-basil-600',
                             j.estado === 'PENDIENTE' && 'bg-saffron-100 text-saffron-600',
                             j.estado === 'EN_PROCESO' && 'bg-ocean-100 text-ocean-600',
@@ -620,7 +620,7 @@ export default function ImpresorasConfigPage() {
                       <div className="shrink-0 text-right">
                         <span
                           className={cn(
-                            'px-2 py-0.5 rounded font-medium uppercase tracking-wider text-2xs',
+                            'px-2 py-0.5 rounded font-medium first-letter:uppercase text-2xs',
                             j.estado === 'IMPRESO' && 'bg-basil-100 text-basil-600',
                             j.estado === 'PENDIENTE' && 'bg-saffron-100 text-saffron-600',
                             j.estado === 'EN_PROCESO' && 'bg-ocean-100 text-ocean-600',

@@ -52,7 +52,7 @@ export function SyncStatusBadge() {
     return (
       <a
         href="/admin/sync"
-        className="text-2xs px-2 py-1 rounded bg-pomodoro-600 text-white font-medium hover:bg-pomodoro-600/90"
+        className="text-2xs px-2.5 py-1 rounded-full bg-pomodoro-600 text-white font-medium hover:bg-pomodoro-600/90"
         title={`${status.abandoned} cambios fallaron 20+ veces — requieren tu atención`}
       >
         ⚠ {status.abandoned} sync fallidas
@@ -61,7 +61,7 @@ export function SyncStatusBadge() {
   }
   return (
     <span
-      className="text-2xs px-2 py-1 rounded bg-saffron-600 text-white font-medium"
+      className="text-2xs px-2.5 py-1 rounded-full bg-saffron-100 text-saffron-600 font-medium"
       title="Cambios pendientes de sincronizar a cloud — se van a publicar automáticamente cuando vuelva la conexión"
     >
       🔄 {status.pending} sync pendientes

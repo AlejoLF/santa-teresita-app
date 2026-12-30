@@ -87,7 +87,7 @@ export default function ConfigUsuariosPage() {
 
       <section className="card overflow-hidden">
         <table className="w-full text-sm hidden md:table">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-4 py-2">Usuario</th>
               <th className="text-left px-4 py-2">Rol</th>
@@ -137,7 +137,7 @@ export default function ConfigUsuariosPage() {
                       <span className="text-ink-300">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-center text-2xs uppercase">
+                  <td className="px-4 py-3 text-center text-2xs first-letter:uppercase">
                     {bloqueado ? (
                       <span className="text-pomodoro-600">bloqueado</span>
                     ) : u.activo ? (
@@ -209,7 +209,7 @@ export default function ConfigUsuariosPage() {
                       )}
                     </div>
                   </div>
-                  <div className="shrink-0 text-right text-2xs uppercase">
+                  <div className="shrink-0 text-right text-2xs first-letter:uppercase">
                     {bloqueado ? (
                       <span className="text-pomodoro-600">bloqueado</span>
                     ) : u.activo ? (
@@ -593,7 +593,7 @@ function SmtpSection() {
 
       <div className="grid grid-cols-2 gap-3 text-sm">
         <label className="space-y-1">
-          <div className="text-2xs uppercase text-ink-500">Host</div>
+          <div className="text-2xs first-letter:uppercase text-ink-500">Host</div>
           <input
             type="text"
             value={host}
@@ -603,7 +603,7 @@ function SmtpSection() {
           />
         </label>
         <label className="space-y-1">
-          <div className="text-2xs uppercase text-ink-500">Puerto</div>
+          <div className="text-2xs first-letter:uppercase text-ink-500">Puerto</div>
           <input
             type="number"
             value={port}
@@ -613,7 +613,7 @@ function SmtpSection() {
           />
         </label>
         <label className="space-y-1">
-          <div className="text-2xs uppercase text-ink-500">Usuario (email completo)</div>
+          <div className="text-2xs first-letter:uppercase text-ink-500">Usuario (email completo)</div>
           <input
             type="text"
             value={user}
@@ -623,7 +623,7 @@ function SmtpSection() {
           />
         </label>
         <div className="space-y-1">
-          <div className="text-2xs uppercase text-ink-500">
+          <div className="text-2xs first-letter:uppercase text-ink-500">
             Password{' '}
             {cfg?.passConfigurado && (
               <span className="text-basil-600 normal-case">(ya configurado — dejá vacío para conservar)</span>
@@ -664,7 +664,7 @@ function SmtpSection() {
           ) : null}
         </div>
         <label className="space-y-1 col-span-2">
-          <div className="text-2xs uppercase text-ink-500">
+          <div className="text-2xs first-letter:uppercase text-ink-500">
             Remitente (cómo aparece en el email)
           </div>
           <input
@@ -826,7 +826,7 @@ function ModalCambiarMiPin({
   };
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-sm p-5 shadow-modal">
         <h2 className="font-display text-lg text-teresita-700 mb-1">Cambiar PIN</h2>
         <p className="text-sm text-ink-500 mb-5">{titulos[step]}</p>
@@ -927,7 +927,7 @@ function ModalResetearPin({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-sm p-5 shadow-modal">
         <h2 className="font-display text-lg text-teresita-700 mb-1">
           Resetear PIN — {usuario.nombre}
@@ -991,7 +991,7 @@ function ModalCrearUsuario({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-md p-5 shadow-modal max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-teresita-700 mb-3">Nuevo usuario</h2>
 

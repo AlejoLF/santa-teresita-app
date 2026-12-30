@@ -50,11 +50,11 @@ interface VentaCompleta {
 }
 
 const METODOS = [
-  { key: 'EFECTIVO', label: 'EFECTIVO', icon: '💵' },
-  { key: 'DEBITO', label: 'DÉBITO', icon: '💳' },
-  { key: 'CREDITO_1_PAGO', label: 'CRÉDITO', icon: '💳' },
+  { key: 'EFECTIVO', label: 'Efectivo', icon: '💵' },
+  { key: 'DEBITO', label: 'Débito', icon: '💳' },
+  { key: 'CREDITO_1_PAGO', label: 'Crédito', icon: '💳' },
   { key: 'MERCADOPAGO_QR', label: 'MP / QR', icon: '📱' },
-  { key: 'TRANSFERENCIA', label: 'TRANSFER.', icon: '🏦' },
+  { key: 'TRANSFERENCIA', label: 'Transfer.', icon: '🏦' },
 ] as const;
 
 export default function VentaDetallePage({ params }: { params: Promise<{ id: string }> }) {
@@ -315,9 +315,9 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
   }
 
   const estadoBadge = {
-    PROCESADA: { label: 'ABIERTO', cls: 'bg-saffron-100 text-saffron-600' },
-    FINALIZADA: { label: 'COBRADO', cls: 'bg-basil-100 text-basil-600' },
-    ANULADA: { label: 'ANULADO', cls: 'bg-pomodoro-100 text-pomodoro-600' },
+    PROCESADA: { label: 'Abierto', cls: 'bg-saffron-100 text-saffron-600' },
+    FINALIZADA: { label: 'Cobrado', cls: 'bg-basil-100 text-basil-600' },
+    ANULADA: { label: 'Anulado', cls: 'bg-pomodoro-100 text-pomodoro-600' },
   }[venta.estado];
 
   return (
@@ -329,26 +329,21 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
     >
       <header
         className={cn(
-          'px-6 py-3 flex items-center justify-between',
-          venta.esEncargo ? 'bg-wood-700 text-wood-50' : 'bg-teresita-700 text-cream-50',
+          'px-3 lg:px-6 py-2.5 flex items-center justify-between gap-3 bg-white border-b border-cream-200',
+          venta.esEncargo ? 'text-wood-700' : 'text-teresita-700',
         )}
       >
         <div className="flex items-center gap-3">
           <button
             onClick={() => router.push(venta.esEncargo ? '/encargos' : '/cargar-pedido')}
-            className={venta.esEncargo ? 'text-wood-100 hover:underline' : 'text-cream-100 hover:underline'}
+            className="text-sm font-medium hover:underline"
           >
             ← Volver {venta.esEncargo ? 'a encargos' : 'al cajero'}
           </button>
           {usuario?.rol === 'ADMIN' && (
             <button
               onClick={() => router.push('/admin')}
-              className={cn(
-                'px-3 py-1 rounded-md text-sm font-medium transition-colors',
-                venta.esEncargo
-                  ? 'bg-wood-900 hover:bg-ink-900/30 text-wood-50'
-                  : 'bg-teresita-900 hover:bg-ink-900/30 text-cream-50',
-              )}
+              className="hidden lg:block btn-secondary px-3 py-1 rounded-full text-sm font-medium transition-colors"
               title="Volver al panel admin"
             >
               ← Panel admin
@@ -356,13 +351,13 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
           )}
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-display text-md">
-            {venta.esEncargo ? '📦 ENCARGO' : 'PEDIDO'} #
+          <span className="font-display text-md text-ink-900">
+            {venta.esEncargo ? '📦 Encargo' : 'Pedido'} #
             {String(venta.numeroOrdenTurno).padStart(3, '0')}
           </span>
           <span
             className={cn(
-              'px-2 py-0.5 rounded text-2xs font-medium uppercase tracking-wide',
+              'px-2 py-0.5 rounded text-2xs font-medium first-letter:uppercase',
               estadoBadge.cls,
             )}
           >
@@ -480,7 +475,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
                   ) : (
                     item.observacion && (
                       <div className="mt-1.5 px-3 py-2 bg-saffron-100 border-l-4 border-saffron-600 rounded-r-md">
-                        <div className="text-2xs font-bold uppercase tracking-widest text-saffron-600 mb-0.5">
+                        <div className="text-2xs font-bold first-letter:uppercase text-saffron-600 mb-0.5">
                           ⚠ Observación
                         </div>
                         <div className="text-base font-bold text-ink-900 leading-tight">
@@ -541,7 +536,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
           {/* Promos detectadas automáticamente */}
           {editable && promosDetectadas.length > 0 && (
             <div className="card p-4 border-l-4 border-saffron-600 bg-saffron-100/40">
-              <div className="text-2xs uppercase tracking-wider text-saffron-600 font-semibold mb-2">
+              <div className="text-2xs first-letter:uppercase text-saffron-600 font-semibold mb-2">
                 🎁 Promos detectadas automáticamente
               </div>
               {promosDetectadas.map((p) => (
@@ -550,7 +545,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
                   className="flex items-baseline justify-between text-sm py-1"
                 >
                   <div>
-                    <span className="font-medium text-ink-900">DESCUENTO PROMO</span>{' '}
+                    <span className="font-medium text-ink-900">Descuento promo</span>{' '}
                     <span className="text-ink-700">— {p.nombre}</span>
                     {p.instancias > 1 && (
                       <span className="text-2xs text-ink-500 ml-1">×{p.instancias}</span>
@@ -569,7 +564,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
           )}
 
           <div className="card p-5">
-            <div className="text-sm text-ink-500 uppercase tracking-wide mb-1">
+            <div className="text-sm text-ink-500 first-letter:uppercase mb-1">
               {venta.estado === 'PROCESADA' ? (senaCobrada > 0 ? 'Resta cobrar' : 'Total a cobrar') : 'Total'}
             </div>
             <MoneyAmount value={venta.estado === 'PROCESADA' ? totalNum : Number(venta.total)} hero fit className="text-3xl text-teresita-900" />
@@ -596,7 +591,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
                 onClick={() => setMostrarCobro(true)}
                 className="text-lg py-4"
               >
-                COBRAR
+                Cobrar
               </Button>
               <Button
                 fullWidth
@@ -635,7 +630,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
                   tarjeta/débito, no sólo con efectivo. */}
               {habilitaDescuento && (
                 <div className="bg-basil-100 px-3 py-2 rounded mb-3">
-                  <div className="text-2xs text-basil-600 font-medium uppercase tracking-wider mb-1.5">
+                  <div className="text-2xs text-basil-600 font-medium first-letter:uppercase mb-1.5">
                     Descuento
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -835,7 +830,7 @@ export default function VentaDetallePage({ params }: { params: Promise<{ id: str
 
       {/* Modal anular */}
       {confirmaAnular && (
-        <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
           <div className="card w-full max-w-md p-6 shadow-modal">
             <h2 className="font-display text-lg text-pomodoro-600 mb-3">Anular pedido</h2>
             <p className="text-sm text-ink-500 mb-3">
@@ -983,7 +978,7 @@ function AgregarEnvioPanel({
 
   return (
     <div className="bg-saffron-100/40 border border-saffron-200 px-3 py-2 rounded mb-3">
-      <div className="text-2xs text-saffron-600 font-medium uppercase tracking-wider mb-1.5">
+      <div className="text-2xs text-saffron-600 font-medium first-letter:uppercase mb-1.5">
         Agregar envío
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -1201,7 +1196,7 @@ function DeliveryPanel({
         <div className="mt-2 space-y-0.5 text-sm text-ink-700">
           {clienteNombreActual && (
             <div>
-              <span className="text-2xs uppercase text-ink-500 mr-1">cliente:</span>
+              <span className="text-2xs first-letter:uppercase text-ink-500 mr-1">cliente:</span>
               {clienteNombreActual}
               {clienteTelefonoActual && (
                 <span className="text-ink-500"> · {clienteTelefonoActual}</span>
@@ -1210,7 +1205,7 @@ function DeliveryPanel({
           )}
           {direccionActual && (
             <div>
-              <span className="text-2xs uppercase text-ink-500 mr-1">dirección:</span>
+              <span className="text-2xs first-letter:uppercase text-ink-500 mr-1">dirección:</span>
               {direccionActual}
             </div>
           )}
@@ -1224,7 +1219,7 @@ function DeliveryPanel({
         <div className="space-y-3 mt-2">
           {/* Datos del cliente — editables */}
           <div className="bg-cream-100 rounded p-3 space-y-2">
-            <div className="text-2xs uppercase tracking-wider text-ink-700 font-semibold">
+            <div className="text-2xs first-letter:uppercase text-ink-700 font-semibold">
               Datos del cliente
             </div>
             <div className="grid grid-cols-2 gap-2">

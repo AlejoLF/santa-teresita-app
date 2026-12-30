@@ -277,7 +277,7 @@ export default function PagarFacturasPage({ params }: { params: Promise<{ id: st
 
           {/* Toggle modo */}
           <div className="px-4 pt-3 pb-2 border-b border-cream-200 bg-cream-50">
-            <div className="text-2xs text-ink-500 uppercase tracking-wider mb-2">
+            <div className="text-2xs text-ink-500 first-letter:uppercase mb-2">
               Tipo de pago
             </div>
             <div className="flex gap-2">
@@ -363,7 +363,7 @@ export default function PagarFacturasPage({ params }: { params: Promise<{ id: st
             </div>
           ) : (
             <table className="w-full text-sm hidden md:table">
-              <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+              <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                 <tr>
                   <th className="text-left px-4 py-2 w-10">✓</th>
                   <th className="text-left px-4 py-2">Factura</th>
@@ -685,7 +685,7 @@ export default function PagarFacturasPage({ params }: { params: Promise<{ id: st
 
             {modo === 'a_cuenta' ? (
               <div className="bg-cream-100 border border-cream-300 rounded-md px-3 py-3 text-sm">
-                <div className="text-2xs uppercase tracking-wider text-ink-500 mb-1">
+                <div className="text-2xs first-letter:uppercase text-ink-500 mb-1">
                   Pago a cuenta corriente
                 </div>
                 <div className="text-ink-900">

@@ -133,7 +133,7 @@ export function TabProductos(props: TabProps) {
     <>
       {/* Filtro por categoría — chips horizontales */}
       <div className="card p-3">
-        <div className="text-2xs uppercase tracking-wider text-ink-500 mb-2">
+        <div className="text-2xs first-letter:uppercase text-ink-500 mb-2">
           Filtrar por categoría
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -230,7 +230,7 @@ export function TabProductos(props: TabProps) {
         <div className="grid grid-cols-3 gap-3 mb-4">
           {(['A', 'B', 'C'] as const).map((c) => (
             <div key={c} className={`p-3 rounded-md ${CLASE_COLOR[c]}`}>
-              <p className="text-xs uppercase tracking-wide opacity-80">Clase {c}</p>
+              <p className="text-xs first-letter:uppercase opacity-80">Clase {c}</p>
               <p className="text-lg font-bold">{conteoClase[c]?.cantidad ?? 0} productos</p>
               <p className="text-xs">{fmtPesos(conteoClase[c]?.monto ?? 0)}</p>
             </div>

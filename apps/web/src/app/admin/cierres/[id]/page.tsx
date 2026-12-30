@@ -182,7 +182,7 @@ export default function CierreDetallePage() {
         </div>
         <span
           className={cn(
-            'text-2xs font-medium px-2 py-0.5 rounded uppercase tracking-wider',
+            'text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase',
             sesion.estado === 'APROBADA'
               ? 'bg-basil-100 text-basil-600'
               : 'bg-saffron-100 text-saffron-600',
@@ -337,7 +337,7 @@ export default function CierreDetallePage() {
         <h3 className="font-display text-md text-ink-900 mb-2">Cobros de ventas finalizadas</h3>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <div className="text-2xs uppercase text-ink-500 mb-1">EFECTIVO (afecta caja)</div>
+            <div className="text-2xs first-letter:uppercase text-ink-500 mb-1">EFECTIVO (afecta caja)</div>
             {data.breakdownCobrosEfectivo.length === 0 ? (
               <p className="text-xs text-ink-500 italic">Sin cobros en efectivo</p>
             ) : (
@@ -352,7 +352,7 @@ export default function CierreDetallePage() {
             )}
           </div>
           <div>
-            <div className="text-2xs uppercase text-ink-500 mb-1">Otros métodos (no afectan caja)</div>
+            <div className="text-2xs first-letter:uppercase text-ink-500 mb-1">Otros métodos (no afectan caja)</div>
             {data.breakdownCobrosNoEfectivo.length === 0 ? (
               <p className="text-xs text-ink-500 italic">Sin otros cobros</p>
             ) : (
@@ -401,7 +401,7 @@ export default function CierreDetallePage() {
         ) : (
           <>
             <table className="w-full text-xs hidden md:table">
-              <thead className="text-2xs uppercase text-ink-500 border-b border-cream-300">
+              <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
                 <tr>
                   <th className="text-left py-1">#</th>
                   <th className="text-left py-1">Hora</th>
@@ -464,7 +464,7 @@ export default function CierreDetallePage() {
       {/* Observaciones */}
       {sesion.observaciones && (
         <section className="card p-4">
-          <h3 className="text-2xs uppercase text-ink-500 mb-1">Observaciones</h3>
+          <h3 className="text-2xs first-letter:uppercase text-ink-500 mb-1">Observaciones</h3>
           <p className="text-sm text-ink-700 italic">{sesion.observaciones}</p>
         </section>
       )}
@@ -532,7 +532,7 @@ function MovList({ items, kind }: { items: MovItem[]; kind: 'ingreso' | 'egreso'
   return (
     <>
       <table className="w-full text-xs hidden md:table">
-        <thead className="text-2xs uppercase text-ink-500 border-b border-cream-300">
+        <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
           <tr>
             <th className="text-left py-1">Hora</th>
             <th className="text-left py-1">Categoría</th>

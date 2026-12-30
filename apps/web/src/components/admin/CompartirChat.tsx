@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Icono, type NombreIcono } from '@/iconos/Icono';
 
 /** Lo que se comparte: el texto y, si es una captura, la foto. */
 export interface ParaCompartir {
@@ -54,14 +55,14 @@ function Dialogo({ c, onCerrar }: { c: ParaCompartir; onCerrar: () => void }) {
   const t = encodeURIComponent(c.texto);
   // Un link de mail muy largo no abre en Windows: se corta y va el texto copiado.
   const cuerpoMail = encodeURIComponent(c.texto.length > 1200 ? `${c.texto.slice(0, 1200)}…` : c.texto);
-  const destinos = [
-    { label: 'WhatsApp', icono: '💬', href: `https://wa.me/?text=${t}` },
-    { label: 'Telegram', icono: '✈️', href: `https://t.me/share/url?url=${t}` },
-    { label: 'Mail', icono: '✉️', href: `mailto:?subject=${encodeURIComponent(c.titulo)}&body=${cuerpoMail}` },
+  const destinos: Array<{ label: string; icono: NombreIcono; href: string }> = [
+    { label: 'WhatsApp', icono: 'whatsapp', href: `https://wa.me/?text=${t}` },
+    { label: 'Telegram', icono: 'telegram', href: `https://t.me/share/url?url=${t}` },
+    { label: 'Mail', icono: 'mail', href: `mailto:?subject=${encodeURIComponent(c.titulo)}&body=${cuerpoMail}` },
   ];
   return (
     <div
-      className="fixed inset-0 z-50 bg-ink-900/50 flex items-end sm:items-center justify-center p-3"
+      className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3"
       onClick={onCerrar}
     >
       <div
@@ -72,7 +73,7 @@ function Dialogo({ c, onCerrar }: { c: ParaCompartir; onCerrar: () => void }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-md text-steel-700">Compartir</h2>
+          <h2 className="font-display text-md text-ink-900">Compartir</h2>
           <button onClick={onCerrar} aria-label="Cerrar" className="text-lg leading-none text-ink-500">
             ✕
           </button>
@@ -94,7 +95,9 @@ function Dialogo({ c, onCerrar }: { c: ParaCompartir; onCerrar: () => void }) {
               }
               className="rounded-lg border border-steel-200 py-2.5 hover:bg-steel-50"
             >
-              <div className="text-lg">{d.icono}</div>
+              <div className="text-xl leading-none mb-1.5">
+                <Icono nombre={d.icono} />
+              </div>
               {d.label}
             </a>
           ))}
@@ -104,7 +107,9 @@ function Dialogo({ c, onCerrar }: { c: ParaCompartir; onCerrar: () => void }) {
             }
             className="rounded-lg border border-steel-200 py-2.5 hover:bg-steel-50"
           >
-            <div className="text-lg">📋</div>
+            <div className="text-xl leading-none mb-1.5">
+              <Icono nombre="catalogo" />
+            </div>
             Copiar
           </button>
         </div>

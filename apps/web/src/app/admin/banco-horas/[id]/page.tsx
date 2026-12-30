@@ -172,22 +172,22 @@ export default function BancoHorasEmpleadoPage() {
 
       <section className="card p-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
         <div>
-          <div className="text-2xs uppercase tracking-wider text-ink-500">Horas pendientes</div>
+          <div className="text-2xs first-letter:uppercase text-ink-500">Horas pendientes</div>
           <div className="font-mono text-lg text-ink-900">{d.saldo.horasPendientes}</div>
         </div>
         <div>
-          <div className="text-2xs uppercase tracking-wider text-ink-500">En pesos</div>
+          <div className="text-2xs first-letter:uppercase text-ink-500">En pesos</div>
           <MoneyAmount value={d.saldo.montoHoras} className="text-lg text-basil-600" />
         </div>
         <div>
           {/* Deuda propia, no un descuento automático: se devuelve de a poco,
               los días que la encargada decide. */}
-          <div className="text-2xs uppercase tracking-wider text-ink-500">Préstamos</div>
+          <div className="text-2xs first-letter:uppercase text-ink-500">Préstamos</div>
           <MoneyAmount value={d.saldo.adelantosPendientes} className="text-lg text-saffron-600" />
           <div className="text-2xs text-ink-400">que él debe</div>
         </div>
         <div>
-          <div className="text-2xs uppercase tracking-wider text-ink-500">Diferencia</div>
+          <div className="text-2xs first-letter:uppercase text-ink-500">Diferencia</div>
           <MoneyAmount
             value={d.saldo.saldo}
             className={cn('text-lg font-medium', saldoNum < 0 && 'text-pomodoro-600')}
@@ -200,7 +200,7 @@ export default function BancoHorasEmpleadoPage() {
 
       <section className="card overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-surface-sunken text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+          <thead className="bg-surface-sunken text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
             <tr>
               <th className="text-left px-3 py-2">Fecha</th>
               <th className="text-left px-3 py-2">Detalle</th>
@@ -820,7 +820,7 @@ function ModalAccion({
     totalAPagar + alPrestamoNum <= 0;
 
   return (
-    <div className="fixed inset-0 bg-ink-900/40 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       <div className="card p-4 w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto">
         <h2 className="font-display text-lg text-ink-900">
           {titulo} — {nombre}
@@ -1223,7 +1223,7 @@ function ModalCorregirHoras({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/40 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       {promptModal}
       <div className="card p-4 w-full max-w-sm space-y-3">
         <h2 className="font-display text-lg text-ink-900">Corregir horas cargadas</h2>
@@ -1372,7 +1372,7 @@ function ModalTarifa({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/40 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
       <div className="card p-4 w-full max-w-sm space-y-3">
         <h2 className="font-display text-lg text-ink-900">Valor hora — {nombre}</h2>
 

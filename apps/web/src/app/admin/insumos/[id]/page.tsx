@@ -122,7 +122,7 @@ export default function DetalleProveedorPage({ params }: { params: Promise<{ id:
         </div>
         <div className="text-right space-y-1">
           <div>
-            <div className="text-2xs text-ink-500 uppercase">{Number(data.saldoAdeudado) < 0 ? 'Saldo a favor nuestro' : 'Saldo adeudado'}</div>
+            <div className="text-2xs text-ink-500 first-letter:uppercase">{Number(data.saldoAdeudado) < 0 ? 'Saldo a favor nuestro' : 'Saldo adeudado'}</div>
             <MoneyAmount
               value={data.saldoAdeudado}
               className={cn(
@@ -200,7 +200,7 @@ export default function DetalleProveedorPage({ params }: { params: Promise<{ id:
           </div>
         ) : (
           <table className="w-full text-sm hidden md:table">
-            <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+            <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
               <tr>
                 <th className="text-left px-4 py-2 w-10">
                   <input
@@ -291,7 +291,7 @@ export default function DetalleProveedorPage({ params }: { params: Promise<{ id:
                 <tr key={p.id} className="bg-saffron-100/40 hover:bg-saffron-100/70">
                   <td className="px-4 py-3" />
                   <td className="px-4 py-3">
-                    <div className="text-2xs uppercase tracking-wider text-saffron-600 font-semibold">
+                    <div className="text-2xs first-letter:uppercase text-saffron-600 font-semibold">
                       Pago a cuenta
                     </div>
                     <div className="font-mono text-xs text-ink-700">
@@ -374,7 +374,7 @@ export default function DetalleProveedorPage({ params }: { params: Promise<{ id:
             {data.pagosACuenta?.map((p) => (
               <div key={p.id} className="p-3 bg-saffron-100/40 flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-2xs uppercase tracking-wider text-saffron-600 font-semibold">
+                  <div className="text-2xs first-letter:uppercase text-saffron-600 font-semibold">
                     Pago a cuenta
                   </div>
                   <div className="font-mono text-xs text-ink-700 truncate">
@@ -398,7 +398,7 @@ export default function DetalleProveedorPage({ params }: { params: Promise<{ id:
         {facturasPendientes.length === 0 && (data.pagosACuenta?.length ?? 0) > 0 && (
           <>
             <table className="w-full text-sm hidden md:table">
-              <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-200">
+              <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                 <tr>
                   <th className="text-left px-4 py-2">Pago a cuenta</th>
                   <th className="text-left px-4 py-2">Fecha</th>
@@ -806,7 +806,7 @@ function FormNuevaFactura({
   }
 
   return (
-    <div className="fixed inset-0 bg-ink-900/50 flex items-center justify-center z-40 p-4">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-40 p-4">
       <div className="card w-full max-w-3xl shadow-modal max-h-[95vh] flex flex-col">
         <header className="px-5 py-4 border-b border-cream-300 flex justify-between items-center">
           <h2 className="font-display text-lg text-teresita-700">Nueva factura</h2>
@@ -1018,21 +1018,21 @@ function FormNuevaFactura({
           {/* Totales */}
           <section className="bg-surface-sunken rounded-md p-3 grid grid-cols-3 gap-2 sm:gap-3 text-sm font-mono">
             <div className="min-w-0">
-              <div className="text-2xs text-ink-500 uppercase">Neto</div>
+              <div className="text-2xs text-ink-500 first-letter:uppercase">Neto</div>
               <MoneyAmount value={neto} fit />
             </div>
             <div className="min-w-0">
-              <div className="text-2xs text-ink-500 uppercase">IVA</div>
+              <div className="text-2xs text-ink-500 first-letter:uppercase">IVA</div>
               <MoneyAmount value={iva} fit />
             </div>
             {totalPercepciones !== 0 && (
               <div className="min-w-0">
-                <div className="text-2xs text-ink-500 uppercase">Percepciones</div>
+                <div className="text-2xs text-ink-500 first-letter:uppercase">Percepciones</div>
                 <MoneyAmount value={totalPercepciones.toFixed(2)} fit />
               </div>
             )}
             <div className="min-w-0">
-              <div className="text-2xs text-ink-500 uppercase">Total</div>
+              <div className="text-2xs text-ink-500 first-letter:uppercase">Total</div>
               <MoneyAmount value={total} fit className="text-md text-teresita-700 font-semibold" />
             </div>
           </section>

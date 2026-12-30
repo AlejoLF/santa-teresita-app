@@ -175,7 +175,9 @@ Ver SPEC §1.5. Punteo:
 - Sin ARCA en este sistema.
 - Sin stock control en fase 1.
 - Bot WhatsApp es fase 2.
-- Aesthetic: "Trattoria refinada" — verde Teresita + cremoso + serif Fraunces.
+- Estética (renovada por el dueño, 30/12): moderna y sobria, **clara y oscura**, con
+  iconos lineales propios. Todo en Geist; Fraunces queda sólo para la marca
+  "Santa Teresita" (clase `.marca`). Reemplaza a "Trattoria refinada".
 - **El menú de RAPPI vive en RAPPI** (30/09): el POS no publica su catálogo;
   los pedidos se **traducen** (`traducciones_canal`) y el precio es el de RAPPI.
   Lo no traducido entra con el comodín y queda pendiente, nunca se rechaza.
@@ -283,6 +285,20 @@ Ver SPEC §1.5. Punteo:
   mal cargado en Railway no puede impedir que el API arranque (Railway dejaría
   el deploy anterior corriendo y la pantalla diría "faltan" sin motivo). Se
   analizan en `services/rappi/config.ts` y el panel muestra qué está mal.
+
+- **Iconos: se escribe el emoji y se ve el dibujo.** `apps/web` usa un runtime de
+  JSX propio (`jsxImportSource: "@/iconos"` en su `tsconfig.json`) que al
+  renderizar cambia cada emoji conocido por el icono lineal equivalente. Alcanza
+  también a los que vienen de la base (categorías, modificadores). Emoji nuevo:
+  sumarlo a `src/iconos/emojis.ts` y, si hace falta, el trazo a
+  `src/iconos/trazos.ts` (24×24, línea de 2). Los que no están en la tabla salen
+  como emoji. Texto escrito por personas (chats): `data-emoji` en el elemento
+  para que no se toque. Icono suelto: `<Icono nombre="telegram" />`.
+- **Colores y tema oscuro: NO usar `dark:` ni hex.** Cada tono de
+  `src/tema/colores.ts` tiene su valor claro y los oscuros (letra/fondo/borde), así
+  que `bg-white`, `text-ink-700`, etc. ya funcionan en los dos. `bg-white` es "fondo
+  de tarjeta". Para tapar la pantalla detrás de un modal, `bg-black/NN`. El tema se
+  guarda por equipo (`localStorage` `sta:tema`) y lo impreso sale siempre claro.
 
 - **Repartidor en tickets: se infiere del canal** (`repartidorPorCanal()` en
   `services/impresion.ts`). RAPPI/PYA/MELI/DELIVERATE no requieren asignación

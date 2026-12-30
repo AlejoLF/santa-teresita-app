@@ -83,7 +83,7 @@ function Copiable({ valor, etiqueta }: { valor: string; etiqueta: string }) {
   return (
     <div className="rounded-lg border border-cream-300 bg-cream-50 p-3">
       <div className="flex items-center justify-between gap-2 mb-1">
-        <span className="text-2xs uppercase tracking-wider text-ink-500">{etiqueta}</span>
+        <span className="text-2xs first-letter:uppercase text-ink-500">{etiqueta}</span>
         <button
           type="button"
           className="text-2xs text-teresita-700 hover:underline shrink-0"
@@ -225,7 +225,7 @@ export default function IntegracionesPage() {
 
             <div className="grid gap-2 sm:grid-cols-2 pt-1">
               <div className="rounded-lg border border-cream-300 p-3">
-                <p className="text-2xs uppercase tracking-wider text-ink-500">Catálogo</p>
+                <p className="text-2xs first-letter:uppercase text-ink-500">Catálogo</p>
                 <p className="text-sm text-ink-900">
                   {estado.catalogo.publicables} productos con código
                 </p>
@@ -234,7 +234,7 @@ export default function IntegracionesPage() {
                 )}
               </div>
               <div className="rounded-lg border border-cream-300 p-3">
-                <p className="text-2xs uppercase tracking-wider text-ink-500">Turno</p>
+                <p className="text-2xs first-letter:uppercase text-ink-500">Turno</p>
                 <p className="text-sm text-ink-900">
                   {estado.horario.hayTurnoAbierto ? 'Hay caja abierta' : 'Sin caja abierta'}
                 </p>
@@ -308,7 +308,7 @@ export default function IntegracionesPage() {
                   {esta && (
                     <div className="mt-2 space-y-2 px-1">
                       <div>
-                        <p className="text-2xs uppercase tracking-wider text-ink-500 mb-1">
+                        <p className="text-2xs first-letter:uppercase text-ink-500 mb-1">
                           Lo que mandaron ({r.bytes} bytes)
                         </p>
                         <pre className="text-2xs font-mono bg-ink-900 text-cream-100 p-3 rounded overflow-x-auto max-h-72">
@@ -318,7 +318,7 @@ export default function IntegracionesPage() {
                         </pre>
                       </div>
                       <div>
-                        <p className="text-2xs uppercase tracking-wider text-ink-500 mb-1">
+                        <p className="text-2xs first-letter:uppercase text-ink-500 mb-1">
                           Encabezados (las claves van tapadas)
                         </p>
                         <pre className="text-2xs font-mono bg-cream-100 text-ink-700 p-3 rounded overflow-x-auto max-h-48">

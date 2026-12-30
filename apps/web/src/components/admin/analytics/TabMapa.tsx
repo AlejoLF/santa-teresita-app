@@ -221,7 +221,7 @@ export function TabMapa(props: TabProps) {
           <div className="overflow-x-auto hidden md:block">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-cream-300 text-ink-500 text-xs uppercase tracking-wide">
+                <tr className="border-b border-cream-300 text-ink-500 text-xs first-letter:uppercase">
                   <th className="py-2 px-2 text-left font-medium">#</th>
                   <th className="py-2 px-2 text-left font-medium">Cliente</th>
                   <th className="py-2 px-2 text-left font-medium">Dirección</th>

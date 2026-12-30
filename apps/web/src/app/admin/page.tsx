@@ -232,7 +232,7 @@ export default function AdminDashboard() {
       <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
         <button onClick={() => setDrillDown('ventas')} className="text-left">
           <KpiCard
-            label="Total vendido"
+            label="Total vendido" icono="recibo"
             value={v.monto}
             trend={trend}
             hint={`${v.cantidad} ventas · click para desglose`}
@@ -240,7 +240,7 @@ export default function AdminDashboard() {
         </button>
         <button onClick={() => setDrillDown('efectivo')} className="text-left">
           <KpiCard
-            label="Cobrado en efectivo"
+            label="Cobrado en efectivo" icono="billete"
             value={data.kpis.cobradoEfectivo.monto}
             hint={`${data.kpis.cobradoEfectivo.cantidad} pagos · mostrador + Damián`}
             accent="success"
@@ -248,14 +248,14 @@ export default function AdminDashboard() {
         </button>
         <button onClick={() => setDrillDown('tarjeta')} className="text-left">
           <KpiCard
-            label="Cobrado con tarjeta"
+            label="Cobrado con tarjeta" icono="tarjeta"
             value={data.kpis.cobradoTarjeta.monto}
             hint={`${data.kpis.cobradoTarjeta.cantidad} pagos · débito + crédito + transfer`}
           />
         </button>
         <button onClick={() => setDrillDown('aportes')} className="text-left">
           <KpiCard
-            label="Aportes"
+            label="Aportes" icono="arriba"
             value={data.kpis.aportesHoy.monto}
             hint={`${data.kpis.aportesHoy.cantidad} ingresos cargados`}
             accent="success"
@@ -263,7 +263,7 @@ export default function AdminDashboard() {
         </button>
         <button onClick={() => setDrillDown('egresos')} className="text-left">
           <KpiCard
-            label="Egresos"
+            label="Egresos" icono="abajo"
             value={data.kpis.egresosHoy.monto}
             hint={`${data.kpis.egresosHoy.cantidad} movimientos`}
             accent="danger"
@@ -373,7 +373,7 @@ export default function AdminDashboard() {
         ) : (
           <>
             <table className="w-full text-sm hidden md:table">
-              <thead className="text-2xs uppercase text-ink-500 border-b border-cream-200">
+              <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-200">
                 <tr>
                   <th className="text-left py-2">Fecha</th>
                   <th className="text-left py-2">Fuente</th>
@@ -527,7 +527,7 @@ function DrillDownModal({
 
   return (
     <div
-      className="fixed inset-0 bg-ink-900/60 flex items-center justify-center z-50 p-4"
+      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4"
       onClick={onClose}
     >
       <div
@@ -583,7 +583,7 @@ function DrillVentas({ data }: { data: Dashboard['kpis']['ventasHoy'] }) {
   const total = Number(data.monto);
   return (
     <table className="w-full text-sm">
-      <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+      <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
         <tr>
           <th className="text-left py-2">Canal</th>
           <th className="text-right py-2">N°</th>
@@ -705,7 +705,7 @@ function DrillTarjeta({ data }: { data: Dashboard['kpis']['cobradoTarjeta'] }) {
   const total = Number(data.monto);
   return (
     <table className="w-full text-sm">
-      <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+      <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
         <tr>
           <th className="text-left py-2">Método</th>
           <th className="text-right py-2">N°</th>
@@ -766,7 +766,7 @@ function DrillCategoria({
   return (
     <div>
       <table className="w-full text-sm">
-        <thead className="text-2xs uppercase tracking-wider text-ink-500 border-b border-cream-300">
+        <thead className="text-2xs first-letter:uppercase text-ink-500 border-b border-cream-300">
           <tr>
             <th className="text-left py-2">Categoría</th>
             <th className="text-right py-2">N°</th>

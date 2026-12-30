@@ -121,7 +121,7 @@ export function SelfOnboardingRappi({
         </p>
         <div className="rounded-lg border border-cream-300 bg-cream-50 p-2.5">
           <div className="flex items-center justify-between gap-2 mb-1">
-            <span className="text-2xs uppercase tracking-wider text-ink-500">Callback URI</span>
+            <span className="text-2xs first-letter:uppercase text-ink-500">Callback URI</span>
             <button
               type="button"
               className="text-2xs text-teresita-700 hover:underline shrink-0"
