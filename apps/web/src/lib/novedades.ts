@@ -44,6 +44,7 @@ export const NOVEDADES: Novedad[] = [
       'Al abrir una factura, la foto aparece al lado de los datos para corregir sin buscar el papel. Se acerca con doble clic o con la lupa 🔍 y se mueve arrastrando.',
       'A las facturas viejas se les puede agregar la foto con "Agregar la foto".',
       'Si una factura ya tiene pagos, debajo del aviso está "Ir a los pagos adjuntos": ahí se corrigen o se eliminan para poder editarla. Al eliminar un pago, la plata vuelve a la cuenta de la que salió.',
+      'En el Inicio, lo vendido y cómo se cobró están juntos en un mismo recuadro. Aportes y egresos van en otro, en verde y en rojo.',
     ],
   },
   {

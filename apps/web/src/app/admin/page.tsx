@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { api, ApiError } from '@/lib/api';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
-import { KpiCard } from '@/components/admin/KpiCard';
+import { Casillero, Recuadro, Total } from '@/components/admin/TarjetasInicio';
 import { SelectorPeriodo, type PeriodoTipo } from '@/components/admin/SelectorPeriodo';
 import { cn } from '@/lib/cn';
 
@@ -228,47 +228,55 @@ export default function AdminDashboard() {
           prepararle algo. Los de hoy van también, por si ayer nadie miró. */}
       <AvisoCumpleanos cumpleanos={data.cumpleanos} />
 
-      {/* KPIs */}
-      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-        <button onClick={() => setDrillDown('ventas')} className="text-left">
-          <KpiCard
-            label="Total vendido" icono="recibo"
-            value={v.monto}
+      {/* Las ventas en un recuadro (el total manda, y adentro cómo se cobró) y la
+          plata que entró o salió por fuera de las ventas en otro. */}
+      <section className="grid grid-cols-1 xl:grid-cols-5 gap-3 lg:gap-4">
+        <Recuadro className="xl:col-span-3">
+          <Total
+            monto={v.monto}
             trend={trend}
-            hint={`${v.cantidad} ventas · click para desglose`}
+            detalle={`${v.cantidad} ventas · tocá para ver el desglose`}
+            onClick={() => setDrillDown('ventas')}
           />
-        </button>
-        <button onClick={() => setDrillDown('efectivo')} className="text-left">
-          <KpiCard
-            label="Cobrado en efectivo" icono="billete"
-            value={data.kpis.cobradoEfectivo.monto}
-            hint={`${data.kpis.cobradoEfectivo.cantidad} pagos · local + Damián`}
-            accent="success"
-          />
-        </button>
-        <button onClick={() => setDrillDown('tarjeta')} className="text-left">
-          <KpiCard
-            label="Cobrado con tarjeta" icono="tarjeta"
-            value={data.kpis.cobradoTarjeta.monto}
-            hint={`${data.kpis.cobradoTarjeta.cantidad} pagos · débito + crédito + transfer`}
-          />
-        </button>
-        <button onClick={() => setDrillDown('aportes')} className="text-left">
-          <KpiCard
-            label="Aportes" icono="arriba"
-            value={data.kpis.aportesHoy.monto}
-            hint={`${data.kpis.aportesHoy.cantidad} ingresos cargados`}
-            accent="success"
-          />
-        </button>
-        <button onClick={() => setDrillDown('egresos')} className="text-left">
-          <KpiCard
-            label="Egresos" icono="abajo"
-            value={data.kpis.egresosHoy.monto}
-            hint={`${data.kpis.egresosHoy.cantidad} movimientos`}
-            accent="danger"
-          />
-        </button>
+          <div className="grid flex-1 grid-cols-2 gap-2 lg:gap-3">
+            <Casillero
+              titulo="Cobrado en efectivo"
+              icono="billete"
+              monto={data.kpis.cobradoEfectivo.monto}
+              detalle={`${data.kpis.cobradoEfectivo.cantidad} pagos · local + Damián`}
+              onClick={() => setDrillDown('efectivo')}
+            />
+            <Casillero
+              titulo="Cobrado con tarjeta"
+              icono="tarjeta"
+              monto={data.kpis.cobradoTarjeta.monto}
+              detalle={`${data.kpis.cobradoTarjeta.cantidad} pagos · débito, crédito y transferencia`}
+              onClick={() => setDrillDown('tarjeta')}
+            />
+          </div>
+        </Recuadro>
+
+        <Recuadro className="xl:col-span-2">
+          <h2 className="text-sm text-ink-500">Aportes y egresos</h2>
+          <div className="grid flex-1 grid-cols-2 gap-2 lg:gap-3 xl:grid-cols-1">
+            <Casillero
+              tono="entra"
+              titulo="Aportes"
+              icono="arriba"
+              monto={data.kpis.aportesHoy.monto}
+              detalle={`${data.kpis.aportesHoy.cantidad} ingresos cargados`}
+              onClick={() => setDrillDown('aportes')}
+            />
+            <Casillero
+              tono="sale"
+              titulo="Egresos"
+              icono="abajo"
+              monto={data.kpis.egresosHoy.monto}
+              detalle={`${data.kpis.egresosHoy.cantidad} movimientos`}
+              onClick={() => setDrillDown('egresos')}
+            />
+          </div>
+        </Recuadro>
       </section>
 
       {/* Drill-down modal */}
