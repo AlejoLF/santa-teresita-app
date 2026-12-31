@@ -371,9 +371,15 @@ Detalle en [docs/TRABAJO-REMOTO.md](docs/TRABAJO-REMOTO.md). Resumen:
 > **Ventana segura para publicar: de 23:00 a 08:00 AR** (02:00–11:00 UTC),
 > media hora de margen a cada lado. El reloj de la
 > sesión está en UTC y el dueño puede escribir desde otro huso (Europa):
-> convertir siempre a hora argentina antes de decidir. Mergear a `main` fuera
-> de esa ventana está bien (Vercel/Railway no reinician las cajas), pero el
-> release se dispara en la ventana. *Release Server* SIN `inmediato` se puede
+> convertir siempre a hora argentina antes de decidir. **Ojo: las cajas
+> cargan la pantalla desde `https://sta-desktop.vercel.app`** (`DEFAULT_URL` en
+> `apps/desktop/main.js`), que Vercel actualiza con cada push a `main`. Así que
+> mergear algo de `apps/web` (o de `packages/shared`) les cambia la pantalla
+> aunque no se publique ningún `.exe`: va en la misma ventana. Lo demás (docs,
+> workflows) se mergea a cualquier hora. Para adelantar SÓLO la web del celular
+> (`web-beryl-alpha-91.vercel.app`), un `apps/web/vercel.json` con `ignoreCommand`
+> por `VERCEL_PROJECT_ID` deja quieto el sitio de las cajas (ver PR #134); se
+> borra cuando les toca a ellas. *Release Server* SIN `inmediato` se puede
 > disparar a cualquier hora: S1 lo aplica solo a las 4 AM.
 
 - **ANTES de publicar: escribí las novedades.** Agregá una entrada nueva arriba de
@@ -394,6 +400,7 @@ Detalle en [docs/TRABAJO-REMOTO.md](docs/TRABAJO-REMOTO.md). Resumen:
 - **Orden cuando el release trae cambio de schema**: primero Cloud Migrate, después
   Release Desktop (así las cajas encuentran las columnas nuevas al actualizarse).
 - Web y API deployan solos en cada push a `main` (Vercel + Railway).
+  Eso incluye la pantalla de las cajas (ver el recuadro de arriba).
 
 > **Primer disparo real: 2026-08-05 (alpha.58).** Los dos workflows corrieron por
 > `workflow_dispatch` y funcionaron. Cloud Migrate reportó "1 aplicadas, 23 ya
