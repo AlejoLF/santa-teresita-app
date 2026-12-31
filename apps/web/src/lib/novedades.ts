@@ -34,6 +34,19 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.0.0-alpha.88',
+    fecha: '31 de diciembre',
+    titulo: 'Facturas de compra con foto',
+    cambios: [
+      'En "Facturas de compra" hay un botón nuevo: "Cargar facturas con foto" 📷. Elegís una o varias fotos y el programa las lee solo. Después hay que revisarlas y aceptarlas, como siempre.',
+      'Si una foto no se puede leer, podés reintentar o completar la factura a mano.',
+      'En la lista, las facturas con foto tienen un dibujo 🖼 al lado del nombre: tocalo para verla.',
+      'Al abrir una factura, la foto aparece al lado de los datos para corregir sin buscar el papel. Se acerca con doble clic o con la lupa 🔍 y se mueve arrastrando.',
+      'A las facturas viejas se les puede agregar la foto con "Agregar la foto".',
+      'Si una factura ya tiene pagos, debajo del aviso está "Ir a los pagos adjuntos": ahí se corrigen o se eliminan para poder editarla. Al eliminar un pago, la plata vuelve a la cuenta de la que salió.',
+    ],
+  },
+  {
     version: '2.0.0-alpha.87',
     fecha: '30 de diciembre',
     titulo: 'Diseño nuevo y Asistente dentro del programa',

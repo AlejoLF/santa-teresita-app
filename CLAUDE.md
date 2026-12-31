@@ -21,7 +21,8 @@ problemas estructurales.
   servida desde la nube (Camino A: API en cloud + `apps/web` real). Estado: parcialmente ejecutado.
 - [docs/CLOUD-DB.md](docs/CLOUD-DB.md) / [docs/CLOUD-ANALYTICS.md](docs/CLOUD-ANALYTICS.md) — Supabase: schema, sync, vistas de analytics.
 - [docs/ACCESO-REMOTO-S1.md](docs/ACCESO-REMOTO-S1.md) — acceso remoto al server S1.
-- [docs/N8N-FACTURAS-OCR.md](docs/N8N-FACTURAS-OCR.md) — OCR de facturas vía N8N + bot Telegram.
+- [docs/N8N-FACTURAS-OCR.md](docs/N8N-FACTURAS-OCR.md) — facturas de compra con foto: desde el programa
+  (canal principal, `LLAMA_CLOUD_API_KEY` en Railway) y el bot de Telegram + N8N de respaldo.
 - [workflows/pedidos-encargada.md](workflows/pedidos-encargada.md) — **pedidos de la encargada por
   Telegram** (audio → Whisper → issue en el repo PRIVADO `santa-teresita-pedidos` → revisión horaria
   de Claude Code con semáforo 🟢🟡🔴). Leelo antes de tocar un pedido.
@@ -307,6 +308,10 @@ Ver SPEC §1.5. Punteo:
   pantalla completa; en Android lo instala Chrome. Dentro de ese archivo están fijas la
   dirección de la app y una copia del icono: si cambia cualquiera de las dos, actualizarlo.
   Los UUID no se tocan (con otros, iOS suma un segundo icono en vez de reemplazarlo).
+- **Anular un movimiento que paga facturas: siempre `anularMovimiento()`**
+  (`services/pagos-de-factura.ts`). Devuelve la plata a CADA cuenta de la que salió y
+  descuenta el pago de TODAS las facturas que cubría. Hasta alpha.87, anular desde
+  Movimientos dejaba la factura como pagada.
 - **Repartidor en tickets: se infiere del canal** (`repartidorPorCanal()` en
   `services/impresion.ts`). RAPPI/PYA/MELI/DELIVERATE no requieren asignación
   manual. Prioridad: empleado interno asignado > empresa explícita > inferido

@@ -1,12 +1,16 @@
 'use client';
 
-import { Fragment, use, useEffect, useState } from 'react';
+import { Fragment, use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { api, ApiError } from '@/lib/api';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
 import { Button } from '@/components/ui/Button';
 import { usePrompt } from '@/components/ui/usePrompt';
+import { VentanaFoto, VisorFoto } from '@/components/admin/facturas/VisorFoto';
+import { Icono } from '@/iconos/Icono';
+import { useCapacidad } from '@/lib/capacidades';
+import { achicarFoto, FotoError, fotosFactura } from '@/lib/fotosFactura';
 import { cn } from '@/lib/cn';
 
 interface FacturaItem {
@@ -73,7 +77,10 @@ export default function FacturaDetallePage({ params }: { params: Promise<{ id: s
   const { prompt, promptModal } = usePrompt();
   const [factura, setFactura] = useState<FacturaDetalle | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [editando, setEditando] = useState(false);
+  // `?editar=1`: vuelve de borrar los pagos y sigue corrigiendo la factura.
+  const [editando, setEditando] = useState(useSearchParams().get('editar') === '1');
+  const { fotos, sumar, subiendo, errorFoto } = useFotos(id);
+  const [grande, setGrande] = useState(false);
 
   useEffect(() => {
     void cargar();
@@ -98,9 +105,13 @@ export default function FacturaDetallePage({ params }: { params: Promise<{ id: s
     ? { label: 'a favor', cls: 'bg-basil-100 text-basil-600' }
     : estadoBadgeMap[factura.estado] ?? { label: factura.estado, cls: 'bg-cream-200 text-ink-500' };
 
+  const conFoto = fotos.length > 0;
+  const imputada = Number(factura.totalPagado) > 0.01;
+
   return (
-    <div className="max-w-4xl mx-auto space-y-4">
+    <div className={cn('mx-auto space-y-4', conFoto ? 'max-w-[1500px]' : 'max-w-4xl')}>
       {promptModal}
+      {grande && <VentanaFoto fotos={fotos} titulo={`${factura.proveedor.nombre} · ${factura.numero}`} onCerrar={() => setGrande(false)} />}
       <header>
         <Link href="/admin/facturas" className="text-sm text-ink-500 hover:underline">
           ← Volver a facturas
@@ -119,33 +130,107 @@ export default function FacturaDetallePage({ params }: { params: Promise<{ id: s
               {new Date(factura.fechaEmision).toLocaleDateString('es-AR', { timeZone: 'UTC' })}
             </p>
           </div>
-          <span className={cn('text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase', estadoBadge.cls)}>
+          <span className={cn('shrink-0 whitespace-nowrap text-2xs font-medium px-2 py-0.5 rounded first-letter:uppercase', estadoBadge.cls)}>
             {estadoBadge.label}
           </span>
         </div>
+        {!conFoto && <SumarFoto onFoto={sumar} subiendo={subiendo} texto="Agregar la foto" />}
+        {errorFoto && <p className="mt-1 text-sm text-pomodoro-600">{errorFoto}</p>}
       </header>
 
-      {esValidacion || editando ? (
-        <ValidacionForm
-          key={editando ? 'edicion' : 'validacion'}
-          factura={factura}
-          modo={esValidacion ? 'validacion' : 'edicion'}
-          onDone={
-            editando
-              ? () => {
-                  setEditando(false);
-                  void cargar();
-                }
-              : () => router.push('/admin/facturas')
-          }
-          onEliminada={() => router.push('/admin/facturas')}
-          onReload={cargar}
-          prompt={prompt}
-        />
-      ) : (
-        <ReadOnlyView factura={factura} onEditar={() => setEditando(true)} />
-      )}
+      {/* Con foto: la imagen al lado (40%) y los datos (60%), para corregir sin
+          tener el papel. En pantallas angostas va arriba. */}
+      <div data-costado-fijo={conFoto || undefined} className={cn(conFoto && 'grid gap-4 xl:grid-cols-5 xl:items-start')}>
+        {conFoto && (
+          <VisorFoto
+            fotos={fotos}
+            onAmpliar={() => setGrande(true)}
+            extra={<SumarFoto onFoto={sumar} subiendo={subiendo} texto="Otra hoja" />}
+            className="h-[52dvh] xl:sticky xl:top-[4.5rem] xl:col-span-2 xl:h-[calc(100dvh-5.5rem)]"
+          />
+        )}
+        <div className={cn('min-w-0 space-y-4', conFoto && 'xl:col-span-3')}>
+          {esValidacion || (editando && !imputada) ? (
+            <ValidacionForm
+              key={editando ? 'edicion' : 'validacion'}
+              factura={factura}
+              modo={esValidacion ? 'validacion' : 'edicion'}
+              onDone={
+                editando
+                  ? () => {
+                      setEditando(false);
+                      void cargar();
+                    }
+                  : () => router.push('/admin/facturas')
+              }
+              onEliminada={() => router.push('/admin/facturas')}
+              onReload={cargar}
+              prompt={prompt}
+            />
+          ) : (
+            <ReadOnlyView factura={factura} onEditar={() => setEditando(true)} />
+          )}
+        </div>
+      </div>
     </div>
+  );
+}
+
+/** Las fotos de la factura. Si el servidor no contesta, la factura se ve igual sin ellas. */
+function useFotos(facturaId: string) {
+  const [fotos, setFotos] = useState<string[]>([]);
+  const [subiendo, setSubiendo] = useState(false);
+  const [errorFoto, setErrorFoto] = useState<string | null>(null);
+  const traer = useCallback(
+    () => fotosFactura.deFactura(facturaId).then((f) => setFotos(f.map((x) => x.id))),
+    [facturaId],
+  );
+  useEffect(() => {
+    traer().catch(() => undefined);
+  }, [traer]);
+  const sumar = useCallback(
+    async (archivo: File) => {
+      setSubiendo(true);
+      setErrorFoto(null);
+      try {
+        await fotosFactura.sumar(facturaId, await achicarFoto(archivo));
+        await traer();
+      } catch (e) {
+        setErrorFoto(e instanceof FotoError ? e.message : 'No se pudo subir la foto.');
+      } finally {
+        setSubiendo(false);
+      }
+    },
+    [facturaId, traer],
+  );
+  return { fotos, sumar, subiendo, errorFoto };
+}
+
+function SumarFoto({ onFoto, subiendo, texto }: { onFoto: (f: File) => void; subiendo: boolean; texto: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) onFoto(f);
+        }}
+      />
+      <button
+        type="button"
+        disabled={subiendo}
+        onClick={() => input.current?.click()}
+        className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm text-teresita-700 hover:bg-cream-200 disabled:opacity-50"
+      >
+        <Icono nombre="camara" />
+        {subiendo ? 'Subiendo…' : texto}
+      </button>
+    </>
   );
 }
 
@@ -370,7 +455,7 @@ function ValidacionForm({
         <span className="text-xl">🧾</span>
         <div className="text-sm text-ink-700">
           <p className="font-medium text-ink-900">
-            Cargada por OCR{factura.origen === 'TELEGRAM_OCR' ? ' (Telegram)' : ''} — revisá los datos antes de aceptar.
+            Leída de una foto{factura.origen === 'TELEGRAM_OCR' ? ' (Telegram)' : ''}: revisá los datos antes de aceptar.
           </p>
           <p className="text-2xs text-ink-500 mt-0.5">
             {factura.ocrConfianza != null && `Confianza del lector: ${Math.round(Number(factura.ocrConfianza) * 100)}%. `}
@@ -428,7 +513,7 @@ function ValidacionForm({
               <tr>
                 <th className="text-left px-3 py-2">Descripción</th>
                 <th className="text-right px-2 py-2 w-20">Cant.</th>
-                <th className="text-left px-2 py-2 w-16">Un.</th>
+                <th className="text-left px-2 py-2 w-20">Un.</th>
                 <th className="text-right px-2 py-2 w-24">Precio u.</th>
                 <th className="text-right px-2 py-2 w-16">IVA%</th>
                 <th className="text-right px-2 py-2 w-28">Subtotal</th>
@@ -445,7 +530,7 @@ function ValidacionForm({
                     <input className={cn(inputSm, 'text-right font-mono')} value={it.cantidad} onChange={(e) => setItem(idx, { cantidad: e.target.value })} />
                   </td>
                   <td className="px-1 py-1">
-                    <input className={inputSm} value={it.unidad} onChange={(e) => setItem(idx, { unidad: e.target.value })} />
+                    <input className={cn(inputSm, 'px-2')} value={it.unidad} onChange={(e) => setItem(idx, { unidad: e.target.value })} />
                   </td>
                   <td className="px-1 py-1">
                     <input className={cn(inputSm, 'text-right font-mono')} value={it.precioUnitario} onChange={(e) => setItem(idx, { precioUnitario: e.target.value })} />
@@ -809,13 +894,19 @@ function ReadOnlyView({
   // (pagado > total, o una deuda que no existe). El backend lo rechaza igual;
   // acá se explica antes de que la encargada toque el botón.
   const imputada = Number(factura.totalPagado) > 0.01;
+  const verPagos = useCapacidad('pagos-factura');
   return (
     <>
       <div className="flex items-center justify-end gap-3">
         {imputada && (
-          <span className="text-2xs text-ink-500">
-            Tiene pagos imputados: para corregirla, desimputá los pagos primero.
-          </span>
+          <div className="text-right text-2xs text-ink-500">
+            <p>Tiene pagos imputados: para corregirla, desimputá los pagos primero.</p>
+            {verPagos && (
+              <Link href={`/admin/facturas/${factura.id}/pagos`} className="text-sm text-teresita-700 underline hover:text-teresita-900">
+                Ir a los pagos adjuntos
+              </Link>
+            )}
+          </div>
         )}
         <Button variant="secondary" size="sm" onClick={onEditar} disabled={imputada} type="button">
           Editar factura

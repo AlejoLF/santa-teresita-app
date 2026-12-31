@@ -7,6 +7,7 @@ import {
   type CategoriaError,
 } from '../services/errores.js';
 import { aplicarDevolucion, asentarDevolucion } from '../services/banco-horas.js';
+import { anularMovimiento } from '../services/pagos-de-factura.js';
 import { agendaDeCumpleanos } from '../services/cumpleanos.js';
 import {
   facturasPendientesDe,
@@ -2238,38 +2239,13 @@ export default async function adminRoutes(fastify: FastifyInstance) {
       if (mov.estado === EstadoMovimiento.ANULADO) {
         return reply.code(400).send({ error: 'Ya está anulado' });
       }
-      const monto = Number(mov.monto);
 
-      await prisma.$transaction(async (tx) => {
-        await tx.movimiento.update({
-          where: { id: mov.id },
-          data: {
-            estado: EstadoMovimiento.ANULADO,
-            observacion: `${mov.observacion ?? ''}\n[Anulado] ${body.motivo}`.trim(),
-          },
-        });
-        // Revertir saldos
-        if (mov.cuentaOrigenId) {
-          await tx.cuenta.update({
-            where: { id: mov.cuentaOrigenId },
-            data: { saldoActual: { increment: monto } },
-          });
-        }
-        if (mov.cuentaDestinoId) {
-          await tx.cuenta.update({
-            where: { id: mov.cuentaDestinoId },
-            data: { saldoActual: { decrement: monto } },
-          });
-        }
-      });
-
-      await recordAudit({
-        tabla: 'movimientos',
-        registroId: mov.id,
-        accion: 'TRANSITION',
-        usuarioId: req.usuario!.id,
-        valorAnterior: { estado: mov.estado },
-        valorNuevo: { estado: 'ANULADO', motivo: body.motivo },
+      // Devuelve la plata a CADA cuenta del reparto y suelta las facturas de
+      // proveedor que pagaba. Antes devolvía todo a la primera cuenta y las
+      // facturas seguían figurando pagadas.
+      await prisma.$transaction((tx) => anularMovimiento(tx, mov.id, body.motivo, req.usuario!.id), {
+        timeout: 20_000,
+        maxWait: 10_000,
       });
 
       return reply.send({ ok: true });

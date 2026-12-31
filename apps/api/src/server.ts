@@ -51,6 +51,7 @@ import channelRoutes from './routes/channel.js';
 import rappiRoutes from './routes/rappi.js';
 import aplicacionesRoutes from './routes/aplicaciones.js';
 import asistenteRoutes from './routes/asistente.js';
+import fotosFacturaRoutes from './routes/fotos-factura.js';
 import { invalidate as cacheInvalidate } from './lib/cache.js';
 
 const isProd = config.NODE_ENV === 'production';
@@ -351,7 +352,7 @@ export async function buildServer() {
         // Lo que ESTA API sabe hacer. La web sale de Vercel al instante pero el
         // API de cada caja se actualiza con el .exe: la pantalla muestra una
         // función nueva sólo si su API la tiene (ver web lib/capacidades.ts).
-        capacidades: ['sena-encargos', 'detalle-encargos'],
+        capacidades: ['sena-encargos', 'detalle-encargos', 'pagos-factura'],
       }));
       await api.register(authRoutes);
       await api.register(catalogoRoutes);
@@ -373,6 +374,7 @@ export async function buildServer() {
       await api.register(rappiRoutes);
       await api.register(aplicacionesRoutes);
       await api.register(asistenteRoutes);
+      await api.register(fotosFacturaRoutes);
     },
     { prefix: '/api/v1' },
   );

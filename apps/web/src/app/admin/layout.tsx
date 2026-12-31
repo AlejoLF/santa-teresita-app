@@ -314,6 +314,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             // lg:overscroll-auto: en la compu scrollea la página, no <main>; con contain
             // Chrome se traga la rueda del mouse.
             'flex-1 min-h-0 overflow-x-hidden lg:overflow-x-auto overscroll-contain lg:overscroll-auto',
+            // Un costado fijo (la foto de la factura) se pega al que scrollea: en la compu
+            // es la página, así que ahí <main> no puede ser un contenedor con scroll.
+            'xl:has-[[data-costado-fijo]]:!overflow-visible',
             pantallaCompleta ? 'overflow-y-hidden lg:overflow-y-auto' : 'overflow-y-auto',
           )}
         >

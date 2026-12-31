@@ -1562,11 +1562,44 @@ model FacturaRecibida {
   percepciones       FacturaPercepcion[]
   pagosFactura       PagoFactura[]
   movimientosFactura MovimientoFactura[]
+  fotos              FotoFactura[]
 
   @@unique([proveedorId, puntoVenta, numero, tipoComprobante])
   @@index([estado, fechaVencimiento])
   @@index([proveedorId, estado])
   @@map("facturas_recibidas")
+}
+
+/// La foto de una factura de compra, subida desde el programa.
+///
+/// Nace ANTES que la factura: se guarda la foto (LEYENDO), se lee, y recién ahí
+/// se crea la factura y se vinculan. Así una lectura que falla no pierde la foto.
+///
+/// Los bytes viven en la base a propósito (JPEG de ~500 KB, unas 100 por mes):
+/// cualquier equipo que ve la factura ve la foto, y no hay otra clave que cargar.
+/// OJO: nunca traer `datos` en un listado — pedir siempre las columnas a mano.
+model FotoFactura {
+  id            String   @id @default(uuid()) @db.Uuid
+  facturaId     String?  @map("factura_id") @db.Uuid
+  /// LEYENDO | LISTA | FALLO | DUPLICADA (la factura ya estaba y ya tenía foto)
+  estado        String   @default("LEYENDO") @db.VarChar(20)
+  error         String?
+  mime          String   @db.VarChar(40)
+  datos         Bytes
+  bytes         Int
+  /// sha256 de los bytes: la misma foto subida dos veces no carga dos facturas.
+  hash          String   @db.VarChar(64)
+  orden         Int      @default(0)
+  subidaPorId   String?  @map("subida_por_id") @db.Uuid
+  creadoAt      DateTime @default(now()) @map("creado_at")
+  actualizadoAt DateTime @default(now()) @map("actualizado_at")
+
+  factura FacturaRecibida? @relation(fields: [facturaId], references: [id], onDelete: Cascade)
+
+  @@index([facturaId])
+  @@index([estado, creadoAt])
+  @@index([hash])
+  @@map("fotos_factura")
 }
 
 /// Un concepto que la factura suma DESPUÉS del IVA: percepciones de IIBB, de
