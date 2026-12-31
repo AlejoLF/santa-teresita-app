@@ -21,6 +21,8 @@ import {
   aplicarImputacionRepartida,
   facturaQueCoincide,
 } from '../services/imputacion-facturas.js';
+import { cambiarPagosDeFactura, pagosDeFactura, type CambioPago } from '../services/pagos-de-factura.js';
+import { metodoParaCuenta } from './admin.js';
 import { normalizarNombre, buscarProveedorParecido } from '../services/proveedor-match.js';
 import {
   volcarSemanaProveedores,
@@ -672,6 +674,46 @@ export default async function proveedoresRoutes(fastify: FastifyInstance) {
     },
   );
 
+  // Los pagos de una factura, para corregirlos o borrarlos y así poder editarla.
+  fastify.get(
+    '/admin/facturas/:id/pagos',
+    {
+      preHandler: fastify.requireAuth([RolUsuario.ADMIN]),
+      schema: { params: z.object({ id: z.string().uuid() }) },
+    },
+    async (req) => pagosDeFactura((req.params as { id: string }).id),
+  );
+
+  fastify.post(
+    '/admin/facturas/:id/pagos/cambios',
+    {
+      preHandler: fastify.requireAuth([RolUsuario.ADMIN]),
+      schema: {
+        params: z.object({ id: z.string().uuid() }),
+        body: z.object({
+          cambios: z
+            .array(
+              z.object({
+                movimientoId: z.string().uuid(),
+                accion: z.enum(['eliminar', 'editar']),
+                monto: z.string().regex(/^\d+(\.\d{1,2})?$/).optional(),
+                cuentaId: z.string().uuid().optional(),
+              }),
+            )
+            .min(1)
+            .max(50),
+        }),
+      },
+    },
+    async (req) =>
+      cambiarPagosDeFactura(
+        (req.params as { id: string }).id,
+        (req.body as { cambios: CambioPago[] }).cambios,
+        req.usuario!.id,
+        metodoParaCuenta,
+      ),
+  );
+
   // PATCH /admin/facturas/:id/proveedor — reasignar el proveedor de una
   // factura y, opcionalmente, RECORDAR el vínculo.
   //
@@ -1007,6 +1049,9 @@ export default async function proveedoresRoutes(fastify: FastifyInstance) {
             creadoAt: true,
             proveedor: { select: { id: true, nombre: true } },
             _count: { select: { items: true } },
+            // La primera foto, para el botón de verla sin entrar. Sólo el id: los
+            // bytes se piden aparte.
+            fotos: { where: { estado: 'LISTA' }, select: { id: true }, orderBy: [{ orden: 'asc' }, { creadoAt: 'asc' }], take: 1 },
           },
           // sin validar primero por más viejas (cola FIFO); el resto por carga.
           orderBy:
@@ -1023,6 +1068,8 @@ export default async function proveedoresRoutes(fastify: FastifyInstance) {
           total: f.total.toString(),
           ocrConfianza: f.ocrConfianza?.toString() ?? null,
           itemsCount: f._count.items,
+          fotoId: f.fotos[0]?.id ?? null,
+          fotos: undefined,
           _count: undefined,
         })),
         ...armarPaginacion(total, q.limit ? 1 : q.page, pageSize),

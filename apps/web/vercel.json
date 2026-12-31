@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "[ \"$VERCEL_PROJECT_ID\" != \"prj_zPdaI7749VQgn23fifvDzH1mEaNY\" ]"
+}

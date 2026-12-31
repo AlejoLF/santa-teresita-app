@@ -12,7 +12,7 @@ import { api } from './api';
  * las funciones nuevas que dependen del servidor preguntan acá: `/version`
  * devuelve la lista de `capacidades` de esa API (una vieja no trae ninguna).
  */
-export type Capacidad = 'sena-encargos' | 'detalle-encargos';
+export type Capacidad = 'sena-encargos' | 'detalle-encargos' | 'pagos-factura';
 
 export function useCapacidad(cap: Capacidad): boolean {
   const [ok, setOk] = useState(false);

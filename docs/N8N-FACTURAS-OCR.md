@@ -1,5 +1,23 @@
 # Lectura automática de facturas (n8n + LlamaCloud + Telegram)
 
+> ## Canal principal: el propio programa (desde alpha.88)
+>
+> Admin → Facturas de compra → **Cargar facturas con foto**. Reemplaza al bot de
+> Telegram; lo de abajo (n8n) sigue funcionando y sirve de respaldo.
+>
+> - La pantalla sube la foto **a la API de la nube** (también desde las cajas, como
+>   el Asistente): `services/fotos-factura.ts` la guarda en `fotos_factura`, la manda
+>   a LlamaCloud y crea la factura con `services/ingesta-facturas.ts`, el mismo código
+>   que usa n8n. Mismos controles: duplicadas, proveedor, PENDIENTE_VALIDACION.
+> - La clave es `LLAMA_CLOUD_API_KEY`, **sólo en Railway** (la misma que usa n8n).
+> - La lectura sigue aunque se cierre la pantalla. Si falla: reintentar, completar a
+>   mano o descartar.
+> - Sólo fotos por ahora (JPG, PNG, WebP), no PDF.
+> - Las facturas que entraron por Telegram **no tienen foto guardada** (n8n nunca la
+>   mandó). Se les agrega con "Agregar la foto", o subiendo la foto de nuevo: detecta
+>   que ya estaba y se la adjunta.
+> - Los bytes están en la base: **nunca** traer `datos` en un listado.
+
 Sistema de ingreso de facturas de proveedores por OCR. La encargada manda una foto
 o PDF a un bot de Telegram → n8n lee con **LlamaCloud** (LlamaParse/LlamaExtract, cloud)
 → postea al programa → la factura queda **PENDIENTE_VALIDACION** → un humano la revisa,

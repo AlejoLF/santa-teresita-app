@@ -14,12 +14,11 @@
 
 import { useEffect as _useEffect, useState as _useState } from 'react';
 import { getAuthToken } from './api';
+import { blobABase64, NUBE_URL } from './nube';
 
-const RAW =
-  process.env.NEXT_PUBLIC_API_MISMO_SITIO === '1'
-    ? ''
-    : (process.env.NEXT_PUBLIC_ASISTENTE_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '');
-const BASE = RAW ? `${RAW.replace(/\/$/, '')}/api/v1` : '/api/v1';
+export { blobABase64 };
+
+const BASE = NUBE_URL;
 
 export type Canal = 'pedido' | 'duda';
 
@@ -146,15 +145,6 @@ export function tieneNovedad(h: ResumenHilo): boolean {
 }
 
 // ── Adjuntos: audio e imagen a base64 ───────────────────────────────────
-
-export function blobABase64(b: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result).replace(/^data:[^,]*,/, ''));
-    r.onerror = () => reject(r.error);
-    r.readAsDataURL(b);
-  });
-}
 
 /** Achica la foto a 1600 px de lado y la pasa a JPEG: una foto del celu pesa 4-8 MB. */
 export async function prepararImagen(file: File): Promise<{ base64: string; mime: string; vista: string }> {

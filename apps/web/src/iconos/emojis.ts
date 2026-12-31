@@ -21,7 +21,7 @@ const TABLA: Record<string, NombreIcono> = {
   '🛒': 'carrito', '🎁': 'regalo', '🏷': 'etiqueta',
   // Comunicación
   '📞': 'telefono', '💬': 'chat', '📧': 'mail', '✉': 'mail', '✈': 'telegram', '🎙': 'microfono',
-  '📷': 'camara', '🔔': 'campana', '🌐': 'web', '🗺': 'mapa', '📍': 'pin',
+  '📷': 'camara', '🖼': 'imagen', '🔔': 'campana', '🌐': 'web', '🗺': 'mapa', '📍': 'pin',
   // Acciones y objetos
   '🔍': 'lupa', '🔎': 'lupa', '🖨': 'impresora', '🗑': 'tacho', '✏': 'lapiz', '✎': 'lapiz', '📝': 'nota',
   '📄': 'hoja', '📁': 'carpeta', '🗂': 'carpeta', '💾': 'guardar', '🔒': 'candado', '🔓': 'candadoAbierto',

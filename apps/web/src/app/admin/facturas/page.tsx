@@ -3,6 +3,9 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { MoneyAmount } from '@/components/ui/MoneyAmount';
+import { CargarConFoto } from '@/components/admin/facturas/CargarConFoto';
+import { VentanaFoto } from '@/components/admin/facturas/VisorFoto';
+import { Icono } from '@/iconos/Icono';
 import { cn } from '@/lib/cn';
 import {
   useBusquedaPaginada,
@@ -23,6 +26,8 @@ interface FacturaRow {
   creadoAt: string;
   proveedor: { id: string; nombre: string };
   itemsCount: number;
+  /** Id de su foto, si se cargó con una desde el programa. */
+  fotoId?: string | null;
 }
 
 const FILTROS: { key: string; label: string }[] = [
@@ -42,6 +47,7 @@ const estadoBadgeMap: Record<string, { label: string; cls: string }> = {
 
 export default function FacturasInboxPage() {
   const [filtro, setFiltro] = useState('PENDIENTE_VALIDACION');
+  const [viendo, setViendo] = useState<FacturaRow | null>(null);
 
   // Objeto estable: si se recreara en cada render, el hook refetchearía en loop.
   const paramsExtra = useMemo(() => ({ estado: filtro }), [filtro]);
@@ -56,8 +62,23 @@ export default function FacturasInboxPage() {
     <div className="max-w-4xl mx-auto space-y-4">
       <header>
         <h1 className="font-display text-xl text-ink-900">Facturas recibidas</h1>
-        <p className="text-sm text-ink-500">Compras a proveedores. Las cargadas por OCR esperan tu validación.</p>
+        <p className="text-sm text-ink-500">Compras a proveedores. Las cargadas con foto esperan que las revises.</p>
       </header>
+
+      <CargarConFoto onCargada={b.refetch} />
+
+      {viendo?.fotoId && (
+        <VentanaFoto
+          fotos={[viendo.fotoId]}
+          titulo={`${viendo.proveedor.nombre} · ${viendo.puntoVenta ? `${viendo.puntoVenta}-` : ''}${viendo.numero}`}
+          onCerrar={() => setViendo(null)}
+          pie={
+            <Link href={`/admin/facturas/${viendo.id}`} className="btn btn-secondary self-end px-4 py-2 text-base">
+              Abrir la factura
+            </Link>
+          }
+        />
+      )}
 
       <BuscadorFiltros
         q={b.q}
@@ -109,23 +130,40 @@ export default function FacturasInboxPage() {
                 : estadoBadgeMap[f.estado] ?? { label: f.estado, cls: 'bg-cream-200 text-ink-500' };
               const esOcr = f.origen === 'TELEGRAM_OCR' || f.origen === 'PROGRAMA_FOTO';
               return (
-                <li key={f.id}>
-                  <Link href={`/admin/facturas/${f.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-cream-50 transition-colors">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-ink-900 font-medium truncate">{f.proveedor.nombre}</span>
-                        {esOcr && <span className="text-2xs" title="Cargada por OCR">🧾</span>}
-                        <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded first-letter:uppercase', badge.cls)}>{badge.label}</span>
-                      </div>
-                      <div className="text-2xs text-ink-500 font-mono">
-                        {f.tipoComprobante.replace('_', ' ')} {f.puntoVenta ? `${f.puntoVenta}-` : ''}
-                        {f.numero} · {new Date(f.fechaEmision).toLocaleDateString('es-AR', { timeZone: 'UTC' })} · {f.itemsCount} item{f.itemsCount === 1 ? '' : 's'}
-                        {f.ocrConfianza != null && ` · OCR ${Math.round(Number(f.ocrConfianza) * 100)}%`}
-                      </div>
+                // Toda la fila abre la factura, menos el botón de la foto. El link
+                // va estirado por detrás: un botón adentro de un link no es válido.
+                <li key={f.id} className="relative flex items-center gap-3 px-4 py-3 hover:bg-cream-50 transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/admin/facturas/${f.id}`}
+                        className="text-ink-900 font-medium truncate after:absolute after:inset-0"
+                      >
+                        {f.proveedor.nombre}
+                      </Link>
+                      {f.fotoId ? (
+                        <button
+                          type="button"
+                          onClick={() => setViendo(f)}
+                          title="Ver la foto de la factura"
+                          aria-label={`Ver la foto de la factura de ${f.proveedor.nombre}`}
+                          className="relative z-10 -my-2 grid h-9 w-9 shrink-0 place-items-center rounded-md text-lg text-teresita-700 hover:bg-cream-200"
+                        >
+                          <Icono nombre="imagen" />
+                        </button>
+                      ) : (
+                        esOcr && <span className="text-2xs" title="Leída de una foto (la imagen no se guardó)">🧾</span>
+                      )}
+                      <span className={cn('text-2xs font-medium px-1.5 py-0.5 rounded first-letter:uppercase', badge.cls)}>{badge.label}</span>
                     </div>
-                    <MoneyAmount value={f.total} className="text-md text-ink-900 font-medium shrink-0" />
-                    <span className="text-ink-300">›</span>
-                  </Link>
+                    <div className="text-2xs text-ink-500 font-mono">
+                      {f.tipoComprobante.replace('_', ' ')} {f.puntoVenta ? `${f.puntoVenta}-` : ''}
+                      {f.numero} · {new Date(f.fechaEmision).toLocaleDateString('es-AR', { timeZone: 'UTC' })} · {f.itemsCount} item{f.itemsCount === 1 ? '' : 's'}
+                      {f.ocrConfianza != null && ` · OCR ${Math.round(Number(f.ocrConfianza) * 100)}%`}
+                    </div>
+                  </div>
+                  <MoneyAmount value={f.total} className="text-md text-ink-900 font-medium shrink-0" />
+                  <span className="text-ink-300">›</span>
                 </li>
               );
             })}
